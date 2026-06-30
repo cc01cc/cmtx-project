@@ -1,0 +1,1 @@
+../../docs/i18n/zh-Hans/vscode-extension/README.md

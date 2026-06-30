@@ -1,0 +1,1 @@
+../../docs/i18n/en/vscode-extension/README.md
