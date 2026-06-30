@@ -1,0 +1,47 @@
+// Copyright 2026 cc01cc (zeo)
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import type { FrontmatterValue } from "@cmtx/core";
+
+export interface TemplateContext {
+    rule: {
+        target: Record<string, FrontmatterValue>;
+        source: Record<string, FrontmatterValue>;
+    };
+    input: Record<string, FrontmatterValue>;
+    env: NodeJS.ProcessEnv;
+}
+
+export function resolveTemplate(template: string, contexts: TemplateContext): string {
+    return template.replace(/\$\{([^}]+)\}/g, (_match, path: string) => {
+        const parts = path.split(".");
+        let value: unknown = contexts;
+
+        for (const part of parts) {
+            if (value === null || value === undefined) {
+                return _match;
+            }
+            if (typeof value === "object") {
+                value = (value as Record<string, unknown>)[part];
+            } else {
+                return _match;
+            }
+        }
+
+        if (value === null || value === undefined) {
+            return _match;
+        }
+        return String(value);
+    });
+}

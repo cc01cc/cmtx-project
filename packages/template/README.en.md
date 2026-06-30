@@ -1,0 +1,1 @@
+../../docs/i18n/en/template/README.md
