@@ -125,7 +125,7 @@ MCP server `tests/integration/` 目录于 2026-06-17 重命名为 `tests/e2e/`�
 
 ## Branch & Release
 
-- `internal/develop` — 日常开发分支
+- `develop` — 日常开发分支
 - `main` — 公开发布分支
 - 版本管理通过 `@changesets/cli` 自动完成（`pnpm run release:all`）
 - **版本约束**: 所有包必须保持在 `0.x.x` 系列，major 版本严禁 ≥ 1。详见 `DEV-006 §1.1`
