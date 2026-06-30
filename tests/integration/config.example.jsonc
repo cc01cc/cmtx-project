@@ -1,0 +1,72 @@
+{
+    // CMTX 集成测试统一配置（示例）
+    // 复制为 config.jsonc 并填写凭证后启用集成测试
+    //
+    // 推荐方式：通过环境变量配置（无需此文件）
+    //
+    //   阿里云 OSS:
+    //     TEST_CMTX_ALIYUN_ACCESS_KEY_ID
+    //     TEST_CMTX_ALIYUN_ACCESS_KEY_SECRET
+    //     TEST_CMTX_ALIYUN_BUCKET
+    //     TEST_CMTX_ALIYUN_REGION              (可选，默认 oss-cn-hangzhou)
+    //
+    //   腾讯云 COS:
+    //     TEST_CMTX_TENCENT_SECRET_ID
+    //     TEST_CMTX_TENCENT_SECRET_KEY
+    //     TEST_CMTX_TENCENT_BUCKET
+    //     TEST_CMTX_TENCENT_REGION             (可选，默认 ap-guangzhou)
+    //
+    //   AI DeepSeek:
+    //     TEST_CMTX_DEEPSEEK_API_KEY
+    //     TEST_CMTX_DEEPSEEK_MODEL
+    //     TEST_CMTX_DEEPSEEK_BASE_URL          (可选)
+    //
+    //   AI Alibaba/Qwen:
+    //     TEST_CMTX_ALIBABA_API_KEY
+    //     TEST_CMTX_ALIBABA_MODEL
+    //     TEST_CMTX_ALIBABA_BASE_URL           (可选)
+    //
+    //   通用:
+    //     TEST_CMTX_PREFIX                     (可选，默认 integration-test/)
+    //
+    // 可在项目根目录创建 .env 文件设置以上变量（.env 已 gitignored）
+    //
+    // 存储配置文档：
+    //   阿里云 OSS: https://help.aliyun.com/oss/user-guide
+    //   腾讯云 COS: https://cloud.tencent.com/document/product/436
+    //
+    // AI 配置文档：
+    //   DeepSeek: https://platform.deepseek.com/api-docs
+    //   阿里云百炼: https://help.aliyun.com/model-studio
+
+    "storage": {
+        "aliyun": {
+            "enabled": false,
+            "region": "oss-cn-hangzhou",
+            "accessKeyId": "",
+            "accessKeySecret": "",
+            "bucket": "",
+            "testPrefix": "integration-test/",
+        },
+        "tencent": {
+            "enabled": false,
+            "secretId": "",
+            "secretKey": "",
+            "region": "ap-guangzhou",
+            "bucket": "",
+            "testPrefix": "integration-test/",
+        },
+    },
+    "ai": {
+        "deepseek": {
+            "enabled": false,
+            "apiKey": "",
+            "model": "deepseek-chat",
+        },
+        "alibaba": {
+            "enabled": false,
+            "apiKey": "",
+            "model": "qwen3.5-flash",
+        },
+    },
+}
