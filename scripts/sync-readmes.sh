@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 同步各包根目录 README symlink → docs/i18n/{lang}/
+# 根 README.md 为英文实体文件（非 symlink），不在本脚本维护范围。
 # 所有平台统一使用 symlink（Linux/WSL/macOS/Windows Git for ChromeOS all support it）
 # npm publish 同样 follow symlink，无需 cp fallback
 
@@ -23,9 +24,6 @@ declare -A PKG_MAP=(
 )
 
 ROOT="$(git rev-parse --show-toplevel)"
-
-# 根级别 README.md → docs/i18n/zh-Hans/README.md
-ln -sf --relative "$ROOT/docs/i18n/zh-Hans/README.md" "$ROOT/README.md"
 
 for pkg in "${!PKG_MAP[@]}"; do
   dir="$ROOT/packages/$pkg"

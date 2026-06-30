@@ -35,8 +35,7 @@ docs/
 │   │   │   ├── USR-*.md          # 用户手册
 │   │   │   └── DEV-*.md          # 包级开发指南
 │   │   └── ...                   # 其他包同构
-│   └── en/                       # 同步自 zh-Hans
-│       └── ...
+│   └── en/                       # 同步自 zh-Hans（不含 README.md，英文版已在项目根目录）
 └── typedoc/         # pnpm run docs 自动生成，不应手动编辑
 ```
 

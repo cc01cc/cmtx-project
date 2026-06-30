@@ -1,1 +1,0 @@
-docs/i18n/zh-Hans/README.md
