@@ -1,0 +1,11 @@
+diff --git a/lib/common/utils/encoder.ts b/lib/common/utils/encoder.ts
+index 7476afb098a470046825db1755a9d319c833d6f8..a18be9abf4300a50de9abbc4df09ea94c510bc6a 100644
+--- a/lib/common/utils/encoder.ts
++++ b/lib/common/utils/encoder.ts
+@@ -1,5 +1,3 @@
+-import { THeaderEncoding } from '../../types/experimental';
+-
+-export function encoder(str: string, encoding: THeaderEncoding = 'utf-8') {
++export function encoder(str: string, encoding: 'utf-8' | 'latin1' = 'utf-8') {
+   if (encoding === 'utf-8') return str;
+   return Buffer.from(str).toString('latin1');

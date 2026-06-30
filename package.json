@@ -1,0 +1,73 @@
+{
+    "name": "cmtx-workspace",
+    "version": "0.1.0",
+    "private": true,
+    "description": "CMTX monorepo: Markdown 文档处理和图片管理工具链",
+    "keywords": [
+        "cmtx",
+        "extract",
+        "images",
+        "markdown",
+        "monorepo"
+    ],
+    "homepage": "https://github.com/cc01cc/cmtx-project",
+    "bugs": {
+        "url": "https://github.com/cc01cc/cmtx-project/issues"
+    },
+    "license": "Apache-2.0",
+    "author": "cc01cc",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/cc01cc/cmtx-project.git"
+    },
+    "type": "module",
+    "scripts": {
+        "postinstall": "bash scripts/sync-readmes.sh",
+        "build": "pnpm -r build && node scripts/validate-dist.mjs",
+        "test": "pnpm -r test",
+        "test:changed": "vitest run --changed",
+        "docs": "typedoc --options typedoc.json",
+        "docs:check": "typedoc --options typedoc.json --emit none",
+        "docs:sync": "node scripts/check-api-docs-sync.mjs",
+        "docs:upload": "node internal/scripts/upload-docs.js",
+        "lint": "pnpm run lint:oxlint && pnpm run lint:oxfmt && pnpm run typecheck && pnpm run lint:links",
+        "lint:oxlint": "oxlint --type-aware -c .oxlintrc.json",
+        "lint:oxfmt": "oxfmt -c .oxfmtrc.jsonc --check .",
+        "lint:links": "node packages/cli/dist/cli.mjs analyze links docs/i18n/zh-Hans --skip-http --strict --project-root docs --skip-code-blocks --resolve-anchors",
+        "lint:fix": "oxlint  -c .oxlintrc.json --fix . && oxfmt -c .oxfmtrc.jsonc .",
+        "typecheck": "pnpm -r --if-present typecheck",
+        "postchangeset:version": "node scripts/release-changelog.mjs",
+        "release:version": "pnpm changeset version",
+        "release:publish": "pnpm changeset publish && git push --follow-tags",
+        "release:all": "pnpm changeset version && pnpm changeset publish && git push --follow-tags",
+        "prepublish:validate": "pnpm run validate:build && pnpm run validate:tests && pnpm run validate:typecheck",
+        "validate:build": "pnpm -r build && node scripts/validate-dist.mjs",
+        "validate:tests": "pnpm -r test",
+        "validate:typecheck": "pnpm -r typecheck"
+    },
+    "devDependencies": {
+        "@changesets/cli": "2.31.0",
+        "@types/js-yaml": "4.0.9",
+        "@types/node": "^25.9.3",
+        "jiti": "^2.7.0",
+        "js-yaml": "4.1.1",
+        "oxfmt": "^0.54.0",
+        "oxlint": "^1.69.0",
+        "oxlint-tsgolint": "0.23.0",
+        "tsdown": "0.22.2",
+        "tsx": "^4.22.4",
+        "typedoc": "^0.28.19",
+        "typescript": "^6.0.3",
+        "vitest": "^4.1.8"
+    },
+    "packageManager": "pnpm@10.29.3",
+    "pnpm": {
+        "overrides": {
+            "proxy-agent": "8.0.1"
+        },
+        "onlyBuiltDependencies": [
+            "esbuild",
+            "sharp"
+        ]
+    }
+}
