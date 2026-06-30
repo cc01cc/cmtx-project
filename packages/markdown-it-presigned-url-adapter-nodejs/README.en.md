@@ -1,0 +1,1 @@
+../../docs/i18n/en/markdown-it-presigned-url-adapter-nodejs/README.md
