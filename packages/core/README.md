@@ -1,0 +1,1 @@
+../../docs/i18n/zh-Hans/core/README.md
