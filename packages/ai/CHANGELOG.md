@@ -1,5 +1,17 @@
 # @cmtx/ai 更新日志 / Changelog
 
+## [0.1.1] - 2026-07-01
+
+### Changed
+
+- **依赖更新**: 更新 `@cmtx/asset` 至 0.3.0
+
+---
+
+### Changed
+
+- **Dependency Update**: Updated `@cmtx/asset` to 0.3.0
+
 ## [0.1.0] - 2026-06-16
 
 ### Added

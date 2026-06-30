@@ -1,5 +1,27 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.3.0] - 2026-07-01
+
+### Added
+
+- **链接检测选项增强**: `checkLinks()` 新增 `skipLocal` 和 `skipHttp` 选项，支持跳过本地文件或 HTTP 链接检查
+- **跨文件锚点解析**: `checkLocalLinks` 支持 `file.md#anchor` 格式的跨文件 heading anchor 解析，配合 `--project-root` 回退路径
+
+### Deprecated
+
+- **`includeLocal` 选项**: `checkLinks()` 的 `includeLocal` 参数已废弃，使用 `skipLocal`（反转逻辑）替代
+
+---
+
+### Added
+
+- **Link Check Options**: `checkLinks()` now supports `skipLocal` and `skipHttp` options to skip local file or HTTP link checks
+- **Cross-file Anchor Resolution**: `checkLocalLinks` supports `file.md#anchor` format cross-file heading anchor resolution, works with `--project-root` fallback
+
+### Deprecated
+
+- **`includeLocal` option**: `checkLinks()` `includeLocal` parameter is deprecated, use `skipLocal` (inverted logic) instead
+
 ## [0.2.0] - 2026-06-16
 
 ### Added

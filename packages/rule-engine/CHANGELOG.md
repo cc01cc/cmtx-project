@@ -1,5 +1,19 @@
 # @cmtx/rule-engine 更新日志 / Changelog
 
+## [0.2.1] - 2026-07-01
+
+### Changed
+
+- **日志系统统一**: 使用 `@cmtx/core` 的 `consoleLogger` 替代内部 `console` 调用
+- **依赖更新**: 更新 `@cmtx/asset` 至 0.3.0
+
+---
+
+### Changed
+
+- **Logger Unification**: Replaced internal `console` calls with `consoleLogger` from `@cmtx/core`
+- **Dependency Update**: Updated `@cmtx/asset` to 0.3.0
+
 ## [0.2.0] - 2026-06-16
 
 ### Breaking Changes

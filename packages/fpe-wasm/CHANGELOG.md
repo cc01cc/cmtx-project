@@ -1,5 +1,17 @@
 # @cmtx/fpe-wasm 更新日志 / Changelog
 
+## [0.2.1] - 2026-07-01
+
+### Changed
+
+- **依赖更新**: 更新 workspace 依赖
+
+---
+
+### Changed
+
+- **Dependency Update**: Updated workspace dependencies
+
 ## [0.2.0] - 2026-06-16
 
 ### Changed

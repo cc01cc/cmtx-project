@@ -1,5 +1,53 @@
 # @cmtx/cli 更新日志 / Changelog
 
+## [0.3.0] - 2026-07-01
+
+### Added
+
+- **目录链接扫描**: `cmtx analyze links <dir>` 扫描目录下所有匹配的 Markdown 文件并聚合每文件结果
+  - 新增 `--skip-local`：跳过本地文件路径检查
+  - 新增 `--skip-http`：跳过 HTTP URL 可达性检查
+  - 新增 `--depth <n>`：限制目录递归深度
+  - 新增 `--glob <pattern>`：自定义文件匹配模式（默认 `**/*.md`）
+- **链接分析增强**: `analyze links` 新增三个选项
+  - `--skip-code-blocks`：跳过代码块中的链接与图片引用
+  - `--resolve-anchors`：按 github-slugger 规则校验 heading anchor（支持同文档与跨文件）
+  - `--project-root`：本地路径按当前文件解析失败时回退到项目根目录
+
+### Changed
+
+- **日志系统替换**: 移除 winston 依赖，改为零依赖手写日志实现；统一 presigned-url 包的 Logger 导入
+- **lint:links 集成**: 工作区根目录新增 `lint:links` 脚本并集成到 `pnpm lint`
+
+### Breaking Changes
+
+- `cmtx analyze links` **默认行为变更**: 默认同时检查远程和本地链接。此前默认仅检查远程链接
+- `--include-local` **已废弃**: 变为无操作并输出废弃警告，使用 `--skip-local` 恢复此前默认行为
+
+---
+
+### Added
+
+- **Directory Link Scanning**: `cmtx analyze links <dir>` scans all matching Markdown files under a directory, aggregating results per file
+  - New `--skip-local`: skip local file path checks
+  - New `--skip-http`: skip HTTP URL reachability checks
+  - New `--depth <n>`: limit directory recursion depth
+  - New `--glob <pattern>`: customize file matching pattern (default `**/*.md`)
+- **Link Analysis Enhancements**: `analyze links` gains three new options
+  - `--skip-code-blocks`: skip links and image references in code blocks
+  - `--resolve-anchors`: validate heading anchors via github-slugger rules
+  - `--project-root`: fall back to project root when local path resolution fails
+
+### Changed
+
+- **Logger Replacement**: Removed winston dependency, replaced with zero-dependency hand-written logger; unified Logger imports across presigned-url packages
+- **lint:links Integration**: Added `lint:links` script to workspace root and integrated it into `pnpm lint`
+
+### Breaking Changes
+
+- **Default Behavior Change**: `cmtx analyze links` now checks both remote and local links by default. Previously only remote links were checked
+- **`--include-local` Deprecated**: Now a no-op with a deprecation warning; use `--skip-local` to restore previous default behavior
+
 ## [0.2.0] - 2026-06-16
 
 ### Breaking Changes

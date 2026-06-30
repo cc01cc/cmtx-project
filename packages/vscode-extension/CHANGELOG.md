@@ -1,5 +1,17 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
+## [0.1.5] - 2026-07-01
+
+### Changed
+
+- **依赖更新**: 更新 `@cmtx/asset` 至 0.3.0、`@cmtx/rule-engine` 至 0.2.1、`@cmtx/fpe-wasm` 至 0.2.1
+
+---
+
+### Changed
+
+- **Dependency Update**: Updated `@cmtx/asset` to 0.3.0, `@cmtx/rule-engine` to 0.2.1, `@cmtx/fpe-wasm` to 0.2.1
+
 ## [0.1.4] - 2026-05-17
 
 ### Changed
