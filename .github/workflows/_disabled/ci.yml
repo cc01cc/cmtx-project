@@ -1,0 +1,148 @@
+name: CI
+
+on:
+    push:
+        branches: [internal/develop]
+    pull_request:
+        branches: [internal/develop]
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    quality-gate:
+        name: Quality Gate
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  run_install: false
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Setup Rust
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: wasm32-unknown-unknown
+
+            - name: Install wasm-pack
+              uses: taiki-e/install-action@v2
+              with:
+                  tool: wasm-pack
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build
+              run: pnpm build
+
+            - name: Test
+              run: pnpm test
+
+            - name: Lint
+              run: pnpm lint
+
+            - name: Type check
+              run: pnpm typecheck
+
+            - name: Docs check
+              run: pnpm docs:check
+
+            - name: Validate dist
+              run: node scripts/validate-dist.mjs
+
+            - name: Check changeset status
+              run: |
+                  CHANGESET_STATUS=$(pnpm changeset status --output-format=json 2>/dev/null || echo "")
+                  if [ -n "$CHANGESET_STATUS" ]; then
+                      IGNORED=$(echo "$CHANGESET_STATUS" | python3 -c "import sys,json; d=json.load(sys.stdin); print('\n'.join(d.get('changesets',[])))" 2>/dev/null)
+                      echo "Pending changesets:"
+                      echo "$IGNORED" | head -20
+                  else
+                      echo "No pending changesets or status check failed (non-blocking)"
+                  fi
+
+            - name: Validate AGENTS.md package list
+              run: |
+                  # 检查 AGENTS.md 子包索引表的包名是否与 packages/ 目录一致
+                  MISSING=""
+                  for pkg in ai asset autocorrect-wasm cli core fpe-wasm rule-engine storage template vscode-extension markdown-it-presigned-url markdown-it-presigned-url-adapter-nodejs mcp-server; do
+                    [ -d "packages/$pkg" ] || MISSING="$MISSING $pkg"
+                  done
+                  if [ -n "$MISSING" ]; then echo "AGENTS.md lists missing packages:$MISSING"; exit 1; fi
+                  echo "AGENTS.md package list OK"
+
+            - name: Upload build artifacts
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: build-artifacts-${{ github.run_id }}
+                  path: |
+                      packages/**/dist/
+                      packages/**/coverage/
+                  retention-days: 7
+                  if-no-files-found: ignore
+
+    e2e-tests:
+        name: E2E Tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  run_install: false
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Setup Rust
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                  targets: wasm32-unknown-unknown
+
+            - name: Install wasm-pack
+              uses: taiki-e/install-action@v2
+              with:
+                  tool: wasm-pack
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Build
+              run: pnpm build
+
+            - name: Run CLI E2E tests
+              run: cmtx_e2e=false pnpm -F @cmtx/cli exec vitest run tests/e2e/
+
+            - name: Run MCP server integration tests
+              run: pnpm -F @cmtx/mcp-server exec vitest run tests/integration/
+
+            - name: Run full E2E tests (with credentials)
+              if: env.CMTX_STORAGE_CREDENTIALS != ''
+              env:
+                  CMTX_STORAGE_CREDENTIALS: ${{ secrets.CMTX_STORAGE_CREDENTIALS }}
+                  CMTX_AI_CREDENTIALS: ${{ secrets.CMTX_AI_CREDENTIALS }}
+              run: pnpm -F @cmtx/cli exec vitest run tests/e2e/
