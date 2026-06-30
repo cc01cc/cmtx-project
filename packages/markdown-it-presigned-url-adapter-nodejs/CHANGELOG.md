@@ -1,16 +1,30 @@
 # @cmtx/markdown-it-presigned-url-adapter-nodejs 更新日志 / Changelog
 
-## [1.0.0] - 2026-06-16
+## [0.2.1] - 2026-07-01
 
 ### Changed
 
-- adapter-nodejs：私有化 4 个内部类型，移除 `CloudStorageConfig` 再导出，保留 `UrlSigner`、`UrlCacheManager`、`PresignedUrlAdapterOptions`
+- **版本修正**: 此版本原被错误标记为 1.0.0，现更正为 0.2.1，反映该包仍在 0.x 开发阶段
+- 私有化 4 个内部类型，移除 `CloudStorageConfig` 再导出，保留 `UrlSigner`、`UrlCacheManager`、`PresignedUrlAdapterOptions`
 - 移除 pnpm catalog 依赖声明，改用直接版本号
 
 ### Removed
 
 - `resolveStorageCredentials` 移除内联凭证（非 `useStorage` + `provider`/`config` 路径）分支
   - `UrlSigner` 凭证解析统一走 `useStorage` -> `storageConfigs` 路径
+
+---
+
+### Changed
+
+- **Version Correction**: This release was previously mislabeled as 1.0.0; corrected to 0.2.1 to reflect ongoing 0.x development phase
+- Privatized 4 internal types, removed `CloudStorageConfig` re-export, kept `UrlSigner`, `UrlCacheManager`, `PresignedUrlAdapterOptions` as public exports
+- Removed pnpm catalog dependency declarations, use direct version numbers instead
+
+### Removed
+
+- `resolveStorageCredentials` removed inline credential branches (non-`useStorage` + `provider`/`config` paths)
+  - `UrlSigner` credential resolution now unified through `useStorage` -> `storageConfigs` path
 
 ## [1.0.0-alpha.4] - 2026-05-17
 

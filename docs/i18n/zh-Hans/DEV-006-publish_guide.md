@@ -13,6 +13,18 @@ lang: zh-Hans
 
 CMTX 项目使用 [@changesets/cli](https://github.com/changesets/changesets) 管理版本和发布流程，所有包遵循语义化版本（SemVer）规范。
 
+### 1.1. 版本约束
+
+**所有包必须保持 `0.x.x` 版本系列**，第一位（major）严禁 ≥ 1。CMTX 仍处于活跃开发阶段，在以下条件全部满足前不得发布 1.0.0：
+
+- 所有公开 API 经充分审查并确认稳定
+- 无 fail-open 式静默错误处理
+- 无桩函数（stub）provider 实现
+- 构造函数不执行业务逻辑或抛错
+- 经团队决策同意
+
+违反此约束的版本应立即撤回或标记 deprecated。
+
 ### 1.1. 适用范围
 
 **适用包列表：**
