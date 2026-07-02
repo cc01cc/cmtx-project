@@ -207,6 +207,5 @@ if (ignorer.isIgnored('src/main.rs')) {
 
 ## 6. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/autocorrect-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/autocorrect-wasm)
 - AutoCorrect project: [huacnlee/autocorrect](https://github.com/huacnlee/autocorrect)

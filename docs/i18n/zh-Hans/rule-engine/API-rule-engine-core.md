@@ -183,6 +183,5 @@ interface PresetConfig {
 
 ## 5. 参考
 
-- 完整类型定义请查阅 [TypeDoc 参考](../README.md)
 - 内置规则文档：[rule-engine-rules](API-rule-engine-rules.md)
 - 源码：[GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

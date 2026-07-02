@@ -368,5 +368,4 @@ const FILE_REF_REGEX: Record<string, RegExp>
 
 ## 9. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/core](https://github.com/cc01cc/cmtx-project/tree/main/packages/core)

@@ -457,7 +457,6 @@ gen.generate('uuid')                        // '550e8400-...'
 
 ## 9. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)
 
 ## 10. 链接可访问性检测 (Link Check)

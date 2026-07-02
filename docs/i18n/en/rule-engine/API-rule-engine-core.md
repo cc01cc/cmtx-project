@@ -180,6 +180,5 @@ interface PresetConfig {
 
 ## 5. References
 
-- See [TypeDoc reference](../README.md) for full type definitions
 - Built-in rules documentation: [rule-engine-rules](API-rule-engine-rules.md)
 - Source code: [GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

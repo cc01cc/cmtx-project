@@ -199,6 +199,5 @@ interface CloudStorageConfig {
 
 ## 5. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 存储适配器详见 [@cmtx/storage](../storage/API-storage.md)
 - 源码：[GitHub - packages/markdown-it-presigned-url](https://github.com/cc01cc/cmtx-project/tree/main/packages/markdown-it-presigned-url) / [adapter](https://github.com/cc01cc/cmtx-project/tree/main/packages/markdown-it-presigned-url-adapter-nodejs)

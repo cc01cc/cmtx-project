@@ -196,6 +196,5 @@ interface CloudStorageConfig {
 
 ## 5. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Storage adapter details: [@cmtx/storage](../storage/API-storage.md)
 - Source code: [GitHub - packages/markdown-it-presigned-url](https://github.com/cc01cc/cmtx-project/tree/main/packages/markdown-it-presigned-url) / [adapter](https://github.com/cc01cc/cmtx-project/tree/main/packages/markdown-it-presigned-url-adapter-nodejs)

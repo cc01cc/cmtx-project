@@ -242,6 +242,5 @@ isStorageUrl('https://cdn.mycompany.com/image.png', {
 
 ## 7. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/storage/src](https://github.com/cc01cc/cmtx-project/tree/main/packages/storage/src)
 - 适配器实现：[AliyunOSSAdapter](API-storage-adapters.md#31-aliyunossadapter) | [TencentCOSAdapter](API-storage-adapters.md#41-tencentcosadapter)

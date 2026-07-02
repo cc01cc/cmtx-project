@@ -261,5 +261,4 @@ After packaging, the WASM file is located at: `dist/node_modules/@cmtx/fpe-wasm/
 
 ## 13. Related Documents
 
-- [Contributing Guide](./CONTRIBUTING.md) - detailed contribution process and code standards
 - [Pre-publish Validation and Quality Gates Guide](./DEV-005-publish-validation.md) - package release validation standards

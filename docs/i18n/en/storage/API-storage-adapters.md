@@ -271,6 +271,5 @@ try {
 
 ## 6. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/storage/src/adapters](https://github.com/cc01cc/cmtx-project/tree/main/packages/storage/src/adapters)
 - Core interface: [StorageAdapter](API-storage.md#31-storageadapter)

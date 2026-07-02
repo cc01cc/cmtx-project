@@ -263,5 +263,4 @@ export default defineConfig({
 
 ## 13. 相关文档
 
-- [贡献指南](./CONTRIBUTING.md) - 详细的贡献流程和代码规范
 - [发布前校验与质量门禁指南](./DEV-005-publish-validation.md) - 包发布校验标准

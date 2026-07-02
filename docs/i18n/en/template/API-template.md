@@ -103,5 +103,4 @@ interface TemplateContext {
 
 ## 5. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/template](https://github.com/cc01cc/cmtx-project/tree/main/packages/template)

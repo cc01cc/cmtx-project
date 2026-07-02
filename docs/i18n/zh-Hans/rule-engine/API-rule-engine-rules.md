@@ -134,6 +134,5 @@ interface RuleResult {
 
 ## 8. 参考
 
-- 完整类型定义请查阅 [TypeDoc 参考](../README.md)
 - 核心引擎文档：[rule-engine-core](API-rule-engine-core.md)
 - 源码：[GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

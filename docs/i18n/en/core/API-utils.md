@@ -188,5 +188,4 @@ const valid = LuhnAlgorithm.validate(withCheck)  // true
 
 ## 7. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/core/src](https://github.com/cc01cc/cmtx-project/tree/main/packages/core/src)

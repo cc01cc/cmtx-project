@@ -131,6 +131,5 @@ interface RuleResult {
 
 ## 8. References
 
-- See [TypeDoc reference](../README.md) for full type definitions
 - Core engine documentation: [rule-engine-core](API-rule-engine-core.md)
 - Source code: [GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

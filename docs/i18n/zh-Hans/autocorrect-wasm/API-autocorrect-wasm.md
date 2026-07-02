@@ -233,6 +233,5 @@ if (ignorer.isIgnored('src/main.rs')) {
 
 ## 6. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/autocorrect-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/autocorrect-wasm)
 - AutoCorrect 项目：[huacnlee/autocorrect](https://github.com/huacnlee/autocorrect)

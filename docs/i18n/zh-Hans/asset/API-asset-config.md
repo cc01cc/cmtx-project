@@ -249,6 +249,5 @@ const template = generateDefaultConfig()
 
 ## 8. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 配置参考：[CFG-001](../CFG-001-configuration-reference.md)
 - 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

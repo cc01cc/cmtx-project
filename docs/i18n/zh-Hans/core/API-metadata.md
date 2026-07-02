@@ -244,5 +244,4 @@ function removeFrontmatter(markdown: string): string
 
 ## 4. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/core/src/metadata.ts](https://github.com/cc01cc/cmtx-project/tree/main/packages/core/src/metadata.ts)

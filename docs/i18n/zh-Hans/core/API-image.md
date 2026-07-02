@@ -371,5 +371,4 @@ const FILE_REF_REGEX: Record<string, RegExp>
 
 ## 9. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/core](https://github.com/cc01cc/cmtx-project/tree/main/packages/core)

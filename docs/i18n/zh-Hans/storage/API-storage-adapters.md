@@ -274,6 +274,5 @@ try {
 
 ## 6. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/storage/src/adapters](https://github.com/cc01cc/cmtx-project/tree/main/packages/storage/src/adapters)
 - 核心接口：[StorageAdapter](API-storage.md#31-storageadapter)

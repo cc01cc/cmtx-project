@@ -246,6 +246,5 @@ const template = generateDefaultConfig()
 
 ## 8. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Configuration reference: [CFG-001](../CFG-001-configuration-reference.md)
 - Source code: [GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

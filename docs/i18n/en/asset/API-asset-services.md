@@ -454,7 +454,6 @@ gen.generate('uuid')                        // '550e8400-...'
 
 ## 9. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)
 
 ## 10. Link Accessibility Detection (Link Check)
