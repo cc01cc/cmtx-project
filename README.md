@@ -222,6 +222,21 @@ cmtx-project/
 
 ---
 
+## Tech Stack
+
+| Category | Technology | Version |
+|----------|------------|---------|
+| Language | TypeScript | ^6.0 |
+| Package Manager | pnpm | 10 |
+| Build | tsdown | ^0.22 |
+| Test | Vitest | ^4.1 |
+| Lint | Oxlint | ^1.69 |
+| Format | Oxfmt | ^0.54 |
+
+All packages are written in strict ESM with NodeNext module resolution. Build output includes both ESM (`.mjs`) and CJS (`.cjs`) formats.
+
+---
+
 ## Development
 
 ### Prerequisites
