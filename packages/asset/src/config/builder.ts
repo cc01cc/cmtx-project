@@ -43,12 +43,14 @@ export {
 export { DEFAULT_CONFIG_TEMPLATE, generateDefaultConfig } from "./template.js";
 // 配置类型
 export type {
+    BatchConflictStrategy,
     CmtxConfig,
     CmtxPresignedUrlConfig,
     CmtxPresignedUrlDomain,
     CmtxStorageConfig,
     PresetConfig,
     PresetConfigFull,
+    ResolvedStorage,
     RuleStepConfig,
 } from "./types.js";
 export type { ConfigValidationError } from "./validator.js";

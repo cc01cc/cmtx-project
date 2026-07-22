@@ -26,8 +26,11 @@ import { dirname, isAbsolute, join } from "node:path";
 import * as yaml from "js-yaml";
 import { consoleLogger } from "@cmtx/core";
 import { substituteEnvVarsInObject } from "../utils/env-substitution.js";
-import type { AIConfig, CmtxConfig, CmtxStorageConfig } from "./types.js";
+import type { AIConfig, CmtxConfig, CmtxStorageConfig, ResolvedStorage } from "./types.js";
 import { DEFAULT_CONFIG } from "./types.js";
+import type { CloudCredentials } from "@cmtx/storage";
+import { createCredentials } from "@cmtx/storage";
+import { createAdapter } from "@cmtx/storage/adapters/factory";
 
 /**
  * 配置加载选项
@@ -312,6 +315,64 @@ export class ConfigLoader {
 
         return undefined;
     }
+
+    /**
+     * 解析存储配置并创建适配器
+     *
+     * 根据 storageId 查找 storages 配置，创建凭证和适配器，
+     * 并从 rules["upload-images"] 读取 prefix / namingTemplate / conflictStrategy。
+     *
+     * @param cmtxConfig - 已加载的 CMTX 配置
+     * @param storageId - 存储池 ID（对应 storages 中的 key）
+     * @returns 解析后的存储信息，包含适配器实例
+     * @throws 当 storageId 不存在时抛出错误，列出可用 storages
+     */
+    async resolveStorageAdapter(
+        cmtxConfig: CmtxConfig,
+        storageId: string,
+    ): Promise<ResolvedStorage> {
+        const storages = cmtxConfig.storages || {};
+        const selectedStorage = storages[storageId];
+
+        if (!selectedStorage) {
+            throw new Error(
+                `Storage "${storageId}" not found in configuration. ` +
+                    `Configured storages: ${Object.keys(storages).join(", ") || "(none)"}. ` +
+                    `Check your cmtx.config.yaml.`,
+            );
+        }
+
+        const provider = (
+            selectedStorage.provider ||
+            selectedStorage.adapter
+        ) as CloudCredentials["provider"];
+
+        const credentials = createCredentials(provider, selectedStorage.config || {});
+
+        const adapter = await createAdapter(credentials);
+
+        const uploadRule = cmtxConfig.rules?.["upload-images"] ?? {};
+
+        return {
+            storageId,
+            adapter,
+            credentials,
+            config: selectedStorage,
+            prefix: (uploadRule.prefix as string) || "",
+            namingTemplate: (uploadRule.namingTemplate as string) || defaultNamingTemplate(),
+            conflictStrategy: resolveUploadConflictStrategy(uploadRule.conflictStrategy as string | undefined),
+        };
+    }
+}
+
+function defaultNamingTemplate(): string {
+    return "{name}_{hash}{ext}";
+}
+
+function resolveUploadConflictStrategy(value?: string): { type: "skip-all" } | { type: "replace-all" } | undefined {
+    if (!value || value === "skip") return { type: "skip-all" };
+    if (value === "overwrite") return { type: "replace-all" };
+    return { type: "skip-all" };
 }
 
 /**

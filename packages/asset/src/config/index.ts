@@ -35,6 +35,8 @@ export type {
     CmtxStorageConfig,
     PresetConfig,
     ReplaceConfig,
+    ResolvedStorage,
+    BatchConflictStrategy,
 } from "./types.js";
 // ==================== 预签名 URL 解析器 ====================
 export {
