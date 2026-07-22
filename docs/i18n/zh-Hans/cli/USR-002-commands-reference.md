@@ -193,14 +193,21 @@ cmtx image download <input> --output-dir <dir> [options]
 
 ## 3. image upload - 上传图片
 
-上传 Markdown 文件中的本地图片到对象存储并替换引用。
+上传本地图片到对象存储。支持三种互斥模式：
+
+- **Markdown 模式**（默认）：上传 Markdown 文件中的图片引用并替换
+- **文件模式**（`--files`）：直接上传指定图片文件路径
+- **剪切板模式**（`--from-clipboard`）：读取系统剪切板图片并上传
 
 ```bash
-cmtx image upload <filePath> [options]
+cmtx image upload [filePath] [options]
 ```
 
 | 选项 | 别名 | 类型 | 说明 |
 |------|------|------|------|
+| `--files` | | string[] | 直接上传的图片文件路径列表，可指定多个 |
+| `--from-clipboard` | | boolean | 从系统剪切板上传图片 |
+| `--target` | | string | 存储池名称（对应 cmtx.config.yaml 中的 storages 配置） |
 | `--config` | `-c` | string | 配置文件路径 |
 | `--provider` | `-p` | string | 云存储提供商（aliyun-oss \| tencent-cos） |
 | `--region` | | string | 存储区域，如 oss-cn-hangzhou |
@@ -208,6 +215,27 @@ cmtx image upload <filePath> [options]
 | `--prefix` | | string | 远程路径前缀 |
 | `--conflict-strategy` | | string | 冲突策略（skip \| overwrite） |
 | `--verbose` | `-v` | boolean | 详细输出 |
+
+上传成功后，最后一张图片的 URL 会自动复制到系统剪切板。
+
+**示例**：
+
+```bash
+# Markdown 模式（传统方式）
+cmtx image upload article.md
+
+# 文件模式：上传单张图片
+cmtx image upload --files screenshot.png
+
+# 文件模式：上传多张图片
+cmtx image upload --files image1.png image2.jpg
+
+# 剪切板模式
+cmtx image upload --from-clipboard
+
+# 指定存储池
+cmtx image upload --files logo.png --target blog
+```
 
 ## 4. image compress - 压缩图片
 

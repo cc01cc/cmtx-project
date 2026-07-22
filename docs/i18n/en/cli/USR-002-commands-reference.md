@@ -190,14 +190,21 @@ cmtx image download <input> --output-dir <dir> [options]
 
 ## 3. image upload - Upload Images
 
-Upload local images referenced in Markdown files to object storage and update references.
+Upload local images to object storage. Three mutually exclusive modes are supported:
+
+- **Markdown mode** (default): Upload images referenced in a Markdown file and replace references
+- **File mode** (`--files`): Upload image files directly by path
+- **Clipboard mode** (`--from-clipboard`): Read an image from the system clipboard and upload
 
 ```bash
-cmtx image upload <filePath> [options]
+cmtx image upload [filePath] [options]
 ```
 
 | Option | Alias | Type | Description |
 |--------|-------|------|-------------|
+| `--files` | | string[] | Image file paths to upload directly, supports multiple |
+| `--from-clipboard` | | boolean | Upload image from system clipboard |
+| `--target` | | string | Storage pool name (corresponds to storages in cmtx.config.yaml) |
 | `--config` | `-c` | string | Configuration file path |
 | `--provider` | `-p` | string | Cloud storage provider (aliyun-oss \| tencent-cos) |
 | `--region` | | string | Storage region, e.g. oss-cn-hangzhou |
@@ -205,6 +212,27 @@ cmtx image upload <filePath> [options]
 | `--prefix` | | string | Remote path prefix |
 | `--conflict-strategy` | | string | Conflict strategy (skip \| overwrite) |
 | `--verbose` | `-v` | boolean | Verbose output |
+
+After a successful upload, the last image URL is automatically copied to the system clipboard.
+
+**Examples**:
+
+```bash
+# Markdown mode (traditional)
+cmtx image upload article.md
+
+# File mode: upload a single image
+cmtx image upload --files screenshot.png
+
+# File mode: upload multiple images
+cmtx image upload --files image1.png image2.jpg
+
+# Clipboard mode
+cmtx image upload --from-clipboard
+
+# Specify storage pool
+cmtx image upload --files logo.png --target blog
+```
 
 ## 4. image compress - Compress Images
 
