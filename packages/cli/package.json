@@ -56,8 +56,10 @@
         "@cmtx/core": "workspace:*",
         "@cmtx/rule-engine": "workspace:*",
         "@cmtx/storage": "workspace:*",
+        "@teddyzhu/clipboard": "0.0.10",
         "ali-oss": "^6.23.0",
         "chalk": "^5.6.2",
+        "clipboardy": "5.3.1",
         "ora": "^9.2.0",
         "tinyglobby": "^0.2.16",
         "yargs": "^18.0.0"
