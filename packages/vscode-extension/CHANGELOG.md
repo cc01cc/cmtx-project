@@ -1,5 +1,17 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
+## [0.1.6] - 2026-07-26
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.0，`@cmtx/core` 至 0.4.1，`@cmtx/fpe-wasm` 至 0.2.2，`@cmtx/markdown-it-presigned-url` 至 0.2.1，`@cmtx/markdown-it-presigned-url-adapter-nodejs` 至 0.2.2，`@cmtx/rule-engine` 至 0.2.2
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.0, `@cmtx/core` to 0.4.1, `@cmtx/fpe-wasm` to 0.2.2, `@cmtx/markdown-it-presigned-url` to 0.2.1, `@cmtx/markdown-it-presigned-url-adapter-nodejs` to 0.2.2, `@cmtx/rule-engine` to 0.2.2
+
 ## [0.1.5] - 2026-07-01
 
 ### Changed

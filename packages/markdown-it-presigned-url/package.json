@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/markdown-it-presigned-url",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Markdown-it plugin for presigned URL image rendering",
     "keywords": [
         "cmtx",

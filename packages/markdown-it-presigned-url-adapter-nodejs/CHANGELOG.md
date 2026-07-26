@@ -1,5 +1,17 @@
 # @cmtx/markdown-it-presigned-url-adapter-nodejs 更新日志 / Changelog
 
+## [0.2.2] - 2026-07-26
+
+### Changed
+
+- `UrlSigner.signUrl` 生成预签名 URL 失败时增加 `console.warn` 输出，确保无 logger 场景也能感知异常
+
+---
+
+### Changed
+
+- `UrlSigner.signUrl` now outputs `console.warn` on signing failure, ensuring visibility even without a logger
+
 ## [0.2.1] - 2026-07-01
 
 ### Changed

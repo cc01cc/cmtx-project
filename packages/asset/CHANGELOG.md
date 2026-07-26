@@ -1,5 +1,29 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.4.0] - 2026-07-26
+
+### Added
+
+- **配置解析统一**: 新增 `ConfigLoader.resolveStorageAdapter()` 方法，统一配置解析入口，替代各消费者（CLI/VS Code Extension/MCP Server）的内联实现
+- **新公开类型**: 新增 `ResolvedStorage` 和 `BatchConflictStrategy` 类型
+
+### Changed
+
+- **js-yaml 升级**: 升级至 5.2.2，适配 API 变更（`quotingType` → `quoteStyle`，`import yaml` → `import * as yaml`）
+- **移除 `@types/js-yaml`**: js-yaml 5 已内置类型声明，不再需要独立类型包
+
+---
+
+### Added
+
+- **Unified Config Resolution**: Added `ConfigLoader.resolveStorageAdapter()` method, replacing inline implementations across CLI, VS Code Extension, and MCP Server
+- **New Public Types**: Exported `ResolvedStorage` and `BatchConflictStrategy` types
+
+### Changed
+
+- **js-yaml Upgrade**: Upgraded to 5.2.2, adapted API changes (`quotingType` → `quoteStyle`, `import yaml` → `import * as yaml`)
+- **Removed `@types/js-yaml`**: js-yaml 5 ships its own type declarations
+
 ## [0.3.0] - 2026-07-01
 
 ### Added

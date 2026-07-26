@@ -1,14 +1,15 @@
 # @cmtx/cli 更新日志 / Changelog
 
-## [Unreleased]
+## [0.4.0] - 2026-07-26
 
 ### Added
 
 - **直接路径上传**: `cmtx image upload --files <paths>` 支持直接上传单张/多张图片文件，无需 Markdown 文件
 - **剪切板上传**: `cmtx image upload --from-clipboard` 读取系统剪切板图片并上传
 - **运行时存储池选择**: `cmtx image upload --target <name>` 在运行时选择 storages 配置中的存储池
-- **自动复制 URL**: 上传成功后，最后一张图片的 URL 自动写入系统剪切板（依赖 clipboardy）
+- **自动复制 URL**: 上传成功后，最后一张图片的 URL 自动写入系统剪切板
 - **配置解析统一**: `ConfigLoader.resolveStorageAdapter()` 新增方法，将散布在 CLI/extension/MCP server 的配置解析逻辑收归 asset 层
+- **vitest 配置修复**: `singleFork: true` 避免 E2E 子进程并行竞争导致 flaky 超时
 
 ### Added
 
@@ -17,6 +18,7 @@
 - **Runtime storage pool selection**: `cmtx image upload --target <name>` selects a storage pool from the `storages` config at runtime
 - **Auto URL copy**: The last image URL is automatically copied to the system clipboard after upload
 - **Unified config resolution**: New `ConfigLoader.resolveStorageAdapter()` method centralizes storage adapter creation across CLI, VS Code extension, and MCP server
+- **vitest config fix**: `singleFork: true` prevents flaky timeouts from E2E child process contention
 
 ## [0.3.0] - 2026-07-01
 
