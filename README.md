@@ -43,25 +43,25 @@ CMTX is a pnpm workspace monorepo providing out-of-the-box Markdown document pro
 
 **Core capabilities:**
 
-| Capability | Description |
-|------------|-------------|
-| **Asset Pipeline** | Image extraction, upload, transfer, download, removal + smart deduplication + reference replacement |
-| **Metadata Management** | YAML frontmatter parse/update/delete, heading extraction, auto-generated ID/date/updated fields |
-| **Content Transforms** | Section numbering, heading promotion, text replacement, image format conversion (Markdown ↔ HTML) |
-| **Cross-Platform Adaptation** | Adapt Markdown to different platform formats via rule engine + presets |
-| **Rule Engine** | Programmable content transform pipeline with preset orchestration |
-| **Encrypted Asset IDs** | NIST SP 800-38G FF1 format-preserving encryption, optional Luhn check digit |
-| **Pre-signed URLs** | Auto-generated temporary access links for private bucket images in editors |
-| **AI Agent Integration** | MCP Server for Claude, Cursor, and other AI agents to manage Markdown assets |
+| Capability                    | Description                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Asset Pipeline**            | Image extraction, upload, transfer, download, removal + smart deduplication + reference replacement |
+| **Metadata Management**       | YAML frontmatter parse/update/delete, heading extraction, auto-generated ID/date/updated fields     |
+| **Content Transforms**        | Section numbering, heading promotion, text replacement, image format conversion (Markdown ↔ HTML)   |
+| **Cross-Platform Adaptation** | Adapt Markdown to different platform formats via rule engine + presets                              |
+| **Rule Engine**               | Programmable content transform pipeline with preset orchestration                                   |
+| **Encrypted Asset IDs**       | NIST SP 800-38G FF1 format-preserving encryption, optional Luhn check digit                         |
+| **Pre-signed URLs**           | Auto-generated temporary access links for private bucket images in editors                          |
+| **AI Agent Integration**      | MCP Server for Claude, Cursor, and other AI agents to manage Markdown assets                        |
 
 **Delivery channels:**
 
-| Channel | Description |
-|---------|-------------|
-| **npm libraries** | `@cmtx/core`, `@cmtx/asset`, etc. — import in your code |
-| **CLI** | `@cmtx/cli` — batch processing from the command line |
-| **VS Code Extension** | `cmtx-vscode` — visual operations in the editor |
-| **MCP Server** | `@cmtx/mcp-server` — connect to AI agents |
+| Channel               | Description                                             |
+| --------------------- | ------------------------------------------------------- |
+| **npm libraries**     | `@cmtx/core`, `@cmtx/asset`, etc. — import in your code |
+| **CLI**               | `@cmtx/cli` — batch processing from the command line    |
+| **VS Code Extension** | `cmtx-vscode` — visual operations in the editor         |
+| **MCP Server**        | `@cmtx/mcp-server` — connect to AI agents               |
 
 ---
 
@@ -127,21 +127,21 @@ import { ConfigBuilder } from "@cmtx/asset/upload";
 
 ## Package Overview
 
-| Package | Description |
-|---------|-------------|
-| [@cmtx/core](docs/i18n/en/core/README.md) | Markdown text processing core: image parse/replace, frontmatter, section numbering |
-| [@cmtx/asset](docs/i18n/en/asset/README.md) | Asset pipeline: upload, transfer, download, remove, config loading, ID generation |
-| [@cmtx/rule-engine](docs/i18n/en/rule-engine/README.md) | Rule engine, content transforms, metadata, cross-platform adaptation |
-| [@cmtx/ai](docs/i18n/en/ai/README.md) | AI capabilities: slug generation, agent orchestration |
-| [@cmtx/autocorrect-wasm](docs/i18n/en/autocorrect-wasm/README.md) | Text autocorrection via WebAssembly |
-| [@cmtx/storage](docs/i18n/en/storage/README.md) | Cloud storage adapters (Aliyun OSS, Tencent COS) |
-| [@cmtx/template](docs/i18n/en/template/README.md) | Template rendering engine |
-| [@cmtx/fpe-wasm](docs/i18n/en/fpe-wasm/README.md) | NIST SP 800-38G FF1 format-preserving encryption (WASM) |
-| [@cmtx/markdown-it-presigned-url](docs/i18n/en/markdown-it-presigned-url/README.md) | Markdown-it pre-signed URL plugin (async signing + cache callback) |
-| [@cmtx/markdown-it-presigned-url-adapter-nodejs](docs/i18n/en/markdown-it-presigned-url-adapter-nodejs/README.md) | Node.js signing adapter (OSS/S3 signer + LRU cache) |
-| [@cmtx/cli](docs/i18n/en/cli/README.md) | Command-line tool |
-| [@cmtx/mcp-server](docs/i18n/en/mcp-server/README.md) | MCP server for AI agent integration |
-| [cmtx-vscode](docs/i18n/en/vscode-extension/README.md) | VS Code extension |
+| Package                                                                                                           | Description                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [@cmtx/core](docs/i18n/en/core/README.md)                                                                         | Markdown text processing core: image parse/replace, frontmatter, section numbering |
+| [@cmtx/asset](docs/i18n/en/asset/README.md)                                                                       | Asset pipeline: upload, transfer, download, remove, config loading, ID generation  |
+| [@cmtx/rule-engine](docs/i18n/en/rule-engine/README.md)                                                           | Rule engine, content transforms, metadata, cross-platform adaptation               |
+| [@cmtx/ai](docs/i18n/en/ai/README.md)                                                                             | AI capabilities: slug generation, agent orchestration                              |
+| [@cmtx/autocorrect-wasm](docs/i18n/en/autocorrect-wasm/README.md)                                                 | Text autocorrection via WebAssembly                                                |
+| [@cmtx/storage](docs/i18n/en/storage/README.md)                                                                   | Cloud storage adapters (Aliyun OSS, Tencent COS)                                   |
+| [@cmtx/template](docs/i18n/en/template/README.md)                                                                 | Template rendering engine                                                          |
+| [@cmtx/fpe-wasm](docs/i18n/en/fpe-wasm/README.md)                                                                 | NIST SP 800-38G FF1 format-preserving encryption (WASM)                            |
+| [@cmtx/markdown-it-presigned-url](docs/i18n/en/markdown-it-presigned-url/README.md)                               | Markdown-it pre-signed URL plugin (async signing + cache callback)                 |
+| [@cmtx/markdown-it-presigned-url-adapter-nodejs](docs/i18n/en/markdown-it-presigned-url-adapter-nodejs/README.md) | Node.js signing adapter (OSS/S3 signer + LRU cache)                                |
+| [@cmtx/cli](docs/i18n/en/cli/README.md)                                                                           | Command-line tool                                                                  |
+| [@cmtx/mcp-server](docs/i18n/en/mcp-server/README.md)                                                             | MCP server for AI agent integration                                                |
+| [cmtx-vscode](docs/i18n/en/vscode-extension/README.md)                                                            | VS Code extension                                                                  |
 
 ---
 
@@ -173,28 +173,28 @@ Dependencies are strictly unidirectional with no circular dependencies.
 
 ## Feature Matrix
 
-| Domain | Capability | Package |
-|--------|-----------|---------|
-| Image Parsing | Extract Markdown/HTML images, filter by source/domain/path | `@cmtx/core` |
-| Image Replacement | Replace src/alt/title, supports Markdown and HTML syntax | `@cmtx/core` |
-| Section Numbering | Add / remove heading level numbers (add also strips existing numbers) | `@cmtx/core` |
-| Frontmatter | Parse, inject, delete YAML frontmatter fields | `@cmtx/core` |
-| Image Upload | Upload to cloud storage, dedup, template naming | `@cmtx/asset` |
-| Image Transfer | Copy/move remote images between storage services | `@cmtx/asset` |
-| Image Download | Download remote images to local, domain filtering | `@cmtx/asset` |
-| Safe Deletion | Reference-checked deletion (trash/move/hard-delete) | `@cmtx/asset` |
-| Config Management | YAML config loading, env var substitution | `@cmtx/asset` |
-| ID Generation | UUID / slug / counter / FF1 encrypted IDs | `@cmtx/asset` |
-| Cloud Storage | Unified adapter (Aliyun OSS, Tencent COS) | `@cmtx/storage` |
-| Template Engine | `{variable}` template rendering, Builder pattern | `@cmtx/template` |
-| Rule Engine | Extensible preset content transform system | `@cmtx/rule-engine` |
-| Slug Generation | AI-powered semantic slug generation | `@cmtx/ai` |
-| Text Correction | CJK text autocorrection (WASM) | `@cmtx/autocorrect-wasm` |
-| Cross-Platform Adaptation | Adapt Markdown to different formats via presets (WeChat preset implemented) | `@cmtx/rule-engine` |
-| Pre-signed URLs | markdown-it async pre-signed URL generation | `@cmtx/markdown-it-presigned-url` |
-| MCP Server | JSON-RPC 2.0 standard, direct AI agent invocation | `@cmtx/mcp-server` |
-| CLI | Full command-line interface | `@cmtx/cli` |
-| VS Code Extension | Integrated GUI, command palette, keyboard shortcuts | `cmtx-vscode` |
+| Domain                    | Capability                                                                  | Package                           |
+| ------------------------- | --------------------------------------------------------------------------- | --------------------------------- |
+| Image Parsing             | Extract Markdown/HTML images, filter by source/domain/path                  | `@cmtx/core`                      |
+| Image Replacement         | Replace src/alt/title, supports Markdown and HTML syntax                    | `@cmtx/core`                      |
+| Section Numbering         | Add / remove heading level numbers (add also strips existing numbers)       | `@cmtx/core`                      |
+| Frontmatter               | Parse, inject, delete YAML frontmatter fields                               | `@cmtx/core`                      |
+| Image Upload              | Upload to cloud storage, dedup, template naming                             | `@cmtx/asset`                     |
+| Image Transfer            | Copy/move remote images between storage services                            | `@cmtx/asset`                     |
+| Image Download            | Download remote images to local, domain filtering                           | `@cmtx/asset`                     |
+| Safe Deletion             | Reference-checked deletion (trash/move/hard-delete)                         | `@cmtx/asset`                     |
+| Config Management         | YAML config loading, env var substitution                                   | `@cmtx/asset`                     |
+| ID Generation             | UUID / slug / counter / FF1 encrypted IDs                                   | `@cmtx/asset`                     |
+| Cloud Storage             | Unified adapter (Aliyun OSS, Tencent COS)                                   | `@cmtx/storage`                   |
+| Template Engine           | `{variable}` template rendering, Builder pattern                            | `@cmtx/template`                  |
+| Rule Engine               | Extensible preset content transform system                                  | `@cmtx/rule-engine`               |
+| Slug Generation           | AI-powered semantic slug generation                                         | `@cmtx/ai`                        |
+| Text Correction           | CJK text autocorrection (WASM)                                              | `@cmtx/autocorrect-wasm`          |
+| Cross-Platform Adaptation | Adapt Markdown to different formats via presets (WeChat preset implemented) | `@cmtx/rule-engine`               |
+| Pre-signed URLs           | markdown-it async pre-signed URL generation                                 | `@cmtx/markdown-it-presigned-url` |
+| MCP Server                | JSON-RPC 2.0 standard, direct AI agent invocation                           | `@cmtx/mcp-server`                |
+| CLI                       | Full command-line interface                                                 | `@cmtx/cli`                       |
+| VS Code Extension         | Integrated GUI, command palette, keyboard shortcuts                         | `cmtx-vscode`                     |
 
 ---
 
@@ -224,14 +224,14 @@ cmtx-project/
 
 ## Tech Stack
 
-| Category | Technology | Version |
-|----------|------------|---------|
-| Language | TypeScript | ^6.0 |
-| Package Manager | pnpm | 10 |
-| Build | tsdown | ^0.22 |
-| Test | Vitest | ^4.1 |
-| Lint | Oxlint | ^1.69 |
-| Format | Oxfmt | ^0.54 |
+| Category        | Technology | Version |
+| --------------- | ---------- | ------- |
+| Language        | TypeScript | ^6.0    |
+| Package Manager | pnpm       | 10      |
+| Build           | tsdown     | ^0.22   |
+| Test            | Vitest     | ^4.1    |
+| Lint            | Oxlint     | ^1.69   |
+| Format          | Oxfmt      | ^0.54   |
 
 All packages are written in strict ESM with NodeNext module resolution. Build output includes both ESM (`.mjs`) and CJS (`.cjs`) formats.
 
