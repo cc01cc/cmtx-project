@@ -89,6 +89,12 @@ cd packages/vscode-extension && node out/test/runTest.js
 
 See [DEV-004](docs/i18n/zh-Hans/DEV-004-application-layer-feature-comparison.md) for feature comparison.
 
+## CJS/ESM 导出策略
+
+- **底层库**（core, asset, storage, rule-engine 等）：**CJS + ESM 双导出**，因 VS Code 插件仅支持 CJS
+- **应用层**（cli, mcp-server）：**仅 ESM 导出**，作为命令行工具不需要 CJS
+- 原则：库包双导出兼容性优先，工具包 ESM-only 简化维护
+
 ## Sub-package AGENTS.md Index
 
 Each package has its own AGENTS.md:
