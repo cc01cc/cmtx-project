@@ -153,9 +153,9 @@ export class UrlSigner {
 
             return signedUrl;
         } catch (error) {
-            this._logger?.error(
-                `生成预签名 URL 失败：${error instanceof Error ? error.message : String(error)}`,
-            );
+            const errMsg = error instanceof Error ? error.message : String(error);
+            this._logger?.error(`生成预签名 URL 失败：${errMsg}`);
+            console.warn(`[UrlSigner] 生成预签名 URL 失败：${errMsg}，将返回原始 URL`);
             this._cacheManager.set(url, url, UrlSigner.FALLBACK_CACHE_SECONDS);
             this._logger?.warn(
                 `已对失败结果设置短缓存（${UrlSigner.FALLBACK_CACHE_SECONDS}秒）：${url}`,

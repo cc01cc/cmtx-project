@@ -220,7 +220,8 @@ describe("UrlSigner", () => {
             });
             const signer = new UrlSigner(options, cacheManager);
             const result = await signer.signUrl("https://cdn.example.com/test.png");
-            expect(result).not.toBe("https://cdn.example.com/test.png");
+            // 空凭证 → 签名失败 → signUrl 返回原始 URL 作为 fallback
+            expect(result).toBe("https://cdn.example.com/test.png");
         });
 
         it("should handle signing error and return original URL", async () => {

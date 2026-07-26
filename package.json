@@ -68,6 +68,9 @@
         "onlyBuiltDependencies": [
             "esbuild",
             "sharp"
-        ]
+        ],
+        "patchedDependencies": {
+            "ali-oss@6.23.0": "patches/ali-oss.patch"
+        }
     }
 }
