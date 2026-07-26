@@ -162,14 +162,19 @@ async function resolveStorageOrFallback(
     }
 
     if (cliConfig) {
-        const storageId = argv.target || (cliConfig.rules?.["upload-images"]?.useStorage as string) || "default";
-        const resolved: ResolvedStorage = await configLoader.resolveStorageAdapter(cliConfig, storageId);
+        const storageId =
+            argv.target || (cliConfig.rules?.["upload-images"]?.useStorage as string) || "default";
+        const resolved: ResolvedStorage = await configLoader.resolveStorageAdapter(
+            cliConfig,
+            storageId,
+        );
         return {
             adapter: resolved.adapter,
             provider: resolved.credentials.provider,
             prefix: argv.prefix || resolved.prefix,
             namingTemplate: resolved.namingTemplate,
-            conflictStrategy: resolveConflictStrategy(argv.conflictStrategy) || resolved.conflictStrategy || { type: "skip-all" },
+            conflictStrategy: resolveConflictStrategy(argv.conflictStrategy) ||
+                resolved.conflictStrategy || { type: "skip-all" },
         };
     }
 
@@ -216,7 +221,13 @@ export async function handler(options: UploadCommandOptions): Promise<void> {
             await resolveStorageOrFallback(options, logger);
         logger.info(`使用云存储：${provider}`);
 
-        const modeConfig: ModeConfig = { adapter, provider, namingTemplate, prefix, conflictStrategy };
+        const modeConfig: ModeConfig = {
+            adapter,
+            provider,
+            namingTemplate,
+            prefix,
+            conflictStrategy,
+        };
         if (mode === "markdown") {
             await handleMarkdownMode(options, logger, modeConfig);
         } else if (mode === "files") {
@@ -333,10 +344,14 @@ async function handleClipboardMode(
     try {
         clipboardImage = getClipboardReader().readImage();
     } catch (e) {
-        if (e instanceof Error && (e.message.includes("Cannot find module") || e.message.includes("Failed to load native binding"))) {
+        if (
+            e instanceof Error &&
+            (e.message.includes("Cannot find module") ||
+                e.message.includes("Failed to load native binding"))
+        ) {
             throw new Error(
                 "剪切板功能不可用：当前环境不支持剪贴板操作（headless 环境）。\n" +
-                "请使用 --files 指定图片文件路径上传。",
+                    "请使用 --files 指定图片文件路径上传。",
             );
         }
         throw e;
@@ -382,7 +397,9 @@ async function printUploadResults(
                 const { default: clipboardy } = await import("clipboardy");
                 const lastUrl = urls[urls.length - 1];
                 clipboardy.writeSync(lastUrl);
-                logger.info(`已将 ${urls.length > 1 ? "最后一张图片 " : ""}URL 复制到系统剪切板：${lastUrl}`);
+                logger.info(
+                    `已将 ${urls.length > 1 ? "最后一张图片 " : ""}URL 复制到系统剪切板：${lastUrl}`,
+                );
             } catch {
                 console.warn(formatWarning("无法写入系统剪切板（当前环境可能无剪切板）"));
             }

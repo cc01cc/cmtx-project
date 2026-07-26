@@ -3,7 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handler as uploadHandler } from "../../../src/commands/image/upload.js";
-import { FakeClipboardReader, getClipboardReader, setClipboardReader } from "../../../src/clipboard-reader.js";
+import {
+    FakeClipboardReader,
+    getClipboardReader,
+    setClipboardReader,
+} from "../../../src/clipboard-reader.js";
 
 describe("image upload command", () => {
     let testDir: string;
@@ -90,9 +94,7 @@ describe("image upload — new modes", () => {
             throw new Error("process.exit");
         }) as never);
 
-        await expect(
-            uploadHandler({ files: [], verbose: false }),
-        ).rejects.toThrow("process.exit");
+        await expect(uploadHandler({ files: [], verbose: false })).rejects.toThrow("process.exit");
     });
 
     it("should fail when --files path does not exist", async () => {
@@ -124,9 +126,7 @@ describe("image upload — new modes", () => {
             throw new Error("process.exit");
         }) as never);
 
-        await expect(
-            uploadHandler({ verbose: false }),
-        ).rejects.toThrow("process.exit");
+        await expect(uploadHandler({ verbose: false })).rejects.toThrow("process.exit");
     });
 
     it("should fail when --target points to non-existent storage", async () => {

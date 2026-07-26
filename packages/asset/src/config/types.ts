@@ -88,9 +88,7 @@ export interface ResolvedStorage {
 /**
  * 批量上传冲突策略
  */
-export type BatchConflictStrategy =
-    | { type: "skip-all" }
-    | { type: "replace-all" };
+export type BatchConflictStrategy = { type: "skip-all" } | { type: "replace-all" };
 
 // ==================== 预签名 URL 配置 ====================
 

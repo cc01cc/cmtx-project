@@ -342,10 +342,8 @@ export class ConfigLoader {
             );
         }
 
-        const provider = (
-            selectedStorage.provider ||
-            selectedStorage.adapter
-        ) as CloudCredentials["provider"];
+        const provider = (selectedStorage.provider ||
+            selectedStorage.adapter) as CloudCredentials["provider"];
 
         const credentials = createCredentials(provider, selectedStorage.config || {});
 
@@ -360,7 +358,9 @@ export class ConfigLoader {
             config: selectedStorage,
             prefix: (uploadRule.prefix as string) || "",
             namingTemplate: (uploadRule.namingTemplate as string) || defaultNamingTemplate(),
-            conflictStrategy: resolveUploadConflictStrategy(uploadRule.conflictStrategy as string | undefined),
+            conflictStrategy: resolveUploadConflictStrategy(
+                uploadRule.conflictStrategy as string | undefined,
+            ),
         };
     }
 }
@@ -369,7 +369,9 @@ function defaultNamingTemplate(): string {
     return "{name}_{hash}{ext}";
 }
 
-function resolveUploadConflictStrategy(value?: string): { type: "skip-all" } | { type: "replace-all" } | undefined {
+function resolveUploadConflictStrategy(
+    value?: string,
+): { type: "skip-all" } | { type: "replace-all" } | undefined {
     if (!value || value === "skip") return { type: "skip-all" };
     if (value === "overwrite") return { type: "replace-all" };
     return { type: "skip-all" };
