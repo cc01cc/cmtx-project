@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { extname } from "node:path";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import type { Manifest, ManifestEntry } from "./types.js";
 
 const MANIFEST_VERSION = "v1";

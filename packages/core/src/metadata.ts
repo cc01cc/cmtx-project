@@ -57,7 +57,7 @@
  * @see {@link splitFrontmatter} - frontmatter 边界解析
  */
 
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import type {
     DocEntry,
     FrontmatterUpdateResult,
@@ -580,8 +580,7 @@ export function generateFrontmatterYaml(obj: Record<string, FrontmatterValue>): 
     const content = yaml.dump(obj, {
         indent: 2,
         lineWidth: -1,
-        quotingType: '"',
-        forceQuotes: false,
+        quoteStyle: "double",
         noRefs: true,
         sortKeys: false,
     });

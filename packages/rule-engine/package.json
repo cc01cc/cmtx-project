@@ -67,7 +67,7 @@
         "@cmtx/fpe-wasm": "workspace:*",
         "@cmtx/storage": "workspace:*",
         "@cmtx/template": "workspace:*",
-        "js-yaml": "4.1.1",
+        "js-yaml": "5.2.2",
         "rehype-raw": "^7.0.0",
         "rehype-stringify": "^10.0.1",
         "remark-gfm": "^4.0.1",
@@ -77,7 +77,6 @@
         "unified": "^11.0.5"
     },
     "devDependencies": {
-        "@types/js-yaml": "4.0.9",
         "@types/node": "^25.2.1",
         "typedoc": "^0.28.16",
         "typescript": "^6.0.3",
