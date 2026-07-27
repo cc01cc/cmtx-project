@@ -97,6 +97,8 @@ src/
 | `extractLinks(text, options?)` | 从 Markdown/HTML/纯文本中提取链接（支持 `filterDomain`/`includeLocal`） |
 | `checkUrlExists(url, options?)` | 检测单个 URL 是否存在 |
 
+返回字段（PLAN-093）：`UrlExistsResult` / `RemoteLinkResult` / `LinkCheckResult` 含可选字段 `responseHeaders`（末次响应头，收到 HTTP 响应时提供）、`redirected`、`finalUrl`；`error` 字段包含完整 cause 链（如 `fetch failed: connect ECONNREFUSED ...`）。405/501 降级 GET 使用独立超时计时。
+
 ## 近期变更
 
 - Link Check API 公开导出（SPRINT-020）：`checkLinks`, `checkRemoteLinks`, `checkLocalLinks`, `extractLinks`, `checkUrlExists`，文件重命名 `url-existence-check.ts` → `link-check.ts`

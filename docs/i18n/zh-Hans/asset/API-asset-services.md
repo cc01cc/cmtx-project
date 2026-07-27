@@ -670,8 +670,13 @@ function checkUrlExists(
 |:------|:------|:------|
 | `exists` | `boolean` | URL 是否可访问 |
 | `statusCode?` | `number` | HTTP 状态码 |
-| `error?` | `string` | 错误信息（网络错误时） |
+| `error?` | `string` | 错误信息（网络错误时），含完整 cause 链（如 `fetch failed: connect ECONNREFUSED 1.2.3.4:443`） |
+| `responseHeaders?` | `Record<string, string>` | 末次响应的响应头（收到 HTTP 响应时提供；网络错误/重定向超限抛错时无值） |
+| `redirected?` | `boolean` | 是否发生了重定向 |
+| `finalUrl?` | `string` | 重定向后的最终 URL |
+
+`RemoteLinkResult` 与 `LinkCheckResult`（远程条目）同样包含 `responseHeaders?` / `redirected?` / `finalUrl?` 字段。
 
 #### 自动降级策略
 
-`checkUrlExists` 使用 HTTP HEAD 请求检测 URL 可访问性。当服务器不支持 HEAD 时（返回 405 或 501），自动降级为 GET 请求 + `Range: bytes=0-0` 头，避免下载完整响应体。
+`checkUrlExists` 使用 HTTP HEAD 请求检测 URL 可访问性。当服务器不支持 HEAD 时（返回 405 或 501），自动降级为 GET 请求 + `Range: bytes=0-0` 头，避免下载完整响应体。降级 GET 使用独立的超时计时（HEAD 消耗的时间不计入）。
