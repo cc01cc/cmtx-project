@@ -1,5 +1,19 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
+## [0.2.4] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
+    不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
+    Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
 ## [0.2.3] - 2026-07-27
 
 ### Changed

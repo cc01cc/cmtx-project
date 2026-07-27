@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/asset",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "description": "Markdown asset management for cmtx - 支持本地图片上传和远程图片转移",
     "keywords": [
         "asset",

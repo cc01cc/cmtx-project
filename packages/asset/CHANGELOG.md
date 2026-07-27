@@ -1,5 +1,19 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.4.2] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1
+    此前不使用腾讯 COS 的消费方导入 `@cmtx/asset` 主入口（如 `checkUrlExists`）会因底层 `@cmtx/storage` 顶层静态 import `cos-nodejs-sdk-v5` 而崩溃，现已修复
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1
+    Consumers not using Tencent COS no longer crash when importing the `@cmtx/asset` main entry (e.g. `checkUrlExists`) due to the underlying `@cmtx/storage` top-level static import of `cos-nodejs-sdk-v5`
+
 ## [0.4.1] - 2026-07-27
 
 ### Added

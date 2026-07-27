@@ -1,5 +1,19 @@
 # @cmtx/ai 更新日志 / Changelog
 
+## [0.1.4] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/asset` 至 0.4.2（含底层 `@cmtx/storage` 0.2.1）
+    不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/asset` to 0.4.2 (includes underlying `@cmtx/storage` 0.2.1)
+    Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
 ## [0.1.3] - 2026-07-27
 
 ### Changed

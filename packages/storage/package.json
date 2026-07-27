@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/storage",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Object storage adapters for cmtx",
     "keywords": [
         "cloud-storage",
