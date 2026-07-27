@@ -685,4 +685,153 @@ describe("checkLinks", () => {
     });
 });
 
+describe("PLAN-093 error cause & response visibility", () => {
+    it("should include full cause chain in error message", async () => {
+        const cause = new Error("connect ECONNREFUSED 1.2.3.4:443");
+        const mockFetch = vi.fn().mockRejectedValue(new Error("fetch failed", { cause }));
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.exists).toBe(false);
+        expect(result.error).toBe("fetch failed: connect ECONNREFUSED 1.2.3.4:443");
+    });
+
+    it("should flatten multi-level cause chain", async () => {
+        const root = new Error("ENOTFOUND media.example.com");
+        const mid = new Error("getaddrinfo", { cause: root });
+        const mockFetch = vi.fn().mockRejectedValue(new Error("fetch failed", { cause: mid }));
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.error).toBe("fetch failed: getaddrinfo: ENOTFOUND media.example.com");
+    });
+
+    it("should survive cyclic cause references", async () => {
+        const err = new Error("fetch failed") as Error & { cause?: unknown };
+        err.cause = err;
+        const mockFetch = vi.fn().mockRejectedValue(err);
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.error).toBe("fetch failed");
+    });
+
+    it("should handle non-Error thrown values", async () => {
+        const mockFetch = vi.fn().mockRejectedValue("plain string failure");
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.error).toBe("plain string failure");
+    });
+
+    it("should expose responseHeaders from HTTP response", async () => {
+        const mockFetch = createMockFetch(403, {
+            headers: { "x-tengine-error": "denied by http_auto_ratelimit" },
+        });
+        const result = await checkUrlExists("https://media.example.com/img.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.exists).toBe(false);
+        expect(result.statusCode).toBe(403);
+        expect(result.responseHeaders?.["x-tengine-error"]).toBe("denied by http_auto_ratelimit");
+    });
+
+    it("should expose redirected and finalUrl", async () => {
+        const mockFetch = vi.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            headers: new Map(),
+            redirected: true,
+            url: "https://cdn.example.com/final.png",
+        });
+        const result = await checkUrlExists("https://example.com/img.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.redirected).toBe(true);
+        expect(result.finalUrl).toBe("https://cdn.example.com/final.png");
+    });
+
+    it("should not include responseHeaders on network error", async () => {
+        const mockFetch = createErrorFetch("fetch failed");
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.responseHeaders).toBeUndefined();
+        expect(result.redirected).toBeUndefined();
+    });
+
+    it("should use an independent signal for the 405 GET fallback", async () => {
+        const signals: AbortSignal[] = [];
+        let callCount = 0;
+        const mockFetch = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+            callCount++;
+            signals.push(init?.signal as AbortSignal);
+            if (callCount === 1) {
+                return { ok: false, status: 405, headers: new Map() };
+            }
+            return { ok: true, status: 206, headers: new Map() };
+        });
+
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.exists).toBe(true);
+        expect(signals).toHaveLength(2);
+        expect(signals[0]).not.toBe(signals[1]);
+        expect(signals[1].aborted).toBe(false);
+    });
+
+    it("should format cause chain in GET fallback errors", async () => {
+        let callCount = 0;
+        const mockFetch = vi.fn().mockImplementation(async () => {
+            callCount++;
+            if (callCount === 1) {
+                return { ok: false, status: 501, headers: new Map() };
+            }
+            throw new Error("fetch failed", { cause: new Error("read ECONNRESET") });
+        });
+
+        const result = await checkUrlExists("https://example.com/image.png", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        expect(result.exists).toBe(false);
+        expect(result.error).toBe("fetch failed: read ECONNRESET");
+    });
+
+    it("should propagate new fields through checkRemoteLinks", async () => {
+        const mockFetch = createMockFetch(403, {
+            headers: { "x-tengine-error": "denied by http_auto_ratelimit" },
+        });
+        const result = await checkRemoteLinks(["https://media.example.com/img.png"], {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        const entry = result.results[0];
+        expect(entry.responseHeaders?.["x-tengine-error"]).toBe("denied by http_auto_ratelimit");
+        expect(entry.statusCode).toBe(403);
+    });
+
+    it("should propagate new fields through checkLinks", async () => {
+        const mockFetch = createMockFetch(403, {
+            headers: { "x-tengine-error": "denied by http_auto_ratelimit" },
+        });
+        const result = await checkLinks("![img](https://media.example.com/img.png)", "/tmp", {
+            fetch: mockFetch as unknown as typeof globalThis.fetch,
+        });
+
+        const entry = result.results[0];
+        expect(entry.type).toBe("remote");
+        expect(entry.responseHeaders?.["x-tengine-error"]).toBe("denied by http_auto_ratelimit");
+    });
+});
+
 export {};
