@@ -1,5 +1,17 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
+## [0.2.3] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1，`@cmtx/rule-engine` 至 0.2.3
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1, `@cmtx/rule-engine` to 0.2.3
+
 ## [0.2.2] - 2026-07-26
 
 ### Changed
