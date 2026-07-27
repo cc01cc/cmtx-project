@@ -70,8 +70,14 @@ export interface UrlExistsResult {
     exists: boolean;
     /** HTTP 状态码（网络错误时为 undefined） */
     statusCode?: number;
-    /** 错误信息（网络错误时） */
+    /** 错误信息（网络错误时），包含完整 cause 链（如 `fetch failed: connect ECONNREFUSED 1.2.3.4:443`） */
     error?: string;
+    /** 末次响应的响应头（仅当收到 HTTP 响应时存在；网络错误/重定向超限抛错时无值） */
+    responseHeaders?: Record<string, string>;
+    /** 是否发生了重定向（`redirect: "follow"` 模式下由 fetch 报告） */
+    redirected?: boolean;
+    /** 重定向后的最终 URL（未重定向时与请求 URL 相同） */
+    finalUrl?: string;
 }
 
 /**
@@ -116,10 +122,16 @@ export interface RemoteLinkResult {
     exists: boolean;
     /** HTTP 状态码 */
     statusCode?: number;
-    /** 错误信息 */
+    /** 错误信息（含完整 cause 链） */
     error?: string;
     /** 请求耗时（毫秒） */
     durationMs?: number;
+    /** 末次响应的响应头（仅当收到 HTTP 响应时存在） */
+    responseHeaders?: Record<string, string>;
+    /** 是否发生了重定向 */
+    redirected?: boolean;
+    /** 重定向后的最终 URL */
+    finalUrl?: string;
 }
 
 /**
@@ -249,6 +261,12 @@ export interface LinkCheckResult {
     error?: string;
     /** 请求耗时（毫秒，仅远程） */
     durationMs?: number;
+    /** 末次响应的响应头（仅远程且收到 HTTP 响应时） */
+    responseHeaders?: Record<string, string>;
+    /** 是否发生了重定向（仅远程） */
+    redirected?: boolean;
+    /** 重定向后的最终 URL（仅远程） */
+    finalUrl?: string;
     /** 绝对路径（仅本地） */
     absPath?: string;
 }
@@ -293,6 +311,56 @@ const DEFAULT_LINK_PATTERN =
 
 // ==================== 内部工具函数 ====================
 
+/** cause 链最大拼接深度（防深层嵌套与循环引用） */
+const MAX_CAUSE_DEPTH = 5;
+
+/**
+ * 沿 error.cause 链拼接完整错误信息
+ *
+ * Node 22+ fetch（undici）网络错误的 message 恒为 "fetch failed"，
+ * 真实原因（ENOTFOUND / ECONNREFUSED / CERT_HAS_EXPIRED / redirect count exceeded 等）
+ * 在可能多级嵌套的 cause 链上。本函数逐级拼接 message（去重、防循环），
+ * 输出形如 `fetch failed: connect ECONNREFUSED 1.2.3.4:443`。
+ *
+ * @internal
+ */
+function formatErrorCause(error: unknown): string {
+    const parts: string[] = [];
+    const seen = new Set<unknown>();
+    let current: unknown = error;
+
+    while (current != null && parts.length < MAX_CAUSE_DEPTH && !seen.has(current)) {
+        seen.add(current);
+        const message =
+            current instanceof Error
+                ? current.message || current.name
+                : typeof current === "string"
+                  ? current
+                  : typeof current === "object"
+                    ? JSON.stringify(current)
+                    : String(current as string | number | boolean);
+        if (message && parts[parts.length - 1] !== message && !parts.includes(message)) {
+            parts.push(message);
+        }
+        current = current instanceof Error ? current.cause : undefined;
+    }
+
+    return parts.join(": ");
+}
+
+/**
+ * 将 Headers 转为普通对象
+ *
+ * @internal
+ */
+function headersToRecord(headers: Headers): Record<string, string> {
+    const record: Record<string, string> = {};
+    headers.forEach((value, key) => {
+        record[key] = value;
+    });
+    return record;
+}
+
 /**
  * 使用 fetch API 发送请求并返回结果
  *
@@ -307,37 +375,62 @@ async function fetchWithTimeout(
         headers?: Record<string, string>;
     },
     fetchFn: typeof globalThis.fetch,
-): Promise<{ status: number; ok: boolean }> {
+): Promise<{
+    status: number;
+    ok: boolean;
+    responseHeaders: Record<string, string>;
+    redirected: boolean;
+    finalUrl: string;
+}> {
     const response = await fetchFn(url, options);
-    return { status: response.status, ok: response.ok };
+    return {
+        status: response.status,
+        ok: response.ok,
+        responseHeaders: headersToRecord(response.headers),
+        redirected: response.redirected,
+        finalUrl: response.url,
+    };
 }
 
 /**
  * 降级为 GET 请求（带 Range header）
  *
+ * 使用独立的 AbortController 与超时计时：HEAD 消耗的时间不计入 GET 降级，
+ * 避免慢响应场景下降级 GET 被 HEAD 的剩余 signal 立即 abort。
+ *
  * @internal
  */
 async function fallbackGetRequest(
     url: string,
-    signal: AbortSignal,
+    timeout: number,
     headers: Record<string, string> | undefined,
     fetchFn: typeof globalThis.fetch,
 ): Promise<UrlExistsResult> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
     try {
         const result = await fetchWithTimeout(
             url,
             {
                 method: "GET",
-                signal,
+                signal: controller.signal,
                 redirect: "follow",
                 headers: { ...headers, Range: "bytes=0-0" },
             },
             fetchFn,
         );
-        return { exists: result.ok || result.status === 206, statusCode: result.status };
+        return {
+            exists: result.ok || result.status === 206,
+            statusCode: result.status,
+            responseHeaders: result.responseHeaders,
+            redirected: result.redirected,
+            finalUrl: result.finalUrl,
+        };
     } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return { exists: false, error: message };
+        return { exists: false, error: formatErrorCause(error) };
+    } finally {
+        clearTimeout(timeoutId);
     }
 }
 
@@ -473,13 +566,18 @@ export async function checkUrlExists(
 
         // HEAD 不支持时降级为 GET
         if (result.status === 405 || result.status === 501) {
-            return await fallbackGetRequest(url, controller.signal, headers, fetchFn);
+            return await fallbackGetRequest(url, timeout, headers, fetchFn);
         }
 
-        return { exists: result.ok, statusCode: result.status };
+        return {
+            exists: result.ok,
+            statusCode: result.status,
+            responseHeaders: result.responseHeaders,
+            redirected: result.redirected,
+            finalUrl: result.finalUrl,
+        };
     } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        return { exists: false, error: message };
+        return { exists: false, error: formatErrorCause(error) };
     } finally {
         clearTimeout(timeoutId);
     }
@@ -533,6 +631,9 @@ export async function checkRemoteLinks(
                 statusCode: result.statusCode,
                 error: result.error,
                 durationMs,
+                responseHeaders: result.responseHeaders,
+                redirected: result.redirected,
+                finalUrl: result.finalUrl,
             };
             results.push(entry);
 
@@ -816,6 +917,9 @@ export async function checkLinks(
             statusCode: r.statusCode,
             error: r.error,
             durationMs: r.durationMs,
+            responseHeaders: r.responseHeaders,
+            redirected: r.redirected,
+            finalUrl: r.finalUrl,
         });
     }
 
