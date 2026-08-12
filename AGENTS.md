@@ -112,6 +112,10 @@ MCP server `tests/integration/` 目录于 2026-06-17 重命名为 `tests/e2e/`�
 
 **vscode-extension 构建：ali-oss `THeaderEncoding`** — 通过 pnpm patch 修复；若因 proxy-agent 版本分歧出现未 patched 副本导致 `MISSING_EXPORT`，运行 `pnpm install` 重排 store 解决。
 
+## Skills
+
+本项目特有的 Agent Skills 位于 `.agents/skills/`（开放标准位置，兼容工具在本项目根下自动发现）。具体清单见 `.agents/skills/AGENTS.md`（目录级索引：名称/用途/路径）；one 根会话按 one/AGENTS.md「Skills 体系」节导航协议使用。
+
 ## Permissions
 
 ### Allowed Without Prompting
