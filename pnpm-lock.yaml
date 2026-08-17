@@ -484,6 +484,9 @@ importers:
       '@cmtx/markdown-it-presigned-url-adapter-nodejs':
         specifier: workspace:*
         version: link:../markdown-it-presigned-url-adapter-nodejs
+      '@cmtx/remote':
+        specifier: workspace:*
+        version: link:../remote
       '@cmtx/rule-engine':
         specifier: workspace:*
         version: link:../rule-engine

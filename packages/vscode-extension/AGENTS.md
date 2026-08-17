@@ -41,9 +41,10 @@ src/
   providers/            # VS Code providers (code actions, status bar, preview)
   infra/                # Infrastructure (config, logging, env substitution)
   presigned-url/        # Presigned URL adapter
+  remote/               # Remote Workspace（PLAN-173 M4：config/session/tree/status-bar/auto-save/conflict-ui/paste-image/commands）
   test/                 # Integration test helpers
 tests/
-  unit/                 # Vitest unit tests
+  unit/                 # Vitest unit tests（含 unit/remote/）
   integration/          # Mocha integration tests (run in VS Code)
 docs/                   # Extension-specific documentation
   USR-001-getting-started.md
@@ -58,7 +59,9 @@ docs/                   # Extension-specific documentation
 - `extension.ts` exports `activate`/`deactivate` — MUST use default VS Code lifecycle
 - Commands registered in `container.ts` via dependency injection
 - Rule commands in `commands/rules/` follow `executeRule` pattern
+- Remote Workspace（`src/remote/`）：`index.ts` 为组装入口（activateRemoteWorkspace），PAT 仅存 SecretStorage（禁配置文件），同步逻辑复用 `@cmtx/remote`（client/state/sync/merge），UI 层不重复实现协议
 - Integration tests launch a real VS Code window (mocha + `runTest.js`)
+- **已知阻断（2026-08）**：`build:test`（tsconfig.test.json）受 node10 解析不支持 package.json `exports` 子路径影响全面 TS2307，mocha 集成测试暂不可执行；需整体迁移 NodeNext + mocha ESM loader（预存问题，见 PLAN-173 §7 技术债）
 - Packaging: always run `pnpm build` before `pnpm package:*`
 - 4 packaging variants: dev / prod / stable / pre-release
 - WASM bundling via `rolldown-plugin-wasm` for web extension compatibility
