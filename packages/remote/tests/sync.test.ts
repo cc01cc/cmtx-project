@@ -75,7 +75,9 @@ function createMockServer() {
                 const id = Number(m[1]);
                 const existing = drafts.get(id)!;
                 const body = JSON.parse(String(init?.body));
-                if (body.expectedRevision !== existing.revision) {
+                // DEV-017：乐观锁走 If-Match 头（解析 "r<N>" revision 部分）
+                const im = /^"?r(\d+)/.exec(((init?.headers ?? {}) as Record<string, string>)["If-Match"] ?? "");
+                if (!im || Number(im[1]) !== existing.revision) {
                     return json({ error: { code: "conflict", message: "mismatch", details: { currentRevision: existing.revision } } }, 409);
                 }
                 existing.revision += 1;

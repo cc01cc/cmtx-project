@@ -67,25 +67,34 @@ export interface RemoteDraft {
     updatedAt?: string;
 }
 
-/** 草稿创建参数（postSlug 缺省 = 新建草稿） */
+/** 草稿创建参数（targetPostSlug 缺省 = 新建草稿；DEV-017 §5.2） */
 export interface CreateDraftOptions {
     site?: string;
-    postSlug?: string;
+    targetPostSlug?: string;
     payload: Record<string, unknown>;
 }
 
-/** 草稿更新参数（expectedRevision/If-Match 乐观锁） */
+/** 草稿更新参数（expectedRevision → 客户端构造 If-Match 头；已知 etag 可直接传） */
 export interface UpdateDraftOptions {
     payload: Record<string, unknown>;
     expectedRevision: number;
+    /** 草稿当前 etag（优先作为 If-Match 直发；缺省由 expectedRevision 构造 "r<N>"） */
+    etag?: string;
 }
 
-/** 草稿列表查询 */
+/** 草稿列表查询（cursor 分页，DEV-017 §5.2） */
 export interface ListDraftsOptions {
     site?: string;
     owner?: string | number;
-    page?: number;
-    size?: number;
+    cursor?: string;
+    limit?: number;
+}
+
+/** drafts 列表响应（cursor 分页） */
+export interface DraftsListResult {
+    data: Partial<RemoteDraft>[];
+    nextCursor: string;
+    hasMore: boolean;
 }
 
 /** promote 发布参数（新建草稿需 slug；编辑草稿携带建草稿时文章 ETag） */

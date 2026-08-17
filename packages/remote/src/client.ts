@@ -6,6 +6,7 @@ import {
     WELL_KNOWN_PATH,
     type ChangesFeedResult,
     type CreateDraftOptions,
+    type DraftsListResult,
     type ListDraftsOptions,
     type PagedList,
     type PromoteDraftOptions,
@@ -32,8 +33,8 @@ export interface RemoteClient {
     getDocument(slug: string): Promise<RemoteDocument>;
     /** 创建草稿（postSlug 缺省 = 新建） */
     createDraft(options: CreateDraftOptions): Promise<RemoteDraft>;
-    /** 草稿列表（Admin 视角服务端全量；member 服务端强制本人） */
-    listDrafts(options?: ListDraftsOptions): Promise<PagedList<Partial<RemoteDraft>>>;
+    /** 草稿列表（cursor 分页；Admin 视角服务端全量；member 服务端强制本人） */
+    listDrafts(options?: ListDraftsOptions): Promise<DraftsListResult>;
     /** 单篇草稿 */
     getDraft(draftId: string | number): Promise<RemoteDraft>;
     /** 更新草稿（乐观锁：expectedRevision 不符 → RemoteApiError code=conflict） */
@@ -149,16 +150,16 @@ export function createRemoteClient(config: RemoteClientConfig): RemoteClient {
             return request<RemoteDraft>(endpoint("drafts"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ site: options.site, postSlug: options.postSlug, payload: options.payload, origin }),
+                body: JSON.stringify({ site: options.site, targetPostSlug: options.targetPostSlug, payload: options.payload, origin }),
             });
         },
 
-        async listDrafts(options?: ListDraftsOptions): Promise<PagedList<Partial<RemoteDraft>>> {
+        async listDrafts(options?: ListDraftsOptions): Promise<DraftsListResult> {
             const q = new URLSearchParams();
             if (options?.site) q.set("site", options.site);
             if (options?.owner !== undefined) q.set("owner", String(options.owner));
-            if (options?.page !== undefined) q.set("page", String(options.page));
-            if (options?.size !== undefined) q.set("size", String(options.size));
+            if (options?.cursor) q.set("cursor", options.cursor);
+            if (options?.limit !== undefined) q.set("limit", String(options.limit));
             const qs = q.toString();
             return request(endpoint("drafts") + (qs ? `?${qs}` : ""));
         },
@@ -168,10 +169,12 @@ export function createRemoteClient(config: RemoteClientConfig): RemoteClient {
         },
 
         updateDraft(draftId: string | number, options: UpdateDraftOptions): Promise<RemoteDraft> {
+            // DEV-017 §5.2：乐观锁走 If-Match 头（etag 优先，否则由 revision 构造 "r<N>"——服务端解析 revision 部分）
+            const ifMatch = options.etag ?? `"r${options.expectedRevision}"`;
             return request<RemoteDraft>(`${endpoint("drafts")}/${encodeURIComponent(String(draftId))}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ payload: options.payload, expectedRevision: options.expectedRevision, origin }),
+                headers: { "Content-Type": "application/json", "If-Match": ifMatch },
+                body: JSON.stringify({ payload: options.payload, origin }),
             });
         },
 

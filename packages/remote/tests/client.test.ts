@@ -74,7 +74,9 @@ function createMockServer() {
             }
             if (method === "PUT") {
                 const body = JSON.parse(String(init?.body));
-                if (body.expectedRevision !== existing.revision) {
+                // DEV-017：乐观锁走 If-Match 头（解析 "r<N>" revision 部分）
+                const m = /^"?r(\d+)/.exec(headers["If-Match"] ?? "");
+                if (!m || Number(m[1]) !== existing.revision) {
                     return json({ error: { code: "conflict", message: "revision mismatch", details: { currentRevision: existing.revision } } }, 409);
                 }
                 existing.revision += 1;
