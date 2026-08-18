@@ -85,7 +85,8 @@ cd packages/vscode-extension && node out/test/runTest.js
 3. **Orchestration** (`@cmtx/asset`)
 4. **Processing** (`@cmtx/rule-engine`)
 5. **AI** (`@cmtx/ai`)
-6. **Application** (`@cmtx/cli`, `@cmtx/mcp-server`, `cmtx-vscode`)
+6. **Remote Sync** (`@cmtx/remote` — cmtx-remote 协议客户端：远程文档工作区同步，零依赖，PLAN-173)
+7. **Application** (`@cmtx/cli`, `@cmtx/mcp-server`, `cmtx-vscode`)
 
 See [DEV-004](docs/i18n/zh-Hans/DEV-004-application-layer-feature-comparison.md) for feature comparison.
 
