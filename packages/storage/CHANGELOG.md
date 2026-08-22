@@ -1,17 +1,30 @@
 # @cmtx/storage 更新日志 / Changelog
+
+## [0.3.0] - 2026-08-22
+
+### Added
+
+- **Bundle 中性上传目标**：新增 `bundle-upload` 模块 `uploadBundle`（复用 `AliyunOSSAdapter`，`endpoint` 支持内网 `cc01cc-ew.oss-cn-hangzhou-internal.aliyuncs.com`，locator 仅 `key`，bucket 服务端 pin）
+
+---
+
+### Added
+
+- **Bundle Neutral Upload Target**: Added `bundle-upload` module `uploadBundle` (reuses `AliyunOSSAdapter`, `endpoint` supports internal `cc01cc-ew.oss-cn-hangzhou-internal.aliyuncs.com`, locator is `key` only with server-pinned bucket)
+
 ## [0.2.1] - 2026-07-27
 
 ### Fixed
 
 - **可选 peer 依赖按需加载**: `createAdapter` 工厂改为在 switch 分支内动态导入 `ali-oss` / `cos-nodejs-sdk-v5`，不再顶层静态 import
-    不使用腾讯 COS 的消费方导入 `@cmtx/storage` 时不再因缺少 `cos-nodejs-sdk-v5` 而崩溃，可选 peer 真正可选；CJS/ESM 双产物均兼容
+  不使用腾讯 COS 的消费方导入 `@cmtx/storage` 时不再因缺少 `cos-nodejs-sdk-v5` 而崩溃，可选 peer 真正可选；CJS/ESM 双产物均兼容
 
 ---
 
 ### Fixed
 
 - **On-demand optional peer loading**: `createAdapter` now dynamically imports `ali-oss` / `cos-nodejs-sdk-v5` inside switch branches instead of top-level static imports
-    Consumers not using Tencent COS no longer crash on a missing `cos-nodejs-sdk-v5` when importing `@cmtx/storage`; optional peers are truly optional; compatible with both CJS and ESM builds
+  Consumers not using Tencent COS no longer crash on a missing `cos-nodejs-sdk-v5` when importing `@cmtx/storage`; optional peers are truly optional; compatible with both CJS and ESM builds
 
 ## [0.2.0] - 2026-06-16
 

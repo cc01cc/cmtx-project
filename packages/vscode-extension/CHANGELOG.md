@@ -1,18 +1,30 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
+## [0.2.0] - 2026-08-22
+
+### Removed
+
+- **Remote Workspace 清理**：`@cmtx/remote` 未发布直接删除（`packages/remote`、`DEV-017`、`USR-003`、`src/remote`）；`cmtx-vscode` 移除 Remote Workspace 视图/命令/配置
+
+---
+
+### Removed
+
+- **Remote Workspace Cleanup**: Removed `@cmtx/remote` (never published, direct deletion of `packages/remote`, `DEV-017`, `USR-003`, `src/remote`); `cmtx-vscode` removes Remote Workspace views/commands/config
+
 ## [0.1.8] - 2026-07-27
 
 ### Fixed
 
 - **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
-    不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
 
 ---
 
 ### Fixed
 
 - **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
-    Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
 
 ## [0.1.7] - 2026-07-27
 

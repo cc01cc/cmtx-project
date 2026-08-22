@@ -1,18 +1,34 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.5.0] - 2026-08-22
+
+### Added
+
+- **Bundle Manifest 增强**：`pack` 补 `main_sha256`/`main_size` 与 `role`，`manifest` 序列化/解析支持新字段
+- **解包安全加固**：`unpack` 增加路径穿越防护（`..`/绝对路径/越界）与 SHA-256 校验、zip bomb 限额（`maxTotalSize` 50MiB / `maxAssetCount` 200）
+- **新增校验 API**：新增 `validateBundle`/`inspectBundle`（完整校验/仅预览），单一校验真相源（`validate.ts`）
+
+---
+
+### Added
+
+- **Bundle Manifest Enhancement**: `pack` now includes `main_sha256`/`main_size` and `role`, with manifest serialization/parsing support
+- **Unpack Hardening**: `unpack` adds path traversal protection (`..`/absolute/escaping) with SHA-256 verification and zip bomb limits (`maxTotalSize` 50MiB / `maxAssetCount` 200)
+- **New Validation APIs**: Added `validateBundle`/`inspectBundle` (full validation/preview only), single source of truth (`validate.ts`)
+
 ## [0.4.2] - 2026-07-27
 
 ### Fixed
 
 - **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1
-    此前不使用腾讯 COS 的消费方导入 `@cmtx/asset` 主入口（如 `checkUrlExists`）会因底层 `@cmtx/storage` 顶层静态 import `cos-nodejs-sdk-v5` 而崩溃，现已修复
+  此前不使用腾讯 COS 的消费方导入 `@cmtx/asset` 主入口（如 `checkUrlExists`）会因底层 `@cmtx/storage` 顶层静态 import `cos-nodejs-sdk-v5` 而崩溃，现已修复
 
 ---
 
 ### Fixed
 
 - **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1
-    Consumers not using Tencent COS no longer crash when importing the `@cmtx/asset` main entry (e.g. `checkUrlExists`) due to the underlying `@cmtx/storage` top-level static import of `cos-nodejs-sdk-v5`
+  Consumers not using Tencent COS no longer crash when importing the `@cmtx/asset` main entry (e.g. `checkUrlExists`) due to the underlying `@cmtx/storage` top-level static import of `cos-nodejs-sdk-v5`
 
 ## [0.4.1] - 2026-07-27
 
