@@ -30,6 +30,8 @@ export interface ManifestEntry {
     size: number;
     /** MIME type */
     mime: string;
+    /** 资源角色：image | attachment（V1 仅 image） */
+    role?: string;
 }
 
 /** .manifest.yaml 结构 */
@@ -38,6 +40,10 @@ export interface Manifest {
     version: string;
     /** 主文档 zip 内路径 */
     main: string;
+    /** 主文档 SHA256（sha256:hex），V1 新增（旧包可能缺失，保持可选以兼容） */
+    mainSha256?: string;
+    /** 主文档字节数，V1 新增 */
+    mainSize?: number;
     /** ISO 8601 创建时间 */
     createdAt: string;
     /** 资产列表 */
@@ -72,6 +78,12 @@ export interface UnpackOptions {
     outputDir?: string;
     /** 是否覆盖已存在的文件，默认 false */
     overwrite?: boolean;
+    /** 是否校验 hash（默认 true）。设为 false 可跳过 SHA 较验，仅做解包 */
+    verifyHash?: boolean;
+    /** 最大允许的解包总大小（字节），默认 50 MiB，防 zip bomb */
+    maxTotalSize?: number;
+    /** 最大允许的资产数，默认 200 */
+    maxAssetCount?: number;
 }
 
 /** unpack() 结果 */
@@ -82,4 +94,27 @@ export interface UnpackResult {
     manifest: Manifest;
     /** 解包的资产绝对路径列表 */
     assetPaths: string[];
+}
+
+/** validateBundle 选项 */
+export interface ValidateOptions {
+    /** 最大允许的解包总大小（字节），默认 50 MiB */
+    maxTotalSize?: number;
+    /** 最大允许的资产数，默认 200 */
+    maxAssetCount?: number;
+    /** 是否校验 hash（默认 true） */
+    verifyHash?: boolean;
+}
+
+/** validateBundle 结果 */
+export interface ValidateResult {
+    valid: true;
+    manifest: Manifest;
+    mainSha256?: string;
+    mainSize?: number;
+}
+
+/** inspectBundle 结果（仅读 manifest，不校验 hash） */
+export interface InspectResult {
+    manifest: Manifest;
 }
