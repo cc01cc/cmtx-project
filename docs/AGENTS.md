@@ -61,7 +61,6 @@ DEV 文档使用 `DEV-NNN-slug.md` 格式，编号在所有 `i18n/` 子目录中
 | DEV-014 | `DEV-014-testing-strategy.md` | 测试策略与覆盖率标准 |
 | DEV-015 | `DEV-015-logging.md` | 日志系统（原 DEV-012-logging） |
 | DEV-016 | `DEV-016-lyj-sidebar-order.md` | LYJ sidebar_order 与文档编号管理 |
-| DEV-017 | `DEV-017-cmtx-remote-protocol.md` | CMTX Remote Workspace Protocol（远程 Markdown 工作区同步协议） |
 
 ## 其他文档
 

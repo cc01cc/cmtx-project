@@ -12,7 +12,6 @@ skip_doc_render: true
 
 - [USR-001 - 安装与快速开始](./USR-001-getting-started.md)
 - [USR-002 - 命令参考](./USR-002-commands-reference.md)
-- [USR-003 - Remote Workspace 远程工作区](./USR-003-remote-workspace.md)
 
 ## 开发文档
 

@@ -64,7 +64,6 @@ import { showWarning, showQuickPick } from "./infra/notification.js";
 import { getCurrentWorkspaceFolder, loadCmtxConfig } from "./infra/cmtx-config.js";
 import { createConfigWatcher, refreshConfig } from "./infra/config-watcher.js";
 import { ImageCodeActionProvider, StatusBarController } from "./providers/index.js";
-import { activateRemoteWorkspace } from "./remote/index.js";
 import {
     deactivatePresignedUrl,
     extendMarkdownIt,
@@ -219,7 +218,6 @@ export async function activate(
 
     registerCommands(context);
     registerProviders(context, statusBar);
-    await activateRemoteWorkspace(context);
 
     const workspaceFolder = getCurrentWorkspaceFolder();
     const cmtxConfig = workspaceFolder ? await loadCmtxConfig(workspaceFolder) : undefined;

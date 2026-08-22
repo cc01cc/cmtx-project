@@ -41,7 +41,6 @@
         "@cmtx/fpe-wasm": "workspace:*",
         "@cmtx/markdown-it-presigned-url": "workspace:*",
         "@cmtx/markdown-it-presigned-url-adapter-nodejs": "workspace:*",
-        "@cmtx/remote": "workspace:*",
         "@cmtx/rule-engine": "workspace:*",
         "@cmtx/storage": "workspace:*",
         "ali-oss": "^6.23.0",
@@ -240,80 +239,8 @@
                 "command": "cmtx.explorer.downloadImages",
                 "title": "Download images in file",
                 "category": "CMTX"
-            },
-            {
-                "command": "cmtx.remote.connect",
-                "title": "Remote: Connect to workspace...",
-                "category": "CMTX"
-            },
-            {
-                "command": "cmtx.remote.disconnect",
-                "title": "Remote: Disconnect",
-                "category": "CMTX"
-            },
-            {
-                "command": "cmtx.remote.pull",
-                "title": "Remote: Pull changes",
-                "category": "CMTX",
-                "icon": "$(cloud-download)"
-            },
-            {
-                "command": "cmtx.remote.refresh",
-                "title": "Remote: Refresh",
-                "category": "CMTX",
-                "icon": "$(refresh)"
-            },
-            {
-                "command": "cmtx.remote.newDraft",
-                "title": "Remote: New draft...",
-                "category": "CMTX",
-                "icon": "$(add)"
-            },
-            {
-                "command": "cmtx.remote.openDraft",
-                "title": "Remote: Open draft",
-                "category": "CMTX"
-            },
-            {
-                "command": "cmtx.remote.openDocument",
-                "title": "Remote: Open document",
-                "category": "CMTX"
-            },
-            {
-                "command": "cmtx.remote.promote",
-                "title": "Remote: Publish draft",
-                "category": "CMTX",
-                "icon": "$(cloud-upload)"
-            },
-            {
-                "command": "cmtx.remote.deleteDraft",
-                "title": "Remote: Discard draft",
-                "category": "CMTX",
-                "icon": "$(trash)"
-            },
-            {
-                "command": "cmtx.remote.resolveConflict",
-                "title": "Remote: Resolve conflict...",
-                "category": "CMTX",
-                "icon": "$(warning)"
-            },
-            {
-                "command": "cmtx.remote.openInAdmin",
-                "title": "Remote: Open in Admin",
-                "category": "CMTX",
-                "icon": "$(link-external)"
             }
         ],
-        "views": {
-            "explorer": [
-                {
-                    "id": "cmtx.remoteWorkspace",
-                    "name": "Remote Workspace",
-                    "contextualTitle": "CMTX Remote",
-                    "visibility": "collapsed"
-                }
-            ]
-        },
         "submenus": [
             {
                 "id": "cmtx.submenu",
@@ -411,72 +338,6 @@
                 {
                     "command": "cmtx.explorer.downloadImages",
                     "when": false
-                },
-                {
-                    "command": "cmtx.remote.openDraft",
-                    "when": false
-                },
-                {
-                    "command": "cmtx.remote.openDocument",
-                    "when": false
-                },
-                {
-                    "command": "cmtx.remote.deleteDraft",
-                    "when": false
-                }
-            ],
-            "view/title": [
-                {
-                    "command": "cmtx.remote.connect",
-                    "when": "view == cmtx.remoteWorkspace",
-                    "group": "navigation@0"
-                },
-                {
-                    "command": "cmtx.remote.newDraft",
-                    "when": "view == cmtx.remoteWorkspace",
-                    "group": "navigation@1"
-                },
-                {
-                    "command": "cmtx.remote.pull",
-                    "when": "view == cmtx.remoteWorkspace",
-                    "group": "navigation@2"
-                },
-                {
-                    "command": "cmtx.remote.refresh",
-                    "when": "view == cmtx.remoteWorkspace",
-                    "group": "navigation@3"
-                }
-            ],
-            "view/item/context": [
-                {
-                    "command": "cmtx.remote.openDraft",
-                    "when": "view == cmtx.remoteWorkspace && viewItem =~ /^cmtx\\.remote\\.draft/",
-                    "group": "inline@0"
-                },
-                {
-                    "command": "cmtx.remote.promote",
-                    "when": "view == cmtx.remoteWorkspace && viewItem =~ /^cmtx\\.remote\\.draft/",
-                    "group": "inline@1"
-                },
-                {
-                    "command": "cmtx.remote.resolveConflict",
-                    "when": "view == cmtx.remoteWorkspace && viewItem == cmtx.remote.draft.conflict",
-                    "group": "inline@2"
-                },
-                {
-                    "command": "cmtx.remote.deleteDraft",
-                    "when": "view == cmtx.remoteWorkspace && viewItem =~ /^cmtx\\.remote\\.draft/",
-                    "group": "2_actions@0"
-                },
-                {
-                    "command": "cmtx.remote.openDocument",
-                    "when": "view == cmtx.remoteWorkspace && viewItem =~ /^cmtx\\.remote\\.document/",
-                    "group": "inline@0"
-                },
-                {
-                    "command": "cmtx.remote.openInAdmin",
-                    "when": "view == cmtx.remoteWorkspace",
-                    "group": "2_actions@1"
                 }
             ]
         },
@@ -509,27 +370,6 @@
                     "type": "boolean",
                     "default": true,
                     "description": "Enable or disable presigned URL generation for Markdown preview."
-                },
-                "cmtx.remote.baseUrl": {
-                    "type": "string",
-                    "default": "",
-                    "description": "cmtx-remote workspace base URL (e.g. https://ew.example.com/remote/v1/blog). PAT is stored in SecretStorage, never in config files."
-                },
-                "cmtx.remote.adminUrl": {
-                    "type": "string",
-                    "default": "",
-                    "description": "Admin web UI URL for 'Open in Admin'. Defaults to <baseUrl origin>/admin when empty."
-                },
-                "cmtx.remote.autoSave": {
-                    "type": "boolean",
-                    "default": true,
-                    "description": "Auto-save remote drafts (debounced PUT) while editing."
-                },
-                "cmtx.remote.autoSaveDelayMs": {
-                    "type": "number",
-                    "default": 2000,
-                    "minimum": 500,
-                    "description": "Debounce delay in milliseconds before auto-saving a remote draft."
                 }
             }
         },
