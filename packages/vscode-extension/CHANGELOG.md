@@ -1,17 +1,5 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
-## [0.2.0] - 2026-08-22
-
-### Removed
-
-- **Remote Workspace 清理**：`@cmtx/remote` 未发布直接删除（`packages/remote`、`DEV-017`、`USR-003`、`src/remote`）；`cmtx-vscode` 移除 Remote Workspace 视图/命令/配置
-
----
-
-### Removed
-
-- **Remote Workspace Cleanup**: Removed `@cmtx/remote` (never published, direct deletion of `packages/remote`, `DEV-017`, `USR-003`, `src/remote`); `cmtx-vscode` removes Remote Workspace views/commands/config
-
 ## [0.1.8] - 2026-07-27
 
 ### Fixed

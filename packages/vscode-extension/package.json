@@ -1,7 +1,7 @@
 {
     "name": "cmtx-vscode",
     "displayName": "CMTX for VS Code",
-    "version": "0.2.0",
+    "version": "0.1.8",
     "private": false,
     "description": "Markdown Toolkit",
     "categories": [
