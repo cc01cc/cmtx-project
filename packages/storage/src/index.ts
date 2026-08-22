@@ -116,3 +116,7 @@ export type { CredentialConfig } from "./credentials.js";
  */
 export { isStorageUrl } from "./url-detector.js";
 export type { StorageUrlDetectOptions } from "./url-detector.js";
+
+// ==================== Bundle 上传（中性上传目标） ====================
+export { uploadBundle } from "./bundle-upload.js";
+export type { BundleUploadOptions, BundleUploadResult } from "./bundle-upload.js";

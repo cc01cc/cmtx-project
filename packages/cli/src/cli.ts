@@ -29,6 +29,7 @@ import packCmd from "./commands/pack.js";
 import publishCmd from "./commands/publish.js";
 import sectionNumbersCmd from "./commands/section-numbers.js";
 import unpackCmd from "./commands/unpack.js";
+import bundleCmd from "./commands/bundle.js";
 
 export const cli = yargs(hideBin(process.argv))
     .scriptName("cmtx")
@@ -42,6 +43,7 @@ export const cli = yargs(hideBin(process.argv))
     .command(publishCmd)
     .command(sectionNumbersCmd)
     .command(unpackCmd)
+    .command(bundleCmd as never)
     .demandCommand(1, "请提供一个命令，运行 cmtx --help 查看帮助")
     .strictCommands()
     .recommendCommands()
