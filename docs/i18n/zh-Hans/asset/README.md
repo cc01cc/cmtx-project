@@ -56,6 +56,51 @@ Markdown 资产管理管道 —— 上传本地图片到云存储、在存储服
 
 支持 YAML 配置文件加载、验证和环境变量替换。
 
+### @cmtx/asset/pack - Bundle 打包（PLAN-180，`@cmtx/asset/pack`）
+
+Markdown + 资产打包为自洽 `article.zip`（`index.md` + `.manifest.yaml` + `assets/`），供 `cmtx bundle` CLI 与 EW 导入复用。单一校验真相源为 `@cmtx/asset`（`validateBundle/inspectBundle`），EW 侧复用已发布包。
+
+**Manifest 规范（`src/pack/types.ts:14` / `manifest.ts:38`）**
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `version` | `string` | 是 | 固定 `"v1"` |
+| `main` | `string` | 是 | 主文档在 zip 内路径，固定 `"index.md"` |
+| `main_sha256` | `string` | 否（V1 新增，兼容旧包） | `sha256:hex`，`packedMd` UTF-8 哈希（`computeSha256FromString`） |
+| `main_size` | `number` | 否 | `packedMd` 字节数（`Buffer.byteLength`） |
+| `created_at` | `string` | 是 | ISO 8601 |
+| `assets` | `ManifestEntry[]` | 是 | 资产清单 |
+
+`ManifestEntry`：`path`（zip 内相对路径如 `./img.png`）、`originalPath`（原 MD 引用）、`hash`（`sha256:hex`）、`size`、`mime`、`role?`（`image`\|`attachment`，V1 仅 `image` 白名单）
+
+**示例 `.manifest.yaml`**
+```yaml
+version: v1
+main: index.md
+main_sha256: sha256:22078dda4002c590da1c74...
+main_size: 27
+created_at: 2026-08-22T04:24:55.176Z
+assets:
+  - path: ./img.png
+    original_path: ./img.png
+    hash: sha256:b19a392e...
+    size: 13
+    mime: image/png
+    role: image
+```
+
+**API（`src/pack/index.ts`）**
+```ts
+import { pack, unpack, validateBundle, inspectBundle } from "@cmtx/asset/pack";
+
+const { zipPath, manifest } = await pack("article.md", { outputPath, keepFrontmatter, skipFilter });
+const { manifest } = await inspectBundle(zipPath); // 仅读 manifest，不验 hash
+await validateBundle(zipPath, { maxTotalSize: 50*1024*1024, maxAssetCount: 200, verifyHash: true }); // 全量：穿越/限额/hash/size
+const { mainPath, assetPaths } = await unpack(zipPath, { outputDir, overwrite: false, verifyHash: true });
+```
+
+**校验规则**：路径穿越（拒 `..`/绝对路径/`:`/`\` + 越界 `isSafeOutputPath`）、zip bomb（`assets+2 >200` 或总解压 >50MiB）、`main` 与每个资产 `hash/size` 必验（旧包缺 `main_sha256/size` 时跳过 `main` 分支，资产仍验）。
+
 ### Service 层 - 统一服务接口
 
 暴露 Service 层 API，作为 Rule 引擎的统一服务接口：
