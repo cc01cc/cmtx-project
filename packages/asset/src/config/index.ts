@@ -22,6 +22,8 @@
 
 // ==================== 配置加载器 ====================
 export { ConfigLoader, loadConfigFromFile, loadConfigFromString } from "./loader.js";
+// ==================== .env 自动加载 ====================
+export { loadEnvForConfig, parseEnvFile } from "./dotenv.js";
 // ==================== 配置模板 ====================
 export { generateDefaultConfig } from "./template.js";
 // ==================== 配置类型 ====================

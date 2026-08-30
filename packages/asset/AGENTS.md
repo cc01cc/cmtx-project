@@ -69,7 +69,9 @@ src/
 
 | Path | Exports |
 |------|---------|
-| `./config` | `ConfigLoader`, `loadConfigFromFile`, `CmtxConfig` |
+| `./config` | `ConfigLoader`, `loadConfigFromFile`, `CmtxConfig`, `loadEnvForConfig`, `parseEnvFile` |
+
+`ConfigLoader.loadFromFile` 默认自动加载配置文件同目录/项目根的 `.env`（`autoLoadEnv` 可关闭），`process.env` 优先。详见 [CFG-001 §1.5](../../docs/i18n/zh-Hans/CFG-001-configuration-reference.md)。
 
 应用层（CLI, VS Code, MCP）通过 `@cmtx/asset/config` 加载配置，不自行解析 YAML 结构。
 

@@ -43,7 +43,28 @@ lang: zh-Hans
 
 | 变量名 | 必填 | 说明 |
 |--------|------|------|
-| `CMTX_FBE_KEY` | 否 | ID 生成时的 FPE 加密密钥（`frontmatter-id.ff1.encryptionKey` 默认值）|
+| `CMTX_FBE_KEY` | 否 | ID 生成时的 FPE 加密密钥（`frontmatter-id.ff1.encryptionKey` 默认值） |
+
+### 1.5. `.env` 自动加载
+
+CMTX 在加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时，**自动读取**同项目下的 `.env` 文件，使配置中的 `${ENV_VAR}` 无需手动 `export` 即可解析。该能力由统一配置组件 `@cmtx/asset/config` 提供，CLI 与 VS Code 扩展共用。
+
+**加载位置**（按"父目录先、配置目录后"合并，后者覆盖前者）：
+
+1. 当配置文件位于 `.cmtx/` 目录时：`<.cmtx 父目录>/.env`
+2. `<配置所在目录>/.env`（如 `.cmtx/.env`，或根目录 `cmtx.config.yaml` 同目录）
+
+**优先级**（高 → 低）：
+
+```
+process.env（Shell/CI 注入）  >  .cmtx/.env  >  项目根 .env  >  ${VAR:-default} 默认值 / 告警
+```
+
+即 `.env` 文件仅作为回退，绝不会覆盖已存在于 `process.env` 的变量。
+
+**语法支持**：`#` 注释与空行；可选 `export ` 前缀；`KEY=VALUE`；可选双引号包裹（自动剥离）；`KEY=`（空值）。不支持行内注释与值内 `${VAR}` 二次展开。
+
+> **安全提示**：`.env` 含明文凭证，请确保已被 `.gitignore` 忽略，切勿提交到仓库。
 
 ## 2. 凭证解析流程
 

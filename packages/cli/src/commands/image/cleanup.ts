@@ -15,11 +15,11 @@
 import { isAbsolute, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { DeleteService } from "@cmtx/asset";
+import { ConfigLoader } from "@cmtx/asset/config";
 import type { Argv, CommandModule } from "yargs";
 import type { PruneCommandOptions } from "../../types/cli.js";
 import { formatError, formatInfo, formatSuccess, formatWarning } from "../../utils/formatter.js";
 import { createLogger } from "../../utils/logger.js";
-import { loadConfig, mergeWithEnv } from "../../utils/config-loader.js";
 
 export const command = "cleanup [searchDir]";
 export const describe = "清理未被 Markdown 引用的图片";
@@ -76,8 +76,10 @@ function formatFileSize(bytes: number): string {
 
 export async function handler(options: PruneCommandOptions): Promise<void> {
     const logger = createLogger(options.verbose);
-    const config = mergeWithEnv(await loadConfig(options.config)) as Record<string, unknown>;
-    const rulesConfig = config?.rules as Record<string, unknown> | undefined;
+    const configLoader = new ConfigLoader();
+    const configPath = options.config ?? (await configLoader.findDefaultConfig());
+    const cliConfig = configPath ? await configLoader.loadFromFile(configPath) : undefined;
+    const rulesConfig = cliConfig?.rules;
     const ruleConfig = rulesConfig?.["cleanup-images"] as Record<string, unknown> | undefined;
     const appDefaultDir = options.projectRoot ? resolve(options.projectRoot) : process.cwd();
 

@@ -26,6 +26,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import * as yaml from "js-yaml";
 import { consoleLogger } from "@cmtx/core";
 import { substituteEnvVarsInObject } from "../utils/env-substitution.js";
+import { loadEnvForConfig } from "./dotenv.js";
 import type { AIConfig, CmtxConfig, CmtxStorageConfig, ResolvedStorage } from "./types.js";
 import { DEFAULT_CONFIG } from "./types.js";
 import type { CloudCredentials } from "@cmtx/storage";
@@ -40,6 +41,11 @@ export interface LoaderOptions {
     verbose?: boolean;
     /** 自定义环境变量解析器 */
     envResolver?: (name: string) => string | undefined;
+    /**
+     * 是否自动加载配置文件同目录/项目根的 .env（默认 true）。
+     * 仅当未显式提供 envResolver 时生效；加载的 .env 值仅在 process.env 未设置时回退使用。
+     */
+    autoLoadEnv?: boolean;
 }
 
 /**
@@ -85,6 +91,12 @@ export class ConfigLoader {
     async loadFromFile(configPath: string): Promise<CmtxConfig> {
         const absolutePath = this.resolvePath(configPath);
         const content = await readFile(absolutePath, "utf-8");
+
+        // 未显式提供 envResolver 且启用自动加载时，从配置文件周边发现 .env 并注入
+        if (this.options.envResolver === undefined && this.options.autoLoadEnv !== false) {
+            this.options.envResolver = loadEnvForConfig(absolutePath);
+        }
+
         return this.loadFromString(content);
     }
 
