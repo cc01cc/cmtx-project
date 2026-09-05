@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/storage - Storage Interfaces and Utilities"
+category: api
+sidebar_order: 5
+sidebar_group: "@cmtx/storage"
 lang: en
 package: "@cmtx/storage"
 module: core
@@ -237,7 +240,25 @@ isStorageUrl('https://cdn.mycompany.com/image.png', {
 // => true
 ```
 
-## 7. References
+## 7. Bundle Upload (Neutral Upload Target)
+
+```typescript
+import { uploadBundle } from "@cmtx/storage";
+
+const { key, url } = await uploadBundle("./article.zip", {
+    region: "oss-cn-hangzhou",
+    bucket: "cc01cc-ew",
+    accessKeyId: process.env.OSS_ACCESS_KEY_ID!,
+    accessKeySecret: process.env.OSS_ACCESS_KEY_SECRET!,
+});
+// key is the locator key (e.g. bundles/169...-ab12cd.zip) to paste into EW Admin "Import Bundle"
+```
+
+| Function | Signature | Description |
+|:------|:------|:------|
+| `uploadBundle` | `(localZipPath: string, opts: BundleUploadOptions, explicitKey?: string) => Promise<BundleUploadResult>` | Upload a bundle zip, return the locator key (callers only need the key; the bucket is pinned server-side) |
+
+## 8. References
 
 - Source code: [GitHub - packages/storage/src](https://github.com/cc01cc/cmtx-project/tree/main/packages/storage/src)
 - Adapter implementations: [AliyunOSSAdapter](API-storage-adapters.md#31-aliyunossadapter) | [TencentCOSAdapter](API-storage-adapters.md#41-tencentcosadapter)

@@ -14,7 +14,7 @@ skip_doc_render: true
 Markdown document processing library -- rule engine, content transformation,
 metadata management, and cross-platform adaptation.
 
-> Full API documentation: `pnpm run docs` (generated at `docs/api/`)
+> Full API documentation: `pnpm run docs` (generated at `docs/typedoc/`)
 
 ## 1. Installation
 
@@ -24,18 +24,20 @@ pnpm add @cmtx/rule-engine
 
 ## 2. Preset system
 
+Presets are ordered rule collections (string-ID array or `PresetConfig`), run via
+`engine.executePreset`. 14 built-in rules are called by string ID
+(`strip-frontmatter`, `promote-headings`, `add-section-numbers`, `upload-images`, …).
+
 ```typescript
-import { registerPreset, adaptMarkdown } from "@cmtx/rule-engine";
+import { createRuleEngineContext } from "@cmtx/rule-engine";
 
-registerPreset("my-blog", [
-    "strip-frontmatter",
-    "promote-headings",
-    "add-section-numbers",
-    "upload-images",
-]);
+const { engine, registry } = createRuleEngineContext();
 
-const adapted = await adaptMarkdown("## Section\nContent", "my-blog");
-console.log(adapted.content);
+const result = await engine.executePreset(
+    ["strip-frontmatter", "promote-headings", "add-section-numbers", "upload-images"],
+    { document: "## Section\nContent", filePath: "", services: registry },
+);
+console.log(result.content);
 ```
 
 ## 3. Key features
@@ -46,11 +48,13 @@ console.log(adapted.content);
 - **Metadata management** -- YAML frontmatter parsing/injection/removal with
   auto-generated ID, date, and updated fields
 - **Image processing** -- Markdown img to HTML img conversion, sizing, cloud upload
-- **ID generation** -- UUID, slug, MD5 hash, NIST FF1 encryption with Luhn checksum
-- **Markdown-to-HTML rendering** -- inline-styled output with custom theme support
-- **Node.js batch API** -- `renderDirectory`, `renderFile`, `validateFile`
+- **ID generation** -- `IdGenerator` (in `@cmtx/asset`): UUID, slug, MD5 hash,
+  NIST FF1 encryption with Luhn checksum (WASM via `loadWASM` from `@cmtx/fpe-wasm`)
+- **Node.js batch API** -- `@cmtx/rule-engine/node`:
+  `publishAndReplaceFile`, `publishAndReplaceDirectory`
 - **Programmatic rule engine** -- `createRuleEngine`, `createDefaultRuleEngine`,
-  individual rules
+  `createRuleEngineContext`; rules always referenced by string ID
+  (`engine.executeRule("fm-validate", context)`)
 
 ## 4. Development
 

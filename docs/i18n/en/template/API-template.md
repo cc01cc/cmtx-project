@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/template API"
+category: api
+sidebar_order: 4
+sidebar_group: "@cmtx/template"
 lang: en
 package: "@cmtx/template"
 status: stable

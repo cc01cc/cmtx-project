@@ -11,7 +11,7 @@ skip_doc_render: true
 
 AutoCorrect WASM bindings for CMTX — WebAssembly text auto-correction module compiled from the Rust `autocorrect` crate.
 
-> Full API documentation: `pnpm run docs` (generated in `docs/api/`)
+> Full API documentation: `pnpm run docs` (generated in `docs/typedoc/`)
 
 ## 1. Installation
 

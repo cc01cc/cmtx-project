@@ -247,7 +247,19 @@ import { generateDefaultConfig } from '@cmtx/asset'
 const template = generateDefaultConfig()
 ```
 
-## 8. 参考
+## 8. 环境变量文件（dotenv）
+
+```ts
+function parseEnvFile(content: string): Record<string, string>
+function loadEnvForConfig(configPath: string): EnvResolver
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `parseEnvFile` | 解析 `.env` 文件内容为键值表 |
+| `loadEnvForConfig` | 按配置文件位置加载同目录/项目根 `.env`（`ConfigLoader` 内部调用） |
+
+## 9. 参考
 
 - 配置参考：[CFG-001](../CFG-001-configuration-reference.md)
 - 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

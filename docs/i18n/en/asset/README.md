@@ -40,8 +40,11 @@ const deleteResult = await fs.deleteLocalImage("/path/to/image.png", {
 ## Key features
 
 - FileService: unified file-level image operations (filter, replace, delete)
-- Upload pipeline: scan Markdown files, upload local images to cloud storage
-  with deduplication and template-based naming
+- Upload pipeline: upload local images in a Markdown document to cloud storage
+  (`UploadService.uploadImagesInDocument`) with per-batch dedup and template naming
+- Bundle pack/unpack: self-contained `article.zip` (`pack`, `unpack`,
+  `validateBundle`, `inspectBundle` from `@cmtx/asset/pack`)
+- Link check: `extractLinks` / `checkLinks` / `checkRemoteLinks` / `checkLocalLinks`
 - Transfer pipeline: move or copy remote images between storage providers
   with concurrency control and progress tracking
 - Download pipeline: download remote images to local with naming templates
@@ -51,8 +54,8 @@ const deleteResult = await fs.deleteLocalImage("/path/to/image.png", {
 - ConfigBuilder: chain-style configuration for upload and transfer workflows
 - ConfigLoader / validateConfig: YAML configuration loading with
   environment variable substitution and validation
-- Two-level deduplication: per-file and cross-file to minimize uploads
 - URL detection: `detectStorageUrl`, `isStorageUrl`, `isSignedUrl`, `isAliyunOssUrl`
+  (in `@cmtx/storage`)
 
 ## API docs
 
@@ -62,7 +65,7 @@ Generate API documentation with:
 pnpm run docs
 ```
 
-Output is written to `docs/api/`.
+Output is written to `docs/typedoc/`.
 
 ## Development
 

@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/markdown-it-presigned-url API"
+category: api
+sidebar_order: 11
+sidebar_group: "@cmtx/markdown-it-presigned-url"
 lang: en
 package: "@cmtx/markdown-it-presigned-url"
 status: stable

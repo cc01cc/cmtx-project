@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/asset - Configuration Module"
+category: api
+sidebar_order: 22
+sidebar_group: "@cmtx/asset"
 lang: en
 package: "@cmtx/asset"
 module: config
@@ -244,7 +247,19 @@ import { generateDefaultConfig } from '@cmtx/asset'
 const template = generateDefaultConfig()
 ```
 
-## 8. References
+## 8. Dotenv Files
+
+```ts
+function parseEnvFile(content: string): Record<string, string>
+function loadEnvForConfig(configPath: string): EnvResolver
+```
+
+| Function | Description |
+|:------|:------|
+| `parseEnvFile` | Parse `.env` file content into a key-value map |
+| `loadEnvForConfig` | Load `.env` by config file location (called internally by `ConfigLoader`) |
+
+## 9. References
 
 - Configuration reference: [CFG-001](../CFG-001-configuration-reference.md)
 - Source code: [GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

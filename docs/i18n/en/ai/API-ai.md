@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/ai API"
+category: api
+sidebar_order: 50
+sidebar_group: "@cmtx/ai"
 lang: en
 package: "@cmtx/ai"
 status: stable

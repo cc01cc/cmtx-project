@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/storage - Adapter Implementations"
+category: api
+sidebar_order: 6
+sidebar_group: "@cmtx/storage"
 lang: en
 package: "@cmtx/storage"
 module: adapters

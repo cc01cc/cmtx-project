@@ -82,6 +82,36 @@ interface Service<TConfig = unknown> {
 | `initialize?` | `(config: TConfig) => void \| Promise<void>` | 初始化（可选） |
 | `dispose?` | `() => void \| Promise<void>` | 销毁（可选） |
 
+### 3.2. FileService
+
+文件系统操作的统一入口（读文件 → core 纯文本处理 → 写回文件），由 `createFileService` 创建。
+
+```ts
+function createFileService(config?: FileServiceConfig & { accessor?: FileAccessor }): FileService
+```
+
+| 方法 | 签名 | 说明 |
+|:------|:------|:------|
+| `filterImagesFromFile` | `(fileAbsPath: string) => Promise<...>` | 读取文件并筛选图片 |
+| `filterRefsFromFile` | `(fileAbsPath: string) => Promise<...>` | 读取文件并筛选全部文件引用 |
+| `filterImagesFromDirectory` | `(dirAbsPath: string) => Promise<...>` | 目录批量筛选 |
+| `replaceImagesInFile` | `(fileAbsPath: string, replaceOptions: ReplaceOptions[]) => Promise<FileReplaceResult>` | 替换文件中的图片引用并写回 |
+| `replaceImagesInDirectory` | `(dirAbsPath: string, replaceOptions: ReplaceOptions[], scanOptions?) => Promise<...>` | 目录批量替换 |
+| `scanDirectory` | `(dirAbsPath: string, options?: DirectoryScanOptions) => Promise<string[]>` | 扫描目录返回 Markdown 文件路径 |
+| `deleteLocalImage` | `(filePath: string, options: DeleteFileOptions) => Promise<DeleteFileResult>` | 删除本地图片（trash/move/硬删） |
+| `deleteLocalImageSafely` | `(imgAbsPath: string, rootAbsPath: string, options: DeleteFileOptions) => Promise<...>` | 先检查引用再删除 |
+
+`FileAccessor` / `FsFileAccessor` 为文件读写抽象（默认本地文件系统实现），可注入自定义实现。
+
+| 类 | 说明 |
+|:------|:------|
+| `FileAccessor` | 文件读写抽象接口 |
+| `FsFileAccessor` | 本地文件系统默认实现 |
+
+```ts
+function createFileService(config?: FileServiceConfig & { accessor?: FileAccessor }): FileService
+```
+
 ## 4. 上传服务
 
 ### 4.1. UploadService
@@ -147,10 +177,16 @@ function createUploadService(config: UploadServiceConfig): UploadService
 
 ```typescript
 import { createUploadService } from '@cmtx/asset'
-import { createAliyunOssAdapter } from '@cmtx/storage'
+import { createAdapter } from '@cmtx/storage/adapters/factory'
 
 const service = createUploadService({
-  adapter: createAliyunOssAdapter({ bucket: 'my-bucket', region: 'oss-cn-hangzhou' }),
+  adapter: await createAdapter({
+    provider: 'aliyun-oss',
+    bucket: 'my-bucket',
+    region: 'oss-cn-hangzhou',
+    accessKeyId: process.env.ALIYUN_KEY_ID!,
+    accessKeySecret: process.env.ALIYUN_KEY_SECRET!,
+  }),
   namingTemplate: '{date}/{md5_8}{ext}',
   conflictStrategy: { type: 'skip-all' },
   replace: {
@@ -161,6 +197,20 @@ const service = createUploadService({
 const result = await service.uploadImagesInDocument(markdown, '/path/to/article.md')
 console.log(`Uploaded ${result.uploaded} images`)
 ```
+
+#### 批量上传底层函数（`@cmtx/asset/upload` 子路径）
+
+```ts
+function batchUploadImages(sources: UploadSource[], config: BatchUploadConfig): Promise<BatchUploadResult>
+function matchesToSources(matches: FileRef[], baseDir: string): UploadSource[]
+function renderReplacementText(image: ImageMatch, cloudResult: { cloudUrl: string; variables: Record<string, string> }, replaceOptions?: { fields: Record<string, string>; context?: Record<string, string> }, imageFormat?: "markdown" | "html"): string
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `batchUploadImages` | 批量上传（同批次按内容去重），`UploadService` 内部调用 |
+| `matchesToSources` | 图片匹配结果转为上传源列表 |
+| `renderReplacementText` | 按字段模板渲染替换后的引用文本 |
 
 ## 5. 下载服务
 
@@ -310,11 +360,25 @@ function createTransferService(config: TransferServiceConfig): TransferService
 
 ```typescript
 import { createTransferService } from '@cmtx/asset'
-import { createAliyunOssAdapter, createTencentCosAdapter } from '@cmtx/storage'
+import { createAdapter } from '@cmtx/storage/adapters/factory'
 
+const sourceAdapter = await createAdapter({
+  provider: 'aliyun-oss',
+  region: 'oss-cn-hangzhou',
+  bucket: 'old-bucket',
+  accessKeyId: process.env.SOURCE_KEY_ID!,
+  accessKeySecret: process.env.SOURCE_KEY_SECRET!,
+});
+const targetAdapter = await createAdapter({
+  provider: 'tencent-cos',
+  region: 'ap-guangzhou',
+  bucket: 'new-bucket-1250000000',
+  secretId: process.env.TARGET_SECRET_ID!,
+  secretKey: process.env.TARGET_SECRET_KEY!,
+});
 const service = createTransferService({
-  sourceAdapters: [{ domain: 'old-cdn.example.com', adapter: createAliyunOssAdapter({...}) }],
-  targetAdapter: createTencentCosAdapter({...}),
+  sourceAdapters: [{ domain: 'old-cdn.example.com', adapter: sourceAdapter }],
+  targetAdapter,
   targetDomain: 'new-cdn.example.com',
   namingTemplate: '{name}_{md5_8}{ext}',
   deleteSource: false,
@@ -323,6 +387,19 @@ const service = createTransferService({
 const result = await service.transferImages(markdown, '/path/to/article.md')
 console.log(`Transferred ${result.transferred} images`)
 ```
+
+#### 底层转移函数（`@cmtx/asset/transfer` 子路径）
+
+```ts
+function createTransferManager(config: InternalTransferConfig): TransferManager
+function transferRemoteImages(filePath: string, config: InternalTransferConfig): Promise<TransferResult>
+```
+
+| 函数/类 | 说明 |
+|:------|:------|
+| `createTransferManager` | 创建转移管理器（内部配置） |
+| `transferRemoteImages` | 单文件转移便捷函数（内部创建 manager 并执行） |
+| `TransferConfigBuilder` | 链式构建 `TransferConfig`（`.source()` / `.target()` / `.build()`） |
 
 ## 7. 删除服务
 
@@ -418,7 +495,21 @@ const pruneResult = await service.pruneDirectory('./images/', {
 console.log(`Pruned ${pruneResult.deletedCount} orphan images, freed ${pruneResult.freedSize} bytes`)
 ```
 
-## 8. IdGenerator
+## 8. 图片压缩（`@cmtx/asset/compress` 子路径，需安装 `sharp`）
+
+```ts
+function compressBuffer(inputBuffer: Buffer, options?: CompressImageOptions, inputFormat?: string): Promise<Buffer>
+function compressFile(filePath: string, options?: CompressImageOptions): Promise<CompressImageResult>
+function compressImages(filePaths: string[], options?: CompressImageOptions): Promise<CompressImageResult[]>
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `compressBuffer` | 压缩内存中的图片 Buffer（JPEG/PNG/WebP/AVIF） |
+| `compressFile` | 压缩单个图片文件（自动跳过不适用文件） |
+| `compressImages` | 批量压缩多个图片文件 |
+
+## 9. IdGenerator
 
 多策略 ID 生成器，支持 slug、UUID、哈希和 FF1 格式保留加密。
 
@@ -455,15 +546,61 @@ gen.generate('slug', 'My Document Title')  // 'My-Document-Titl'
 gen.generate('uuid')                        // '550e8400-...'
 ```
 
-## 9. 参考
+## 10. 打包与校验（Pack/Bundle，`@cmtx/asset/pack` 子路径）
 
-- 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)
+### 10.1. pack / unpack
 
-## 10. 链接可访问性检测 (Link Check)
+```typescript
+import { pack, unpack } from "@cmtx/asset/pack";
+
+const { zipPath, manifest } = await pack("./article.md", { outputPath: "./article.zip" });
+await unpack("./article.zip", { outputDir: "./restored/" });
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `pack(input, options?)` | 打包 Markdown 自洽 zip（`index.md` + `.manifest.yaml` + `assets/`） |
+| `unpack(zipPath, options?)` | 解包 zip 到目录 |
+
+### 10.2. generateManifest / serializeManifest / parseManifest
+
+```typescript
+import { generateManifest, serializeManifest, parseManifest } from "@cmtx/asset/pack";
+
+const manifest = generateManifest("index.md", entries); // 生成 manifest 对象
+const yaml = serializeManifest(manifest); // 序列化为 `.manifest.yaml` 文本
+const back = parseManifest(yaml); // 解析回 manifest 对象
+```
+
+| 函数 | 签名 | 说明 |
+|:------|:------|:------|
+| `generateManifest` | `(main: string, entries: ManifestEntry[], opts?) => Manifest` | 生成 manifest 对象 |
+| `serializeManifest` | `(manifest: Manifest) => string` | 序列化为 YAML 文本 |
+| `parseManifest` | `(content: string) => Manifest` | 解析 YAML 文本为 manifest |
+| `guessMime` | `(filePath: string) => string` | 按扩展名猜测 MIME（未知返回 `application/octet-stream`） |
+| `computeSha256` | `(filePath: string) => string` | 计算文件 SHA-256（`sha256:hex` 格式） |
+| `computeSha256FromString` | `(content: string \| Buffer) => string` | 计算字符串/Buffer 的 SHA-256 |
+| `getFileSize` | `(filePath: string) => number` | 获取文件字节数 |
+
+### 10.3. validateBundle / inspectBundle
+
+```typescript
+import { validateBundle, inspectBundle } from "@cmtx/asset/pack";
+
+const { manifest } = await inspectBundle(zipPath); // 仅读 manifest，不验 hash
+await validateBundle(zipPath, { maxTotalSize: 50 * 1024 * 1024, verifyHash: true }); // 全量校验
+```
+
+| 函数 | 签名 | 说明 |
+|:------|:------|:------|
+| `inspectBundle` | `(zipPath: string) => Promise<InspectResult>` | 仅读 manifest，不验 hash |
+| `validateBundle` | `(zipPath: string, options?: ValidateOptions) => Promise<ValidateResult>` | 全量校验（穿越/限额/hash/size） |
+
+## 11. 链接可访问性检测 (Link Check)
 
 > 新增于 SPRINT-020。检测远程 HTTP 链接的可访问性以及本地文件路径的存在性。
 
-### 10.1. 快速开始
+### 11.1. 快速开始
 
 ```typescript
 import {
@@ -504,7 +641,7 @@ const urlResult = await checkUrlExists('https://example.com/image.png')
 console.log(urlResult.exists) // true/false
 ```
 
-### 10.2. checkLinks
+### 11.2. checkLinks
 
 从文本中提取所有链接并检测可访问性（顶层统一 API）。
 
@@ -554,7 +691,7 @@ function checkLinks(
 | `localMissingCount` | `number` | 本地不存在数 |
 | `results` | `LinkCheckResult[]` | 各链接检测结果 |
 
-### 10.3. checkRemoteLinks
+### 11.3. checkRemoteLinks
 
 批量检测远程 HTTP 链接的可访问性。
 
@@ -579,7 +716,7 @@ function checkRemoteLinks(
 | `concurrency?` | `number` | `5` | 并发数 |
 | `continueOnError?` | `boolean` | `true` | 单个 URL 失败时是否继续 |
 
-### 10.4. checkLocalLinks
+### 11.4. checkLocalLinks
 
 检查本地文件路径是否存在。
 
@@ -605,7 +742,7 @@ function checkLocalLinks(
 | `resolveAnchors?` | `boolean` | 是否解析同文档 heading anchor（`#anchor`） |
 | `sourceText?` | `string` | 源文本：解析 anchor 时需要从中提取 heading slug |
 
-### 10.5. extractLinks
+### 11.5. extractLinks
 
 从文本中提取所有链接，按远程/本地分离。
 
@@ -639,7 +776,7 @@ function extractLinks(
 | `remote` | `string[]` | 远程 URL 列表（http/https） |
 | `local` | `string[]` | 本地路径列表 |
 
-### 10.6. checkUrlExists
+### 11.6. checkUrlExists
 
 检测单个 URL 是否存在。
 
@@ -680,3 +817,7 @@ function checkUrlExists(
 #### 自动降级策略
 
 `checkUrlExists` 使用 HTTP HEAD 请求检测 URL 可访问性。当服务器不支持 HEAD 时（返回 405 或 501），自动降级为 GET 请求 + `Range: bytes=0-0` 头，避免下载完整响应体。降级 GET 使用独立的超时计时（HEAD 消耗的时间不计入）。
+
+## 12. 参考
+
+- 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

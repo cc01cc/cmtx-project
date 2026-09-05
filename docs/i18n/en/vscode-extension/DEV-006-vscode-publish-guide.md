@@ -43,12 +43,12 @@ The version number in `package.json` is manually controlled by the developer; sc
 
 ```bash
 # Preview
-pnpm -F cmtx-vscode package:pre-release    # Package preview version
-pnpm -F cmtx-vscode publish:pre-release    # Publish preview version
+pnpm -F cmtx-vscode package:prerelease    # Package preview version
+vsce publish --pre-release --no-dependencies    # Publish preview version (no pnpm script)
 
 # Stable
-pnpm -F cmtx-vscode package:stable        # Package stable version
-pnpm -F cmtx-vscode publish:stable        # Publish stable version
+pnpm -F cmtx-vscode package:prod        # Package stable version
+vsce publish --no-dependencies        # Publish stable version (no pnpm script)
 
 # Development (local testing)
 pnpm -F cmtx-vscode package:dev           # Package dev version (with timestamp)
@@ -82,8 +82,8 @@ Execute a full pre-publish validation checklist before publishing.
 pnpm -F cmtx-vscode build
 
 # 3. Package and publish preview version
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies (no pnpm script)
 ```
 
 ### 3.3. Publishing a Stable Version
@@ -95,8 +95,8 @@ pnpm -F cmtx-vscode publish:pre-release
 pnpm -F cmtx-vscode build
 
 # 3. Package and publish stable version
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies (no pnpm script)
 ```
 
 ---
@@ -108,8 +108,8 @@ pnpm -F cmtx-vscode publish:stable
 ```bash
 # From 0.1.0 to 0.1.1
 # First modify package.json version to 0.1.1
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies (no pnpm script)
 
 # Or use vsce auto-increment
 vsce publish patch --pre-release
@@ -120,8 +120,8 @@ vsce publish patch --pre-release
 ```bash
 # From 0.2.0 to 0.2.1
 # First modify package.json version to 0.2.1
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies (no pnpm script)
 
 # Or use vsce auto-increment
 vsce publish patch
@@ -132,8 +132,8 @@ vsce publish patch
 ```bash
 # Current preview is 0.1.5, release stable 0.2.0
 # Modify package.json version to 0.2.0
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies (no pnpm script)
 ```
 
 ### 4.4. Stable to Next Preview
@@ -141,8 +141,8 @@ pnpm -F cmtx-vscode publish:stable
 ```bash
 # Current stable is 0.2.0, release next preview 0.3.0
 # Modify package.json version to 0.3.0
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies (no pnpm script)
 ```
 
 ---

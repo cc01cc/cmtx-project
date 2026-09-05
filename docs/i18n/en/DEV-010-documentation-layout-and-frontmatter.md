@@ -10,10 +10,8 @@ lang: en
 All public documentation is centralized under `docs/i18n/{lang}/`. Each `packages/*/README.md` must use a symlink pointing to the source file under `docs/i18n/`, rather than storing an independent copy directly.
 
 ```bash
-# When an English version exists, symlink to the English version (npm/GitHub default display)
-packages/core/README.md → ../../docs/i18n/en/packages/core/README.md
-
-# When no English version exists, symlink to the Chinese version
+# Package READMEs are symlinks to the zh-Hans source (zh-Hans is the primary language)
+packages/core/README.md → ../../docs/i18n/zh-Hans/core/README.md
 packages/ai/README.md → ../../docs/i18n/zh-Hans/ai/README.md
 ```
 

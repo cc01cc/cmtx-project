@@ -288,25 +288,25 @@ pnpm run lint 2>&1 | head -100
 
 ## 7. 相关文件
 
-修复涉及的文件列表：
+修复涉及的文件列表（`[历史]` = 当时存在、现已删除或移动，仅作修复记录，不可按当前结构查找）：
 
 ### 7.1. 核心包
 
 - `packages/core/src/metadata.ts`
 - `packages/core/src/logger.ts`
-- `packages/core/examples/image-replace.ts`
-- `packages/core/examples/image-find-all.ts`
-- `packages/core/examples/image-delete.ts`
+- [历史] `packages/core/examples/image-replace.ts`
+- [历史] `packages/core/examples/image-find-all.ts`
+- [历史] `packages/core/examples/image-delete.ts`
 
 ### 7.2. 资产包
 
-- `packages/asset/src/upload/pipeline.ts`
+- [历史] `packages/asset/src/upload/pipeline.ts`
 - `packages/asset/src/file/file-service.ts`
 
 ### 7.3. CLI 包
 
-- `packages/cli/src/commands/presign.ts`
-- `packages/cli/src/commands/upload.ts`
+- [历史] `packages/cli/src/commands/presign.ts`
+- [历史] `packages/cli/src/commands/upload.ts`
 
 ### 7.4. MCP 服务器
 
@@ -333,7 +333,7 @@ pnpm run lint 2>&1 | head -100
 
 - `packages/markdown-it-presigned-url-adapter-nodejs/src/url-signer.ts`
 - `packages/markdown-it-presigned-url/src/utils/domain-matcher.ts`
-- `scripts/restic-backup.js`
+- [历史] `scripts/restic-backup.js`
 
 ## 8. 参考资源
 

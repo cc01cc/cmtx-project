@@ -1,7 +1,7 @@
 ---
 title: "Agent 集成"
 category: guide
-group: "AI Agent（MCP）"
+sidebar_group: "AI Agent（MCP）"
 sidebar_order: 12
 lang: zh-Hans
 ---

@@ -73,7 +73,7 @@ CMTX 使用 Changesets 管理版本号和发布流程。发布前需按以下顺
 
 - **禁止大段代码示例**：代码块不超过 15 行
 - **禁止手写 API 文档**：API 文档由 TypeDoc 自动生成，引用的标准文本：
-    > 完整 API 文档：运行 `pnpm run docs` 生成（位于 `docs/api/` 目录）
+    > 完整 API 文档：运行 `pnpm run docs` 生成（位于 `docs/typedoc/` 目录）
 
 ### 3.3. 标准章节结构
 
@@ -128,7 +128,7 @@ grep -oP '(?<=import \{ )[^}]+' packages/<name>/README.md | tr ',' '\n' | sed 's
 
 - [ ] 内容以中文书写，英文版本同步存在
 - [ ] 无大段代码示例（每块不超过 15 行）
-- [ ] 无手写 API 文档（引用 `docs/api/`）
+- [ ] 无手写 API 文档（引用各包 `API-*.md` 手写 API 参考）
 - [ ] npm 版本和 License 徽章存在且链接正确
 - [ ] 章节遵循标准结构
 - [ ] 简介描述与包的最新设计和当前功能集一致
@@ -202,7 +202,7 @@ git diff "$LAST_TAG"...HEAD -- packages/core/src/ packages/core/package.json | h
 
 ## 5. 手写 API 文档校验
 
-> 手写 API 文档（`docs/i18n/*/api/` 目录下的文件）是对 TypeDoc 生成文档的补充说明，**每个 `##` 章节标题下的函数必须语义上属于该标题范畴**。
+> 手写 API 文档（`docs/i18n/{lang}/{pkg}/API-*.md` 目录下的文件）是对 TypeDoc 生成文档的补充说明，**每个 `##` 章节标题下的函数必须语义上属于该标题范畴**。
 
 ### 5.1. 章节与内容对应
 
@@ -243,7 +243,7 @@ grep -E '(// =+|=+>|// 图片)' packages/<name>/src/index.ts
 - [ ] `pnpm run docs` 执行无报错
 - [ ] 所有公开导出项有 TypeDoc 注释
 - [ ] 无 `@internal` 标记导出到公开类型
-- [ ] 生成的 `docs/api/` 目录内容完整
+- [ ] 生成的 `docs/typedoc/` 目录内容完整
 
 ---
 

@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/core - Utilities Module"
+category: api
+sidebar_order: 3
+sidebar_group: "@cmtx/core"
 lang: en
 package: "@cmtx/core"
 module: utils

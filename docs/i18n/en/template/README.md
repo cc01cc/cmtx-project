@@ -45,7 +45,7 @@ Generate full API documentation:
 pnpm run docs
 ```
 
-The generated docs are available at `docs/api/` and cover all functions
+The generated docs are available at `docs/typedoc/` and cover all functions
 and types.
 
 ## Development

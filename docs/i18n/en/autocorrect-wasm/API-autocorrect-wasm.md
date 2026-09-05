@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/autocorrect-wasm API"
+category: api
+sidebar_order: 8
+sidebar_group: "@cmtx/autocorrect-wasm"
 lang: en
 package: "@cmtx/autocorrect-wasm"
 status: stable
@@ -209,3 +212,15 @@ if (ignorer.isIgnored('src/main.rs')) {
 
 - Source code: [GitHub - packages/autocorrect-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/autocorrect-wasm)
 - AutoCorrect project: [huacnlee/autocorrect](https://github.com/huacnlee/autocorrect)
+
+### WASM Status Functions
+
+```ts
+function isWasmLoaded(): boolean
+function getWasmOutput(): InitOutput | null
+```
+
+| Function | Description |
+|:------|:------|
+| `isWasmLoaded` | Whether WASM is loaded |
+| `getWasmOutput` | WASM init output (`null` when not loaded) |

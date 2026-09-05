@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/rule-engine - Built-in Rules"
+category: api
+sidebar_order: 32
+sidebar_group: "@cmtx/rule-engine"
 lang: en
 package: "@cmtx/rule-engine"
 module: rules

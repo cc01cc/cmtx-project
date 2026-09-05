@@ -1,7 +1,7 @@
 ---
 title: "使用指南"
 category: guide
-group: "命令行工具"
+sidebar_group: "命令行工具"
 sidebar_order: 3
 lang: zh-Hans
 ---

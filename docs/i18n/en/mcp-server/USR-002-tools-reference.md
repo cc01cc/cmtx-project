@@ -1,5 +1,7 @@
 ---
 title: "Tools Reference"
+category: guide
+sidebar_group: "AI Agent（MCP）"
 lang: en
 ---
 

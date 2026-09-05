@@ -11,7 +11,7 @@ skip_doc_render: true
 
 CMTX AI capability package — Slug generation, content validation, Agent orchestration (integrates Vercel AI SDK).
 
-> Full API documentation: `pnpm run docs` (generated in `docs/api/`)
+> Full API documentation: `pnpm run docs` (generated in `docs/typedoc/`)
 
 ## Installation
 

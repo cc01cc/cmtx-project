@@ -1,5 +1,7 @@
 ---
 title: "Commands Reference"
+category: guide
+sidebar_group: "命令行工具"
 lang: en
 ---
 
@@ -308,7 +310,7 @@ cmtx image delete <imagePath..> [options]
 | `--dry-run` | | boolean | Preview mode |
 | `--yes` | `-y` | boolean | Auto-confirm |
 
-## 5. format - Markdown and HTML Conversion
+## 7. format - Markdown and HTML Conversion
 
 Convert between Markdown image syntax and HTML image syntax.
 
@@ -326,7 +328,7 @@ cmtx format <filePath> --to <markdown|html> [options]
 | `--dry-run` | `-d` | boolean | Preview mode |
 | `--verbose` | `-v` | boolean | Verbose output |
 
-## 6. image copy - Copy Remote Images
+## 8. image copy - Copy Remote Images
 
 Copy remote images from one object storage to another and update Markdown references.
 
@@ -356,7 +358,7 @@ cmtx image copy <filePath> [options]
 | `--temp-dir` | | string | Temporary directory |
 | `--format` | `-f` | string | Output format: json \| table \| plain |
 
-## 7. image move - Move Remote Images
+## 9. image move - Move Remote Images
 
 Move remote images in Markdown files to a target storage (source file deleted).
 
@@ -387,7 +389,7 @@ cmtx image move <filePath> [options]
 | `--quiet` | `-q` | boolean | Quiet mode |
 | `--format` | `-f` | string | Output format (json \| table \| plain) |
 
-## 8. image cleanup - Clean Up Unreferenced Images
+## 10. image cleanup - Clean Up Unreferenced Images
 
 Clean up all images not referenced by any Markdown file in a directory. First scans the directory to identify orphan images, then deletes them one by one.
 
@@ -407,7 +409,7 @@ cmtx image cleanup [searchDir] [options]
 | `--max-size` | `-m` | number | | Maximum file size (bytes), skip if exceeded |
 | `--output` | `-o` | string | `table` | Output format: json \| table \| plain |
 
-## 9. image presign - Generate Presigned URLs
+## 11. image presign - Generate Presigned URLs
 
 Generate presigned URLs for images in cloud storage.
 
@@ -423,7 +425,7 @@ cmtx image presign [input] [options]
 | `--config` | `-c` | string | Configuration file path |
 | `--verbose` | `-v` | boolean | Verbose output |
 
-## 10. section-numbers add - Add Section Numbers
+## 12. section-numbers add - Add Section Numbers
 
 Automatically add hierarchical numbers to Markdown headings (e.g. `## 1. Title`). Supports loading `add-section-numbers` rule configuration from config file; CLI arguments can override config values.
 
@@ -461,7 +463,7 @@ cmtx section-numbers add ./docs/article.md --config ./cmtx.config.yaml --in-plac
 cmtx section-numbers add ./docs/article.md --dry-run
 ```
 
-## 11. section-numbers remove - Remove Section Numbers
+## 13. section-numbers remove - Remove Section Numbers
 
 Remove section numbers from Markdown headings. Supports loading `remove-section-numbers` rule configuration from config file; CLI arguments can override config values.
 
@@ -494,7 +496,7 @@ cmtx section-numbers remove ./docs/article.md --config ./cmtx.config.yaml --in-p
 cmtx section-numbers remove ./docs/article.md --output ./docs/clean.md
 ```
 
-## 12. publish - Execute Preset to Process Documents
+## 14. publish - Execute Preset to Process Documents
 
 Process documents according to preset configuration, supporting scenarios such as publishing (prototype creation) and platform adaptation (wechat/zhihu presets).
 
@@ -519,7 +521,7 @@ cmtx publish <input> --to-dir <dir> [options]
 | `--verbose` | `-v` | boolean | Verbose output |
 | `--force` | | boolean | Overwrite existing |
 
-## 13. config - Configuration Management
+## 15. config - Configuration Management
 
 View and manage CLI configuration.
 
@@ -532,7 +534,7 @@ cmtx config <action> [options]
 | `init` | Create default configuration file |
 | `show` | Display default configuration template |
 
-### 13.1. config init
+### 15.1. config init
 
 Create default configuration file.
 
@@ -545,10 +547,88 @@ cmtx config init [options]
 | `--output-file` | `-o` | string | `cmtx.config.yaml` | Output filename |
 | `--force` | `-f` | boolean | `false` | Force overwrite existing file |
 
-### 13.2. config show
+### 15.2. config show
 
 Display default configuration template.
 
 ```bash
 cmtx config show
+```
+
+## 16. pack - Pack a Self-Contained Markdown Zip
+
+Pack a Markdown file with its local assets into a self-contained `article.zip`
+(`index.md` + `.manifest.yaml` + `assets/`).
+
+```bash
+cmtx pack <input> [options]
+```
+
+| Option | Alias | Type | Description |
+|--------|-------|------|-------------|
+| `--output` | `-o` | string | Output zip path |
+| `--strip-frontmatter` | | boolean | Remove frontmatter (kept by default) |
+
+```bash
+cmtx pack ./article.md --output ./article.zip
+```
+
+## 17. unpack - Unpack a Zip to a Directory
+
+```bash
+cmtx unpack <input> [options]
+```
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `--output-dir` | string | Target directory |
+| `--overwrite` | boolean | Overwrite existing files |
+
+```bash
+cmtx unpack ./article.zip --output-dir ./restored/
+```
+
+## 18. bundle - Bundle Pack & Upload (OSS-Neutral Target)
+
+```bash
+cmtx bundle pack <input> [options]
+cmtx bundle upload <input> [options]
+```
+
+`bundle pack` takes the same parameters as top-level `pack`.
+`bundle upload` uploads the zip to OSS (default bucket `cc01cc-ew`) and prints a
+locator key to paste into the EW Admin "Import Bundle" page:
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `--key` | string | Custom OSS key (auto-generated `bundles/...` by default) |
+| `--region` | string | OSS region (default `oss-cn-hangzhou`) |
+| `--bucket` | string | OSS bucket (default `cc01cc-ew`) |
+| `--endpoint` | string | OSS intranet endpoint (optional) |
+
+Credentials come from `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET`
+(or the `ALIYUN_*` equivalents).
+
+```bash
+cmtx bundle pack ./article.md --output ./article.zip
+cmtx bundle upload ./article.zip
+```
+
+## 19. file upload - Upload Arbitrary Files
+
+```bash
+cmtx file upload <filePath> [options]
+```
+
+| Option | Alias | Type | Description |
+|--------|-------|------|-------------|
+| `--config` | `-c` | string | Config file path |
+| `--provider` | | string | Cloud storage provider |
+| `--region` | | string | Storage region |
+| `--bucket` | | string | Storage bucket |
+| `--prefix` | | string | Remote path prefix |
+| `--verbose` | | boolean | Verbose output |
+
+```bash
+cmtx file upload ./backup.tar.gz --prefix archives/
 ```

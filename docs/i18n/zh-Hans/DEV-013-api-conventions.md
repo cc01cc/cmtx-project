@@ -622,7 +622,7 @@ export function filterImages(
 
 #### 9.5. 新增公开 API 需同步到 API 文档
 
-**规则**: 新增公开导出后，必须在 `docs/api/` 下对应包的 API 文档中补充签名、参数表、返回值和示例。README 只展示代表性 API，不要求完整同步。TypeDoc 注释应完整，至少包含功能说明和参数描述。（源自 DEV-001 §12）
+**规则**: 新增公开导出后，必须在各包 `API-*.md` 手写 API 文档中补充签名、参数表、返回值和示例。README 只展示代表性 API，不要求完整同步。TypeDoc 注释应完整，至少包含功能说明和参数描述。（源自 DEV-001 §12）
 
 ---
 
@@ -662,7 +662,7 @@ export function filterImages(
 #### 10.3. JSDoc 维度（§9）
 
 - [ ] 公开导出的 API 是否包含完整的 `@param`、`@returns`、`@example`？
-- [ ] 新增/删除的公开 API 是否同步到 `docs/api/` 对应文档？
+- [ ] 新增/删除的公开 API 是否同步到各包 `API-*.md` 对应文档？
 - [ ] 运行 `node scripts/check-api-docs-sync.mjs` 确认无 SIGNATURE 警告？
 
 #### 10.4. 自动化检查工具
@@ -679,7 +679,7 @@ bash scripts/api-surface.sh           # 检查所有包
 
 **文档同步检查** — `node scripts/check-api-docs-sync.mjs [package]`
 
-检查 `docs/api/*.md` 手写文档与代码是否同步，覆盖：
+检查各包手写 `API-*.md` 文档与代码是否同步，覆盖：
 
 | 报告标记 | 含义 | 处理方法 |
 |---------|------|---------|

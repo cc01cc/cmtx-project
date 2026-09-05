@@ -181,7 +181,19 @@ interface PresetConfig {
 }
 ```
 
-## 5. 参考
+## 5. Node.js 批处理（`@cmtx/rule-engine/node` 子路径）
+
+```ts
+function publishAndReplaceFile(filePath: string, config: PublishReplaceConfig, accessor?: FileAccessor): Promise<PublishReplaceResult>
+function publishAndReplaceDirectory(mdFiles: string[], config: PublishReplaceConfig, accessor?: FileAccessor): Promise<{ updatedFiles: string[]; totalUploaded: number; messages: string[] }>
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `publishAndReplaceFile` | 上传单文件中的图片并替换引用 |
+| `publishAndReplaceDirectory` | 批量上传多文件中的图片并替换引用 |
+
+## 6. 参考
 
 - 内置规则文档：[rule-engine-rules](API-rule-engine-rules.md)
 - 源码：[GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

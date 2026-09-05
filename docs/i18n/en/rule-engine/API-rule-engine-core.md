@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/rule-engine - Core Engine"
+category: api
+sidebar_order: 31
+sidebar_group: "@cmtx/rule-engine"
 lang: en
 package: "@cmtx/rule-engine"
 module: core
@@ -178,7 +181,19 @@ interface PresetConfig {
 }
 ```
 
-## 5. References
+## 5. Node.js Batch API (`@cmtx/rule-engine/node` subpath)
+
+```ts
+function publishAndReplaceFile(filePath: string, config: PublishReplaceConfig, accessor?: FileAccessor): Promise<PublishReplaceResult>
+function publishAndReplaceDirectory(mdFiles: string[], config: PublishReplaceConfig, accessor?: FileAccessor): Promise<{ updatedFiles: string[]; totalUploaded: number; messages: string[] }>
+```
+
+| Function | Description |
+|:------|:------|
+| `publishAndReplaceFile` | Upload images in a single file and replace references |
+| `publishAndReplaceDirectory` | Batch-upload images in multiple files and replace references |
+
+## 6. References
 
 - Built-in rules documentation: [rule-engine-rules](API-rule-engine-rules.md)
 - Source code: [GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

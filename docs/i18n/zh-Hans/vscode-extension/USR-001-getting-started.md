@@ -1,7 +1,7 @@
 ---
 title: "快速开始"
 category: guide
-group: "VS Code 扩展"
+sidebar_group: "VS Code 扩展"
 sidebar_order: 1
 lang: zh-Hans
 ---

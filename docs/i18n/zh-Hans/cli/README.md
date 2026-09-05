@@ -22,23 +22,23 @@ pnpm add -g @cmtx/cli
 ## 快速开始
 
 ```bash
-cmtx analyze ./docs --depth 2
-cmtx upload ./article.md --provider aliyun-oss --prefix blog/images
-cmtx publish ./article.md --to-dir ../target/
+cmtx analyze images ./docs --depth 2
+cmtx image upload article.md --provider aliyun-oss --prefix blog/images
+cmtx bundle pack ./article.md --output ./article.zip
 ```
 
 ## 命令
 
 | 命令 | 描述 |
 |------|------|
-| `analyze` | 扫描 Markdown 中的图片引用 |
-| `upload` | 上传图片到对象存储 |
-| `download` | 下载远程图片到本地 |
-| `copy` | 复制远程图片到目标存储 |
-| `move` | 移动远程图片 |
-| `presign` | 生成预签名 URL |
+| `analyze` | 资源分析命令组（`images`/`links`/`check-url`） |
+| `image` | 图片管理命令组（`download`/`upload`/`compress`/`copy`/`move`/`presign`/`resize`/`cleanup`/`delete`） |
+| `file` | 文件命令组（`upload`：上传任意文件） |
+| `pack` / `unpack` | 打包/解包 Markdown 自洽 zip |
+| `bundle` | Bundle 命令组（`pack`/`upload`：打包并上传到 OSS，输出 EW 导入用 locator key） |
 | `publish` | 执行 preset 处理文档（发布/平台适配等） |
 | `format` | Markdown/HTML 格式转换 |
+| `section-numbers` | 章节编号命令组（`add`/`remove`） |
 | `config` | 配置管理 |
 
 ## 文档

@@ -1,128 +1,143 @@
 #!/usr/bin/env node
 /**
- * check-api-docs-sync.mjs
- * 检查代码中的 public export 与 docs/i18n/zh-Hans/{pkg}/API-*.md 手写文档是否同步。
+ * check-api-docs-sync.mjs（PLAN-251 M3.2 重构版）
+ * 检查代码中的 public export 与手写文档是否同步。
  *
- * 检查维度:
- *   1. 名称同步 — 代码中的 public export 在文档中是否收录（MISSING / STALE）
- *   2. 参数签名 — 文档中函数声明的参数名是否与代码一致（SIGNATURE）
+ * 与旧版差异：
+ *   - 包与文档清单自动发现（packages/* + docs/i18n/{zh-Hans,en}/{pkg}/API-*.md），
+ *     不再硬编码包列表；新增包自动纳入检查。
+ *   - 双语检查：en 缺失单独报告为 [EN-MISSING]。
+ *   - 文档 API 名称提取覆盖 H3 标题、代码块声明、表格首列 `code`。
+ *   - CLI 命令覆盖：packages/cli/src/commands 下 command = "..." 必须出现在
+ *     cli USR-002（中英）中；Bundle API（pack/unpack/validateBundle/inspectBundle/
+ *     uploadBundle）必须出现在 asset/storage 文档中。
  *
  * 用法:
  *   node scripts/check-api-docs-sync.mjs
  *   node scripts/check-api-docs-sync.mjs core     # 仅检查 @cmtx/core
  *
  * 报告:
- *   [MISSING]  代码中有但文档中未找到 → 新增未同步
- *   [STALE]    文档中有但代码中已不存在 → 已删除未清理
- *   [SIGNATURE] 文档中的函数参数名与代码不一致 → 文档过期
+ *   [MISSING]    代码中有但中文 API 文档未收录
+ *   [EN-MISSING] 中文有但英文 API 文档未收录
+ *   [STALE]      文档中有但代码中已不存在
+ *   [SIGNATURE]  文档中的函数参数名与代码不一致
+ *   [CLI]        CLI 命令在 USR-002 中缺失
+ *   [BUNDLE]     Bundle API 在文档中缺失
  */
 
-import { readFileSync, existsSync } from "fs";
-import { join, dirname, resolve } from "path";
+import { readFileSync, existsSync, readdirSync } from "fs";
+import { join, dirname, resolve, basename } from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
-const DOCS_ROOT = join(ROOT, "docs/i18n/zh-Hans");
+const LANGS = ["zh-Hans", "en"];
 
-function docPath(pkgDir, file) {
-    return join(DOCS_ROOT, pkgDir, file);
-}
-
-// ── 包定义: 目录名 → { scope, indexPaths, docFiles } ──────────────
-// docFiles 为 docs/i18n/zh-Hans/{pkgDir}/ 下的相对路径
-const PKGS = {
-    core: {
-        scope: "@cmtx/core",
-        docFiles: ["API-utils.md", "API-metadata.md", "API-image.md"],
-    },
-    asset: {
-        scope: "@cmtx/asset",
-        docFiles: ["API-asset-services.md", "API-asset-config.md"],
-    },
-    storage: {
-        scope: "@cmtx/storage",
-        docFiles: ["API-storage.md", "API-storage-adapters.md"],
-    },
-    template: { scope: "@cmtx/template", docFiles: ["API-template.md"] },
-    "rule-engine": {
-        scope: "@cmtx/rule-engine",
-        docFiles: ["API-rule-engine-core.md", "API-rule-engine-rules.md"],
-    },
-    ai: { scope: "@cmtx/ai", docFiles: ["API-ai.md"] },
-    "fpe-wasm": { scope: "@cmtx/fpe-wasm", docFiles: ["API-fpe-wasm.md"] },
-    "autocorrect-wasm": {
-        scope: "@cmtx/autocorrect-wasm",
-        docFiles: ["API-autocorrect-wasm.md"],
-    },
-    "markdown-it-presigned-url": {
-        scope: "@cmtx/markdown-it-presigned-url",
-        docFiles: ["API-markdown-it-plugins.md"],
-    },
-    "markdown-it-presigned-url-adapter-nodejs": {
-        scope: "@cmtx/markdown-it-presigned-url-adapter-nodejs",
-        docFiles: ["API-markdown-it-plugins.md"],
-    },
+// 包 → 文档目录覆盖：文档与包目录不同名时显式映射（如 adapter-nodejs 与
+// markdown-it-presigned-url 共用同一份手写 API 文档）。
+const DOC_DIR_OVERRIDE = {
+    "markdown-it-presigned-url-adapter-nodejs": "markdown-it-presigned-url",
 };
 
-const targetPkg = process.argv[2];
+function docDir(pkgDir, lang) {
+    return join(ROOT, "docs/i18n", lang, DOC_DIR_OVERRIDE[pkgDir] ?? pkgDir);
+}
 
-// ════════════════════════════════════════════════════════════════════
-// Step 1: 从 index.ts 提取 export 名称
-// ════════════════════════════════════════════════════════════════════
+function apiDocFiles(pkgDir, lang) {
+    const dir = docDir(pkgDir, lang);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+        .filter((f) => /^API-.*\.md$/.test(f))
+        .map((f) => join(dir, f));
+}
 
-function extractExports(filePath) {
-    if (!existsSync(filePath)) return new Map(); // name → sourcePath
-    const content = readFileSync(filePath, "utf-8");
-    const exports = new Map();
-
-    // export function Foo, export class Bar, export async function Baz, etc.
-    for (const m of content.matchAll(
-        /^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|interface|type|enum|const)\s+(\w+)/gm,
-    )) {
-        exports.set(m[1], filePath);
-    }
-
-    // export { Foo, Bar as Baz }
-    for (const m of content.matchAll(/export\s+(?:type\s+)?\{\s*([^}]+)\}/g)) {
-        for (const item of m[1].matchAll(/\b(\w+)\b/g)) {
-            const name = item[1];
-            if (name !== "type" && name !== "as") exports.set(name, filePath);
+// ── Step 0: 自动发现包 ──────────────────────────────────────────
+function discoverPkgs() {
+    const out = [];
+    for (const dir of readdirSync(join(ROOT, "packages"), { withFileTypes: true })) {
+        if (!dir.isDirectory()) continue;
+        const pkgJsonPath = join(ROOT, "packages", dir.name, "package.json");
+        if (!existsSync(pkgJsonPath)) continue;
+        try {
+            const pkgJson = JSON.parse(readFileSync(pkgJsonPath, "utf-8"));
+            if (typeof pkgJson.name === "string" && pkgJson.name.startsWith("@cmtx/")) {
+                out.push({ dir: dir.name, scope: pkgJson.name });
+            }
+        } catch {
+            // 解析失败跳过
         }
     }
+    return out.sort((a, b) => (a.dir < b.dir ? -1 : 1));
+}
 
-    // export { Foo } from "./bar.js" — 跟踪 re-export 链
+// ── Step 1: 从 index.ts 提取 export 名称与种类 ────────────────
+// kind: "value"（function/class/const/enum，有运行时实体）或
+//       "type"（interface/type，仅类型层；完整覆盖由 TypeDoc 承担）。
+function extractExports(filePath) {
+    if (!existsSync(filePath)) return new Map();
+    const content = readFileSync(filePath, "utf-8");
+    const exports = new Map(); // name → { src, kind }
+
+    for (const m of content.matchAll(
+        /^export\s+(?:default\s+)?(?:async\s+)?(function|class|interface|type|enum|const)\s+(\w+)/gm,
+    )) {
+        const kind = m[1] === "interface" || m[1] === "type" ? "type" : "value";
+        exports.set(m[2], { src: filePath, kind });
+    }
+    const kindOf = (name, typeOnly, scopeContent = content) => {
+        if (typeOnly) return "type";
+        const decl = new RegExp(
+            `(?:export\\s+)?(?:async\\s+)?(?:function|class|const|enum)\\s+${name}\\b`,
+        );
+        return decl.test(scopeContent) ? "value" : "type";
+    };
+    const put = (name, src, kind) => {
+        const prev = exports.get(name);
+        if (!prev || (prev.kind === "type" && kind === "value")) {
+            exports.set(name, { src, kind });
+        } else if (src !== filePath && prev.src === filePath) {
+            prev.src = src;
+        }
+    };
+    for (const m of content.matchAll(/export\s+(?:type\s+)?\{\s*([^}]+)\}/g)) {
+        const typeOnly = /^export\s+type\s*\{/.test(m[0]);
+        for (const item of m[1].matchAll(/\b(\w+)\b/g)) {
+            const name = item[1];
+            if (name === "type" || name === "as") continue;
+            put(name, filePath, kindOf(name, typeOnly));
+        }
+    }
     for (const m of content.matchAll(
         /export\s+(?:\w+\s+)?\{\s*([^}]+)\}\s*from\s+["']\.\/([^"']+)["']/g,
     )) {
-        const sourceModule = m[2].replace(/\.\w+$/, ""); // strip .js/.ts extension
+        const sourceModule = m[2].replace(/\.\w+$/, "");
         for (const item of m[1].matchAll(/\b(\w+)\b/g)) {
             const name = item[1];
-            if (name !== "type" && name !== "as") {
-                const sourcePath = resolve(dirname(filePath), `${sourceModule}.ts`);
-                exports.set(name, existsSync(sourcePath) ? sourcePath : filePath);
+            if (name === "type" || name === "as") continue;
+            const sourcePath = resolve(dirname(filePath), `${sourceModule}.ts`);
+            const src = existsSync(sourcePath) ? sourcePath : filePath;
+            // 跟随一跳：在源文件中判定值/类型
+            let kind = "type";
+            if (existsSync(sourcePath)) {
+                kind = kindOf(name, false, readFileSync(sourcePath, "utf-8"));
             }
+            put(name, src, kind);
         }
     }
-
     return exports;
 }
 
 function collectPkgExports(pkgDir) {
     const pkgPath = join(ROOT, "packages", pkgDir);
     if (!existsSync(pkgPath)) return new Map();
+    const allExports = new Map();
 
-    const allExports = new Map(); // name → sourceFilePath
-
-    // 1. 主 barrel: src/index.ts
     const mainIndex = join(pkgPath, "src/index.ts");
-    for (const [name, src] of extractExports(mainIndex)) {
-        allExports.set(name, src);
+    for (const [name, info] of extractExports(mainIndex)) {
+        allExports.set(name, info);
     }
 
-    // 2. 子路径导出: 读取 package.json exports 字段
-    //    检测 exports 中形如 "./adapters/xxx": { ... } 的条目，
-    //    找到对应的 src/adapters/xxx/index.ts 提取导出
+    // 子路径导出：读取 package.json exports 字段
     const pkgJsonPath = join(pkgPath, "package.json");
     if (existsSync(pkgJsonPath)) {
         try {
@@ -130,60 +145,33 @@ function collectPkgExports(pkgDir) {
             const exports = pkgJson.exports;
             if (exports && typeof exports === "object") {
                 for (const [subpath, _cfg] of Object.entries(exports)) {
-                    // 跳过主入口 "."，只处理子路径如 "./adapters/ali-oss"
                     if (subpath === "." || subpath.startsWith("./internal")) continue;
                     const subRel = subpath.replace(/^\.\//, "");
-                    // 尝试两种源文件位置: src/xxx/index.ts 或 src/xxx.ts
                     let subIndex = join(pkgPath, "src", subRel, "index.ts");
                     if (!existsSync(subIndex)) {
                         subIndex = join(pkgPath, "src", subRel + ".ts");
                     }
                     if (existsSync(subIndex)) {
-                        for (const [name, src] of extractExports(subIndex)) {
-                            allExports.set(name, src);
+                        for (const [name, info] of extractExports(subIndex)) {
+                            const prev = allExports.get(name);
+                            if (!prev || (prev.kind === "type" && info.kind === "value")) {
+                                allExports.set(name, info);
+                            }
                         }
                     }
                 }
             }
         } catch {
-            // package.json 解析失败则静默跳过
+            // 解析失败跳过
         }
     }
-
     return allExports;
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Step 2: 从代码中提取函数签名（参数名列表）
-// ════════════════════════════════════════════════════════════════════
-
-/**
- * 从源码文件中提取指定函数的参数名列表。
- * 解析 function foo(param1, param2?) 形式的签名。
- */
-function extractCodeParams(sourceFile, funcName) {
-    if (!existsSync(sourceFile)) return null;
-    const content = readFileSync(sourceFile, "utf-8");
-
-    // 匹配: export function Foo(params): RetType
-    //       export async function Foo(params): Promise<RetType>
-    const funcMatch = content.match(
-        new RegExp(`(?:export\\s+)?(?:async\\s+)?function\\s+${funcName}\\s*\\(([^)]*)\\)`),
-    );
-    if (!funcMatch) return null;
-
-    const paramsStr = funcMatch[1];
-    return parseParams(paramsStr);
-}
-
-/**
- * 解析参数字符串为参数名数组。
- * "(a: string, b?: number, c)" → ["a", "b", "c"]
- */
+// ── Step 2/3: 签名提取（沿用旧逻辑） ────────────────────────────
 function parseParams(paramsStr) {
     if (!paramsStr || paramsStr.trim() === "") return [];
     const names = [];
-    // 按逗号分割，但要注意泛型中的逗号（如 Promise<void> 不含逗号，简单场景忽略嵌套）
     let depth = 0;
     let current = "";
     for (const ch of paramsStr) {
@@ -204,53 +192,46 @@ function parseParams(paramsStr) {
     return names;
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Step 3: 从 API 文档提取函数签名（参数名列表）
-// ════════════════════════════════════════════════════════════════════
+function extractCodeParams(sourceFile, funcName) {
+    if (!existsSync(sourceFile)) return null;
+    const content = readFileSync(sourceFile, "utf-8");
+    const funcMatch = content.match(
+        new RegExp(`(?:export\\s+)?(?:async\\s+)?function\\s+${funcName}\\s*\\(([^)]*)\\)`),
+    );
+    if (!funcMatch) return null;
+    return parseParams(funcMatch[1]);
+}
 
-/**
- * 从文档 code block 中提取函数签名参数名。
- * 查找 'function Foo(' 模式。
- */
-function extractDocParams(pkgDir, docFiles, funcName) {
-    for (const file of docFiles) {
-        const fp = docPath(pkgDir, file);
+function extractDocParamsFromFiles(files, funcName) {
+    for (const fp of files) {
         if (!existsSync(fp)) continue;
         const content = readFileSync(fp, "utf-8");
-
-        // 查找包含该函数名的 ```ts/typescript 代码块
-        const codeBlocks = content.matchAll(/```(?:ts|typescript)\n([\s\S]*?)```/g);
+        const codeBlocks = content.matchAll(/```(?:ts|typescript)\r?\n([\s\S]*?)```/g);
         for (const block of codeBlocks) {
-            const code = block[1];
-            const funcMatch = code.match(
+            const funcMatch = block[1].match(
                 new RegExp(`(?:export\\s+)?(?:async\\s+)?function\\s+${funcName}\\s*\\(([^)]*)\\)`),
             );
             if (!funcMatch) continue;
-
             return parseParams(funcMatch[1]);
         }
     }
     return null;
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Step 4: 从文档提取 API 名称（已有逻辑）
-// ════════════════════════════════════════════════════════════════════
-
-function extractDocApis(pkgDir, docFiles) {
+// ── Step 4: 文档 API 名称提取（H3 + 代码声明 + 表格首列） ───────
+function extractDocApis(files) {
     const names = new Set();
-    for (const file of docFiles) {
-        const fp = docPath(pkgDir, file);
+    for (const fp of files) {
         if (!existsSync(fp)) continue;
         const content = readFileSync(fp, "utf-8");
-
-        // H3 标题
-        for (const m of content.matchAll(/^###\s+`?(\w+)`?\s*$/gm)) {
+        for (const m of content.matchAll(/^###\s+(?:\d+\.\s*)+?`?(\w+)`?\s*$/gm)) {
             names.add(m[1]);
         }
-
-        // 代码块中的 function/class/interface 声明
-        const codeBlocks = content.matchAll(/```(?:ts|typescript)\n([\s\S]*?)```/g);
+        // H4 API 条目仅收大写开头（如 #### ValidationResult (class)），避免误收“返回值”等小节
+        for (const m of content.matchAll(/^####\s+`?([A-Z]\w+)`?(?:\s*\(.*\))?\s*$/gm)) {
+            names.add(m[1]);
+        }
+        const codeBlocks = content.matchAll(/```(?:ts|typescript)\r?\n([\s\S]*?)```/g);
         for (const block of codeBlocks) {
             for (const sig of block[1].matchAll(
                 /^(?:export\s+)?(?:function|class|interface|type|enum|const)\s+(\w+)/gm,
@@ -258,14 +239,49 @@ function extractDocApis(pkgDir, docFiles) {
                 names.add(sig[1]);
             }
         }
+        // 表格首列 `code`（如 | `checkLinks` | ... |，含 `name(args)` 形式）
+        for (const m of content.matchAll(/^\|\s*`(\w+)(?:\([^)]*\))?`\s*\|/gm)) {
+            names.add(m[1]);
+        }
     }
     return names;
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Main
-// ════════════════════════════════════════════════════════════════════
+// ── Step 5: CLI 命令提取 ────────────────────────────────────────
+function collectCliCommands() {
+    const cmds = new Set();
+    const walk = (dir) => {
+        if (!existsSync(dir)) return;
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+            const p = join(dir, e.name);
+            if (e.isDirectory()) {
+                walk(p);
+                continue;
+            }
+            if (!e.name.endsWith(".ts")) continue;
+            const content = readFileSync(p, "utf-8");
+            for (const m of content.matchAll(/export\s+const\s+command\s*=\s*"([^"]+)"/g)) {
+                // "bundle" / "pack <input>" / "file <command>" → 取首 token
+                const head = m[1].trim().split(/\s+/)[0];
+                if (head && head !== "<command>") cmds.add(head);
+            }
+        }
+    };
+    walk(join(ROOT, "packages/cli/src/commands"));
+    return cmds;
+}
 
+function usrText(pkgDir, lang) {
+    const dir = docDir(pkgDir, lang);
+    if (!existsSync(dir)) return "";
+    return readdirSync(dir)
+        .filter((f) => /^(USR-.*|README)\.md$/.test(f))
+        .map((f) => readFileSync(join(dir, f), "utf-8"))
+        .join("\n");
+}
+
+// ── Main ────────────────────────────────────────────────────────
+const targetPkg = process.argv[2];
 let hasIssue = false;
 
 function isLikelyApiName(name) {
@@ -274,51 +290,105 @@ function isLikelyApiName(name) {
     return true;
 }
 
-for (const [pkgDir, cfg] of Object.entries(PKGS)) {
-    if (targetPkg && pkgDir !== targetPkg) continue;
+const pkgs = discoverPkgs().filter((p) => !targetPkg || p.dir === targetPkg);
+if (targetPkg && pkgs.length === 0) {
+    console.error(`未知包: ${targetPkg}`);
+    process.exit(2);
+}
 
+// 预收集全部包导出（供跨包共享文档判定）
+const allPkgApis = new Map();
+for (const { dir, scope } of discoverPkgs()) {
+    allPkgApis.set(dir, { scope, apis: collectPkgExports(dir) });
+}
+
+for (const { dir: pkgDir, scope: pkgLabel } of pkgs) {
     const codeApis = collectPkgExports(pkgDir);
     if (codeApis.size === 0) continue;
 
-    const docApis = extractDocApis(pkgDir, cfg.docFiles);
-    const pkgLabel = cfg.scope;
+    const zhFiles = apiDocFiles(pkgDir, "zh-Hans");
+    const enFiles = apiDocFiles(pkgDir, "en");
+    if (zhFiles.length === 0) continue; // 应用层包（cli/mcp-server/vscode-extension）无 API-*.md，走 CLI 检查
 
-    // ── 1. MISSING ──
-    for (const [name, srcFile] of [...codeApis.entries()].sort()) {
+    const zhApis = extractDocApis(zhFiles);
+    const enApis = extractDocApis(enFiles);
+
+    for (const [name, info] of [...codeApis.entries()].sort()) {
         if (!isLikelyApiName(name)) continue;
-        if (!docApis.has(name)) {
-            console.log(`[MISSING] ${pkgLabel}: ${name} — 代码中存在但 API 文档未收录`);
-            hasIssue = true;
+        const inZh = zhApis.has(name);
+        const inEn = enFiles.length > 0 && enApis.has(name);
+        if (info.kind === "value") {
+            // 值导出必须在手写文档中收录（类型由 TypeDoc 全量覆盖）
+            if (!inZh) {
+                console.log(`[MISSING] ${pkgLabel}: ${name} — 代码中存在但中文 API 文档未收录`);
+                hasIssue = true;
+            } else if (!inEn) {
+                console.log(`[EN-MISSING] ${pkgLabel}: ${name} — 中文已收录但英文 API 文档未收录`);
+                hasIssue = true;
+            }
+        } else if (!inZh && !inEn) {
+            // 纯类型：手写文档未收录仅提示（TypeDoc 为完整类型参考），不阻断
+            console.log(`[TYPE-COVERAGE] ${pkgLabel}: ${name} — 类型仅见于 TypeDoc，手写文档未收录`);
         }
     }
 
-    // ── 2. STALE ──
     const docH3 = new Set();
-    for (const file of cfg.docFiles) {
-        const fp = docPath(pkgDir, file);
-        if (!existsSync(fp)) continue;
-        for (const m of readFileSync(fp, "utf-8").matchAll(/^###\s+`?(\w+)`?\s*$/gm)) {
+    for (const fp of zhFiles) {
+        const c = readFileSync(fp, "utf-8");
+        for (const m of c.matchAll(/^###\s+(?:\d+\.\s*)+?`?(\w+)`?\s*$/gm)) {
+            if (isLikelyApiName(m[1])) docH3.add(m[1]);
+        }
+        for (const m of c.matchAll(/^####\s+`?([A-Z]\w+)`?(?:\s*\(.*\))?\s*$/gm)) {
             if (isLikelyApiName(m[1])) docH3.add(m[1]);
         }
     }
-    for (const name of [...docH3].sort()) {
-        if (!codeApis.has(name)) {
-            console.log(`[STALE]  ${pkgLabel}: ${name} — API 文档中存在但代码中已删除`);
-            hasIssue = true;
+    // STALE 判定：barrel 未导出，但在包源码树内仍有声明 → 内部类型（INFO）；
+    // 源码树内彻底消失 → 已删除（STALE，阻断）。
+    const srcTree = [];
+    const collectTs = (dir) => {
+        if (!existsSync(dir)) return;
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+            const p = join(dir, e.name);
+            if (e.isDirectory()) {
+                collectTs(p);
+            } else if (e.name.endsWith(".ts")) {
+                srcTree.push(p);
+            }
         }
+    };
+    collectTs(join(ROOT, "packages", pkgDir, "src"));
+    const declaredInTree = (name) => {
+        const re = new RegExp(
+            `(?:export\\s+)?(?:interface|type|class|enum|function|const)\\s+${name}\\b`,
+        );
+        return srcTree.some((f) => re.test(readFileSync(f, "utf-8")));
+    };
+    for (const name of [...docH3].sort()) {
+        if (codeApis.has(name)) continue;
+        if (declaredInTree(name)) {
+            console.log(`[INTERNAL] ${pkgLabel}: ${name} — 源码树内存在但未进公开 barrel，手写文档属深度覆盖`);
+            continue;
+        }
+        // 跨包共享文档：该符号是另一包的公开导出（如 adapter 类写在共享文档中）
+        const sharedOwner = [...allPkgApis].find(
+            ([other, entry]) => other !== pkgDir && entry.apis.has(name),
+        );
+        if (sharedOwner) {
+            console.log(
+                `[SHARED-DOC] ${pkgLabel}: ${name} — 实为 ${sharedOwner[1].scope} 的公开导出，见共享文档`,
+            );
+            continue;
+        }
+        console.log(`[STALE]  ${pkgLabel}: ${name} — API 文档中存在但代码中已删除`);
+        hasIssue = true;
     }
 
-    // ── 3. SIGNATURE 参数签名检查 ──
-    for (const [name, srcFile] of [...codeApis.entries()].sort()) {
+    for (const [name, info] of [...codeApis.entries()].sort()) {
         if (!isLikelyApiName(name)) continue;
-
-        const codeParams = extractCodeParams(srcFile, name);
-        if (!codeParams) continue; // 非函数（type/class/const）跳过
-
-        const docParams = extractDocParams(pkgDir, cfg.docFiles, name);
-        if (!docParams) continue; // 文档中无函数签名
-
-        // 比较参数个数
+        const codeParams = extractCodeParams(info.src, name);
+        if (!codeParams) continue;
+        const docParams = extractDocParamsFromFiles(zhFiles, name);
+        if (!docParams) continue;
         if (codeParams.length !== docParams.length) {
             console.log(
                 `[SIGNATURE] ${pkgLabel}: ${name} — 参数个数不一致 (代码: ${codeParams.length}, 文档: ${docParams.length})`,
@@ -328,8 +398,6 @@ for (const [pkgDir, cfg] of Object.entries(PKGS)) {
             hasIssue = true;
             continue;
         }
-
-        // 比较参数名
         for (let i = 0; i < codeParams.length; i++) {
             if (codeParams[i] !== docParams[i]) {
                 console.log(
@@ -341,27 +409,57 @@ for (const [pkgDir, cfg] of Object.entries(PKGS)) {
     }
 }
 
+// ── CLI 命令覆盖 ────────────────────────────────────────────────
+if (!targetPkg || targetPkg === "cli") {
+    const cmds = collectCliCommands();
+    for (const lang of LANGS) {
+        const text = usrText("cli", lang);
+        if (!text) continue;
+        for (const cmd of [...cmds].sort()) {
+            // 子命令以 "组 命令" 形式出现（如 image cleanup / analyze images / bundle pack），
+            // 顶层命令以 `pack` / cmtx pack / pack <input> 形式出现
+            const re = new RegExp(
+                `\\b(image|analyze|bundle|file|section-numbers) ${cmd}\\b|\`${cmd}\\b|\\bcmtx ${cmd}\\b|\\b${cmd} <`,
+            );
+            if (!re.test(text)) {
+                console.log(`[CLI] cli/${lang}: 命令 "${cmd}" 在 USR-002/README 中缺失`);
+                hasIssue = true;
+            }
+        }
+    }
+}
+
+// ── Bundle API 覆盖 ─────────────────────────────────────────────
+if (!targetPkg) {
+    const BUNDLE_APIS = [
+        "pack",
+        "unpack",
+        "parseManifest",
+        "serializeManifest",
+        "generateManifest",
+        "validateBundle",
+        "inspectBundle",
+        "uploadBundle",
+    ];
+    const haystack = ["zh-Hans", "en"]
+        .map((lang) => {
+            const files = [...apiDocFiles("asset", lang), ...apiDocFiles("storage", lang)];
+            const usr = join(docDir("asset", lang), "README.md");
+            if (existsSync(usr)) files.push(usr);
+            const cliUsr = join(docDir("cli", lang), "USR-002-commands-reference.md");
+            if (existsSync(cliUsr)) files.push(cliUsr);
+            return files.map((f) => readFileSync(f, "utf-8")).join("\n");
+        })
+        .join("\n");
+    for (const name of BUNDLE_APIS) {
+        if (!new RegExp(`\`${name}\\b|\\b${name}\\b`).test(haystack)) {
+            console.log(`[BUNDLE] ${name} — Bundle API 在 asset/storage/CLI 文档中缺失`);
+            hasIssue = true;
+        }
+    }
+}
+
 if (!hasIssue) {
     console.log("[OK] 所有检查的包 API 文档与代码同步");
 }
-
-// ── 已知局限提示 ─────────────────────────────────────────────
-const SHARED_DOC_PKGS = [["markdown-it-presigned-url", "markdown-it-presigned-url-adapter-nodejs"]];
-const hasSharedDoc = SHARED_DOC_PKGS.some(
-    (group) => group.includes(targetPkg || "") || (!targetPkg && group.some((p) => PKGS[p])),
-);
-if (hasSharedDoc || !targetPkg) {
-    console.log("");
-    console.log("---");
-    console.log("已知局限（可能导致误报）：");
-    console.log("  1. [STALE] 多包共享同一文档文件时（如 markdown-it-presigned-url + adapter");
-    console.log("     共用 markdown-it-plugins.md），某包的 STALE 可能是另一包的公开 API。");
-    console.log("  2. [MISSING] 类型/常量在文档中以表格形式内联呈现（非 H3 节），");
-    console.log("     脚本只查 H3 标题和代码块声明，会漏检表格中的条目。");
-    console.log("  3. [STALE] 子路径导出的符号如 AliOSSAdapter 已从主 barrel 移除，");
-    console.log("     但仍在 @cmtx/storage/adapters/ali-oss 子路径下可用。");
-    console.log("     脚本标记 STALE 是因为主 barrel 中不存在，但文档可能正确。");
-    console.log("     排查时先确认该符号是否仍在子路径导出。");
-}
-
 process.exit(hasIssue ? 1 : 0);

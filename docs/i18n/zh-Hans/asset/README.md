@@ -12,7 +12,7 @@ skip_doc_render: true
 
 Markdown 资产管理管道 —— 上传本地图片到云存储、在存储服务间转移、下载远程图片、带引用检查的删除。协调文件 I/O 和跨包业务逻辑编排。
 
-> **完整 API 文档**：运行 `pnpm run docs` 生成（位于 `docs/api/` 目录）
+> **完整 API 文档**：运行 `pnpm run docs` 生成（位于 `docs/typedoc/` 目录）
 
 ## 子模块
 
@@ -143,7 +143,7 @@ const deleteResult = await fileService.deleteLocalImage("/path/to/image.png", {
 
 ### 上传功能
 
-- **智能上传** - `executeUploadPipeline()` 扫描并上传 Markdown 文件中的本地图片
+- **智能上传** - `UploadService.uploadImagesInDocument()` 上传 Markdown 文件中的本地图片并替换引用
 - **模板系统** - 集成 @cmtx/template 的 Builder 模式，支持灵活的命名规则
 - **多字段替换** - 同时替换 src、alt、title 字段，支持模板变量渲染
 - **职责分离** - pipeline 只做上传和替换，写回和删除由调用者处理
@@ -211,96 +211,69 @@ import { isStorageUrl } from "@cmtx/storage";
 isStorageUrl("https://mybucket.oss-cn-hangzhou.aliyuncs.com/image.png"); // true
 ```
 
-### 目录扫描（scanDirectory）
+### 目录扫描（`FileService.scanDirectory`）
 
-批量扫描目录下的 Markdown 文件，提取 frontmatter 和元数据：
-
-```typescript
-import { scanDirectory } from "@cmtx/asset";
-import { sortByOrder } from "@cmtx/core";
-
-// 扫描当前目录下所有 .md 文件
-const docs = await scanDirectory("./docs");
-
-// 按 sidebar_order 排序
-const sorted = sortByOrder(docs);
-
-// 只保留有 category 的文档
-const categorized = docs.filter((d) => d.frontmatter.category);
-```
-
-**参数：**
+批量扫描目录，返回 Markdown 文件路径列表：
 
 ```typescript
-interface ScanDirectoryOptions {
-    recursive?: boolean;      // 是否递归子目录（默认 true）
-    exclude?: string[];       // glob 排除模式
-    include?: string[];       // glob 包含模式（默认 ["**/*.md"]）
-    minFrontmatter?: boolean; // 是否要求至少有 frontmatter（默认 false）
-}
+import { createFileService } from "@cmtx/asset/file";
 
-await scanDirectory(dirPath: string, options?: ScanDirectoryOptions): Promise<DocEntry[]>
+const fs = createFileService();
+
+// 扫描当前目录下所有 .md 文件（返回绝对路径数组）
+const files: string[] = await fs.scanDirectory("./docs");
 ```
 
-**返回值 `DocEntry`：**
-
-```typescript
-interface DocEntry {
-    filePath: string;                          // 相对于 dirPath 的文件路径
-    frontmatter: Record<string, FrontmatterValue>; // 解析后的 frontmatter 字段
-    title: string;                             // 文档标题（frontmatter.title > H1 > 文件名）
-}
-```
+> 顶层 `scanDirectory` 函数已移除，统一使用 `FileService` 方法。
+> frontmatter 解析等纯文本能力见 `@cmtx/core`（`extractFrontmatter` 等）。
 
 ### URL 存在性检测
 
-通过 HTTP HEAD 请求检测 URL 是否可访问，支持批量检测和并发控制：
+通过 HTTP 检测 URL 是否可访问，支持批量检测和并发控制：
 
 ```typescript
-import { checkUrlExists, checkUrlExistsBatch } from "@cmtx/asset";
+import { checkUrlExists, checkRemoteLinks } from "@cmtx/asset";
 
 // 检测单个 URL
 const result = await checkUrlExists("https://example.com/image.png");
 if (result.exists) {
-    console.log(`URL exists (HTTP ${result.statusCode})`);
+    console.log(`URL exists`);
 } else {
     console.log(`URL not found: ${result.error}`);
 }
 
-// 批量检测（带并发控制）
-const batch = await checkUrlExistsBatch([
+// 批量检测远程链接（并发数见 CheckRemoteLinksOptions，默认 5）
+const batch = await checkRemoteLinks([
     "https://example.com/image1.png",
     "https://example.com/image2.png",
     "https://example.com/image3.png",
-], { concurrency: 3 });
-
+]);
 console.log(`${batch.existsCount}/${batch.total} URLs exist`);
 ```
 
-### 从文本提取 URL 并检测
+### 从文本提取链接并检测
 
-从 Markdown/HTML/纯文本中提取 URL 并批量检测可达性：
+从 Markdown/HTML/纯文本中提取链接并检测可达性：
 
 ```typescript
-import { extractUrlsFromText, checkUrlsInText } from "@cmtx/asset";
+import { extractLinks, checkLinks } from "@cmtx/asset";
 
-// 仅提取 URL（纯同步，无网络请求）
-const urls = extractUrlsFromText(`
+// 仅提取链接（纯同步，无网络请求）
+const urls = extractLinks(`
     ![logo](https://example.com/logo.png)
     [docs](https://example.com/docs)
     Visit https://example.com/path
 `);
-// ['https://example.com/logo.png', 'https://example.com/docs', 'https://example.com/path']
 
-// 提取 + 检测一步完成
-const result = await checkUrlsInText(`
-    ![valid](https://example.com/valid.png)
-    ![missing](https://example.com/missing.png)
-`, { concurrency: 3 });
+// 提取 + 检测一步完成（text, baseDir, options?）
+const result = await checkLinks("![missing](https://example.com/missing.png)", "./docs");
 
-console.log(`Extracted ${result.extractedUrls.length} URLs`);
-console.log(`${result.existsCount}/${result.total} URLs exist`);
+console.log(`${result.remoteExistsCount}/${result.remoteCount} remote URLs exist`);
+console.log(`${result.localExistsCount}/${result.localCount} local files exist`);
 ```
+
+> `checkUrlExistsBatch`、`extractUrlsFromText`、`checkUrlsInText` 已移除，
+> 统一使用 `extractLinks` / `checkLinks` / `checkRemoteLinks` / `checkLocalLinks`。
 
 ### 架构优势
 
@@ -373,7 +346,7 @@ const deleteResult = await fs.deleteLocalImage("/path/to/image.png", {
 ### 上传本地图片
 
 ```typescript
-import { uploadLocalImageInMarkdown, ConfigBuilder } from "@cmtx/asset/upload";
+import { createUploadService } from "@cmtx/asset";
 import { AliyunOSSAdapter } from "@cmtx/storage/adapters/ali-oss";
 import OSS from "ali-oss";
 
@@ -385,95 +358,22 @@ const ossClient = new OSS({
     bucket: "your-bucket-name",
 });
 
-// 2. 创建适配器
-const adapter = new AliyunOSSAdapter(ossClient);
+// 2. 创建上传服务（document + basePath 模式，不读写文件）
+const upload = createUploadService({
+    adapter: new AliyunOSSAdapter(ossClient),
+    namingTemplate: "{date}_{md5_8}{ext}",
+    prefix: "blog/images/",
+});
 
-// 3. 构建配置（链式调用）
-const config = new ConfigBuilder()
-    .storages({
-        default: { adapter, namingTemplate: "{date}_{hash}{ext}" },
-    })
-    .useStorage("default")
-    .prefix("blog/images/")
-    .replace({
-        fields: {
-            src: "{cloudSrc}?x-oss-process=image/resize,w_640",
-            alt: "{originalAlt} - 来自我的博客",
-        },
-    })
-    .build();
+// 3. 上传文档中的本地图片并替换引用
+const result = await upload.uploadImagesInDocument(markdown, "./docs");
 
-// 4. 执行上传
-const result = await uploadLocalImageInMarkdown("/path/to/article.md", config);
-
-console.log(`成功上传 ${result.uploaded} 个图片`);
-console.log(`成功替换 ${result.replaced} 个引用`);
-
-// 5. 获取处理后的内容
+console.log(`成功上传 ${result.succeeded} 个图片`);
 console.log(result.content); // 处理后的 Markdown 内容
 ```
 
-### API 说明
-
-**uploadLocalImageInMarkdown 参数：**
-
-```typescript
-interface UploadOptions {
-  writeFile?: boolean;  // 是否写入文件，默认 false
-}
-
-await uploadLocalImageInMarkdown(
-  filePath: string,
-  config: UploadConfig,
-  options?: UploadOptions
-);
-```
-
-**返回值：**
-
-```typescript
-interface UploadResult {
-    success: boolean; // 是否全部成功
-    content: string; // 处理后的 Markdown 内容
-    uploaded: number; // 上传成功的图片数
-    replaced: number; // 替换成功的引用数
-    deleted: number; // 删除成功的本地图片数
-    failed?: FailedItem[]; // 失败项
-    deduplicationInfo?: DeduplicationInfo; // 去重信息
-}
-```
-
-**使用示例：**
-
-```typescript
-// 默认不写入文件，返回内容（适合集成到其他工具）
-const result = await uploadLocalImageInMarkdown(filePath, config);
-console.log(result.content);
-
-// 写入文件（CLI 行为）
-await uploadLocalImageInMarkdown(filePath, config, { writeFile: true });
-```
-
-### 统一流水线（高级用法）
-
-当你需要把上传能力集成到编辑器内存文本或自定义文档系统时，可以使用统一流水线 API：
-
-```typescript
-import {
-    executeUploadPipeline,
-    type DocumentAccessor,
-    type UploadStrategy,
-} from "@cmtx/asset/upload";
-
-const result = await executeUploadPipeline({
-    documentAccessor,
-    uploadStrategy,
-    config,
-    baseDirectory: process.cwd(),
-});
-```
-
-该模式把“文档读写”和“上传动作”抽象为策略接口，CLI（文件写回）和 VS Code（内存编辑）可共用同一上传编排逻辑。
+> `uploadLocalImageInMarkdown()` 已移除，统一使用 `UploadService`（服务实例可复用，
+> 跨文档共享去重缓存）。`UploadConfig.delete` 已移除——删除不是 upload 的职责，见 `DeleteService`。
 
 ### 转移远程图片
 
@@ -565,26 +465,18 @@ console.log(`跳过: ${result.skipped}`);
 # 结果：3 个引用，1 次上传
 ~~~
 
-### 跨文件全局去重
+### 同批次去重
 
-处理多个 Markdown 文件时，相同图片在不同文件间只上传一次：
+单次 `uploadImagesInDocument` 调用内，相同内容的文件只上传一次，
+其余引用复用同一 URL（`batchUploadImages` 按内容键去重）：
 
 ```typescript
-// 跨文件全局去重通过多次调用 uploadLocalImageInMarkdown 实现，
-// 内部缓存机制会自动检测重复文件
-const result = await uploadLocalImageInMarkdown("./docs/article1.md", config);
-```
+const upload = createUploadService({ adapter, namingTemplate: "{md5_16}{ext}" });
 
-// 假设有 3 个文件都引用 logo.png
-// 只会上传 1 次，其他 2 个文件会使用缓存的 URL
-console.log(result.deduplicationInfo);
-// {
-//   uniqueFiles: 1,          // 实际唯一的图片文件数
-//   totalReferences: 3,      // 总引用数
-//   duplicateCount: 2,       // 单文件内的重复数
-//   globalDedupSaved: 2      // 跨文件节省的引用数
-// }
-~~~
+// 文档内 3 处引用同一 logo.png：只上传 1 次
+const result = await upload.uploadImagesInDocument(doc, "./docs");
+console.log(result.content);
+```
 
 ## 模板变量
 

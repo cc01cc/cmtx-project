@@ -286,23 +286,25 @@ In `.oxlintrc.json`, configure to ignore for test files:
 
 ## 7. Affected Files
 
+(`[history]` = existed at fix time, since deleted or moved; record only, do not look up in the current tree):
+
 ### 7.1. Core Package
 
 - `packages/core/src/metadata.ts`
 - `packages/core/src/logger.ts`
-- `packages/core/examples/image-replace.ts`
-- `packages/core/examples/image-find-all.ts`
-- `packages/core/examples/image-delete.ts`
+- [history] `packages/core/examples/image-replace.ts`
+- [history] `packages/core/examples/image-find-all.ts`
+- [history] `packages/core/examples/image-delete.ts`
 
 ### 7.2. Asset Package
 
-- `packages/asset/src/upload/pipeline.ts`
+- [history] `packages/asset/src/upload/pipeline.ts`
 - `packages/asset/src/file/file-service.ts`
 
 ### 7.3. CLI Package
 
-- `packages/cli/src/commands/presign.ts`
-- `packages/cli/src/commands/upload.ts`
+- [history] `packages/cli/src/commands/presign.ts`
+- [history] `packages/cli/src/commands/upload.ts`
 
 ### 7.4. MCP Server
 
@@ -329,7 +331,7 @@ In `.oxlintrc.json`, configure to ignore for test files:
 
 - `packages/markdown-it-presigned-url-adapter-nodejs/src/url-signer.ts`
 - `packages/markdown-it-presigned-url/src/utils/domain-matcher.ts`
-- `scripts/restic-backup.js`
+- [history] `scripts/restic-backup.js`
 
 ## 8. References
 

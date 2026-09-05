@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/core - Image Module"
+category: api
+sidebar_order: 1
+sidebar_group: "@cmtx/core"
 lang: en
 package: "@cmtx/core"
 module: image

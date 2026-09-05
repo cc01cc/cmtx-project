@@ -235,3 +235,15 @@ if (ignorer.isIgnored('src/main.rs')) {
 
 - 源码：[GitHub - packages/autocorrect-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/autocorrect-wasm)
 - AutoCorrect 项目：[huacnlee/autocorrect](https://github.com/huacnlee/autocorrect)
+
+### WASM 状态函数
+
+```ts
+function isWasmLoaded(): boolean
+function getWasmOutput(): InitOutput | null
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `isWasmLoaded` | WASM 是否已加载 |
+| `getWasmOutput` | 获取 WASM 初始化输出（未加载返回 `null`） |

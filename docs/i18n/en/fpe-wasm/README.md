@@ -53,7 +53,7 @@ Generate API documentation with:
 pnpm run docs
 ```
 
-Output is written to `docs/api/`.
+Output is written to `docs/typedoc/`.
 
 ## Development
 

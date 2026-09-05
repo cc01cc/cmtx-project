@@ -1,5 +1,7 @@
 ---
 title: "Installation & Setup"
+category: guide
+sidebar_group: "AI Agent（MCP）"
 lang: en
 ---
 
