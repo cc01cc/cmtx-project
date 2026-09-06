@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { extractLinks, checkLocalLinks } from "../src/utils/link-check.js";
 
@@ -64,7 +65,7 @@ describe("checkLocalLinks edge cases", () => {
     it("should resolve absolute paths correctly", async () => {
         const result = await checkLocalLinks(["/tmp"], "/nonexistent-base");
         const entry = result.results[0];
-        expect(entry.absPath).toBe("/tmp");
+        expect(entry.absPath).toBe(resolve("/tmp"));
     });
 
     it("should handle empty paths array", async () => {

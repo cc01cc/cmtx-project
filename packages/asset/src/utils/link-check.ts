@@ -491,11 +491,15 @@ function resolveLocalPath(
         candidates.push(isAbsolute(path) ? resolve(path) : resolve(projectRoot, path));
     }
 
-    const rootPrefix = projectRoot ? resolve(projectRoot) + "/" : undefined;
+    // Windows 下 resolve() 返回反斜杠，直接 startsWith 会永远失败；统一转正斜杠再比较。
+    const toSlash = (p: string): string => p.replace(/\\/g, "/");
+    const normalizedRoot = projectRoot ? toSlash(resolve(projectRoot)) : undefined;
+    const rootPrefix = normalizedRoot ? `${normalizedRoot}/` : undefined;
 
     for (const absPath of candidates) {
         if (!existsSync(absPath)) continue;
-        if (rootPrefix && !absPath.startsWith(rootPrefix) && absPath !== resolve(projectRoot!)) {
+        const slashAbs = toSlash(absPath);
+        if (rootPrefix && !slashAbs.startsWith(rootPrefix) && slashAbs !== normalizedRoot) {
             continue;
         }
         return { absPath, exists: true };

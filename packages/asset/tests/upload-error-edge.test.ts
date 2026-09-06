@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderReplacementText } from "../src/upload/batch-upload.js";
 import type { ImageMatch } from "@cmtx/core";
@@ -165,7 +166,7 @@ describe("matches-to-sources data URI edge cases", () => {
         expect(sources).toHaveLength(1);
         expect(sources[0].kind).toBe("file");
         if (sources[0].kind === "file") {
-            expect(sources[0].absPath).toBe("/absolute/path/to/image.png");
+            expect(sources[0].absPath).toBe(resolve("/tmp", "/absolute/path/to/image.png"));
         }
     });
 });

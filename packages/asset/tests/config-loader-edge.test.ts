@@ -307,24 +307,24 @@ presignedUrls:
 
         it("should join with baseDir when relative", () => {
             const result = getConfigDirPath("/base", ".cmtx");
-            expect(result).toBe("/base/.cmtx");
+            expect(result).toBe(join("/base", ".cmtx"));
         });
 
         it("should use default configDir when not provided", () => {
             const result = getConfigDirPath("/base");
-            expect(result).toBe("/base/.cmtx");
+            expect(result).toBe(join("/base", ".cmtx"));
         });
     });
 
     describe("getConfigFilePath", () => {
         it("should join configDir with config.yaml", () => {
             const result = getConfigFilePath("/base", ".cmtx");
-            expect(result).toBe("/base/.cmtx/config.yaml");
+            expect(result).toBe(join("/base", ".cmtx", "config.yaml"));
         });
 
         it("should use default configDir when not provided", () => {
             const result = getConfigFilePath("/base");
-            expect(result).toBe("/base/.cmtx/config.yaml");
+            expect(result).toBe(join("/base", ".cmtx", "config.yaml"));
         });
     });
 });

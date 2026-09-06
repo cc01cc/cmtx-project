@@ -76,6 +76,16 @@ import type {
 } from "./types.js";
 
 /**
+ * 跨平台路径比较键：tinyglobby 始终返回正斜杠，path.resolve 在 Windows 返回反斜杠。
+ * 直接用 `===` 比较会导致同一文件被判定为两个不同路径（引用去重失效、orphan 误判）。
+ * Windows 文件系统不区分大小写，一并小写。
+ */
+function normalizePathKey(p: string): string {
+    const forward = p.replace(/\\/g, "/");
+    return process.platform === "win32" ? forward.toLowerCase() : forward;
+}
+
+/**
  * 文件操作服务实现
  *
  * @example
@@ -226,7 +236,7 @@ export class FileService {
                 } catch {
                     // file not found, keep 0
                 }
-                referencedAbsPaths.add(fmatch.absPath);
+                referencedAbsPaths.add(normalizePathKey(fmatch.absPath));
                 imageMap.set(src, {
                     type: "local",
                     src,
@@ -254,9 +264,11 @@ export class FileService {
         });
 
         for (const absPath of imageFiles) {
-            if (referencedAbsPaths.has(absPath)) {
+            if (referencedAbsPaths.has(normalizePathKey(absPath))) {
                 continue;
             }
+            // glob 输出正斜杠风格；统一转平台原生路径，保证与 resolve()/join() 产物可比。
+            const nativeAbsPath = resolve(absPath);
             let fileSize = 0;
             try {
                 const st = await stat(absPath);
@@ -267,10 +279,10 @@ export class FileService {
             } catch {
                 continue;
             }
-            imageMap.set(absPath, {
+            imageMap.set(nativeAbsPath, {
                 type: "local",
-                src: absPath,
-                absPath,
+                src: nativeAbsPath,
+                absPath: nativeAbsPath,
                 fileSize,
                 referencedBy: [],
                 orphan: true,
