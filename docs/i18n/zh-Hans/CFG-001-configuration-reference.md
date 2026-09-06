@@ -32,6 +32,8 @@ lang: zh-Hans
 | `CMTX_TENCENT_BUCKET` | 是 | - | COS Bucket（格式 `bucketname-appid`） |
 | `CMTX_TENCENT_REGION` | 否 | `ap-guangzhou` | COS 地域 |
 
+> **凭证值格式**：SecretId/SecretKey/AccessKey 的值只填纯密钥字符串，不要带 `SecretId:`/`SecretKey:` 标签前缀（腾讯云控制台复制时易混入）。带前缀的值会导致 COS API 返回 403 `InvalidAccessKeyId`（2026-09-06 实测）。
+
 ### 1.3. AI Provider
 
 | 变量名 | 必填 | 说明 |

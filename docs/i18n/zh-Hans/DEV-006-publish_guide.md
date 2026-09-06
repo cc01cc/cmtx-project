@@ -157,6 +157,15 @@ pnpm release:publish
 3. 将各包发布到 NPM
 4. 创建并推送 Git tags
 
+> **实际行为（2026-09-06 实测）**：自定义 publish 脚本（`scripts/changeset-publish.mjs`）按包分发（`@cmtx/*` → `pnpm publish`，`cmtx-vscode` → `vsce publish`），**不会自动打 tag**。发布完成后需手动补 tag：
+>
+> ```bash
+> git tag @cmtx/storage@X.Y.Z   # 逐包，或一次列出全部
+> git push --follow-tags
+> ```
+>
+> 另外 `cmtx-vscode` 虽在 changeset 中，但扩展发布走独立火车（需要 `VSCE_TOKEN`）；无扩展变更时预期在 publish 阶段报错跳过，属正常，不是事故。
+
 ### 4.3. 一键执行（版本递增 + 发布）
 
 ```bash
