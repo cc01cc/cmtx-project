@@ -83,6 +83,15 @@ process.env（Shell/CI 注入）  >  .cmtx/.env  >  项目根 .env  >  ${VAR:-de
 > 以下 YAML 展示每个 section 内部的默认值。顶级可选 section（`presignedUrls`、`rules`、`presets`）整块不配置时对应功能关闭。
 > 运行 `cmtx config init` 生成的模板仅包含必要配置，不在此模板中的字段不会丢失默认行为。
 
+### 存储池先看这四个概念
+
+- `storages` 是一个“存储池”，每个子项的 key 是 **storage ID**，例如 `default`、`blog-oss`、`tencent-cos`。
+- `adapter` 是实际的云存储类型，目前支持 `aliyun-oss` 和 `tencent-cos`。
+- `default` 只是约定俗成的 storage ID，不是 Provider，也不是特殊云厂商。未填写 `useStorage` 的上传规则会回退到 `default`。
+- 多个 Provider 不是写在同一个 `default` 里面，而是定义多个 storage ID，再由规则的 `useStorage` 选择。
+
+当前 YAML 文件应以 `adapter` 为唯一有效的存储类型字段；不要额外写 `provider`。类型中的 `provider?` 是兼容性提示字段，当前 YAML loader 不保留它，实际运行仍由 `adapter` 决定。
+
 ```yaml
 # yaml-language-server: $schema=./config.schema.json
 version: v2                       # 配置版本（当前为 v2）
@@ -91,14 +100,22 @@ version: v2                       # 配置版本（当前为 v2）
 # 存储池（必需）
 # ============================
 storages:
-  default:                        # 存储 ID，可自定义；rules.upload-images.useStorage 引用此 ID
-    adapter: aliyun-oss           # aliyun-oss | tencent-cos
-    provider: aliyun-oss          # 可选，存储提供商提示
+  default:                        # storage ID；默认规则会引用它，可改名但需同步 useStorage
+    adapter: aliyun-oss           # 实际 Provider：aliyun-oss | tencent-cos
     config:
       region: oss-cn-hangzhou     # 地域（如 oss-cn-hangzhou、ap-guangzhou）
       bucket: "${CMTX_ALIYUN_BUCKET}"          # Bucket 名称；支持环境变量引用
       accessKeyId: "${CMTX_ALIYUN_ACCESS_KEY_ID}"
       accessKeySecret: "${CMTX_ALIYUN_ACCESS_KEY_SECRET}"
+
+  # 第二个存储只是候选配置；只有规则显式 useStorage: tencent-cos 时才会使用
+  # tencent-cos:
+  #   adapter: tencent-cos
+  #   config:
+  #     region: ap-guangzhou
+  #     bucket: "${CMTX_TENCENT_BUCKET}"
+  #     secretId: "${CMTX_TENCENT_SECRET_ID}"
+  #     secretKey: "${CMTX_TENCENT_SECRET_KEY}"
 
 # ============================
 # 预签名 URL 配置（可选，整块不配置则禁用预签名功能）
@@ -110,7 +127,7 @@ presignedUrls:
   imageFormat: all                # 处理的图片格式范围：markdown | html | all
   domains:                        # 需要签名处理的域名列表
     - domain: example.com         # 域名，默认 example.com
-      useStorage: default         # 引用 storages 中的配置（必填）
+       useStorage: default         # 引用 storages 中的 storage ID（必填）
       forceHttps: false           # 强制使用 HTTPS 生成预签名 URL
 
 # ============================
@@ -152,7 +169,7 @@ rules:
     namingTemplate: "{timestamp}-{name}.{ext}"  # 远程文件命名模板
     auto: false                   # 是否自动上传（监听文件变更）
     conflictStrategy: skip        # 冲突策略：skip（跳过，保留远程）| overwrite（覆盖为本地）
-    useStorage: default           # 引用 storages 中的哪个存储配置
+     useStorage: default           # 选择一个上传目标 storage ID；一次运行不会自动混用多个 Provider
     prefix: ""                    # 远程路径前缀，如 blog/images/
     domain: ""                    # 自定义域名（可选），上传后 URL 替换为此域名，如 cdn.example.com
     replace:                      # 字段替换模板（上传后修改图片引用属性）
@@ -249,7 +266,7 @@ rules:
 
   # 图片下载（可选，整块不配置则禁用下载功能）
   download-images:
-    useStorage: default           # 引用 storages 中的哪个存储配置
+     useStorage: default           # 默认下载/私有存储 adapter；可用 domains 做按域名匹配
     namingTemplate: "{name}.{ext}" # 本地保存命名模板
     concurrency: 5                # 并发下载数
     overwrite: false              # 是否覆盖已存在文件
@@ -281,7 +298,7 @@ rules:
     targetStorage:                # 目标存储配置
       useStorage: default         # 引用 storages 中的配置
       domain: ""                  # 自定义域名（可选），转移后 URL 替换为此域名
-    sourceStorages:               # 源存储列表（可选，多源匹配）
+     sourceStorages:               # 源存储列表（可选，按 URL 域名匹配；当前 TransferService 部分路径仍使用首个 source）
       # - domain: old-cdn.example.com  # 源 URL 域名（用于匹配）
       #   useStorage: source-1          # 引用 storages 中的配置
     namingTemplate: "{name}.{ext}" # 目标存储命名模板

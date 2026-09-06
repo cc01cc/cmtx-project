@@ -163,9 +163,11 @@ interface CmtxStorageConfig {
 
 | Property | Type | Description |
 |:------|:------|:------|
-| `provider?` | `string` | Storage provider (e.g., `aliyun-oss`, `tencent-cos`) |
-| `adapter` | `string` | Adapter type |
+| `provider?` | `string` | Compatibility hint; ignored for YAML selection, so omit it in config files |
+| `adapter` | `string` | Actual adapter type: `aliyun-oss` or `tencent-cos` |
 | `config` | `Record<string, string>` | Adapter configuration (use environment variables for sensitive fields) |
+
+`storages` is a pool keyed by storage ID. `default` is only a conventional ID, not a special Provider; rules select one ID through `useStorage`. Configure multiple providers as multiple storage IDs, not as a Provider array inside one `default` entry.
 
 ### 5.3. PresetConfig
 
