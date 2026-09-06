@@ -1,5 +1,18 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.6.0] - 2026-09-06
+### Minor Changes
+
+- aa52bed: 配置加载新增 `.env` 自动加载：加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时自动注入项目根 `.env` 与 `.cmtx/.env`，`process.env` 始终优先，配置中的 `${ENV_VAR}` 无需手动 `export`
+  - 移除遗留的 `.cmtxrc.json` 配置入口，`image delete` / `image cleanup` 统一改用 `@cmtx/asset/config` 的 `ConfigLoader`
+
+### Patch Changes
+
+- 安全升级 `cos-nodejs-sdk-v5` 至 3.0.0，移除旧 `request` / `fast-xml-parser` COS 依赖链；保留 `StorageAdapter` API，并覆盖 SDK v3 签名行为回归。
+  - 升级 optional `sharp` 至 0.35.x，修复旧 libvips 依赖审计风险。
+- Updated dependencies
+  - @cmtx/storage@0.4.0
+
 ## [0.5.0] - 2026-08-22
 
 ### Added

@@ -1,5 +1,14 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
+## [0.2.6] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+  - @cmtx/storage@0.4.0
+  - @cmtx/rule-engine@0.2.6
+
 ## [0.2.5] - 2026-08-22
 
 > 本次无用户可见变更，仅更新了内部依赖版本。

@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/mcp-server",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "private": false,
     "description": "MCP-style stdio server for CMTX tools",
     "keywords": [

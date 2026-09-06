@@ -1,5 +1,12 @@
 # @cmtx/ai 更新日志 / Changelog
 
+## [0.1.6] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+
 ## [0.1.5] - 2026-08-22
 
 > 本次无用户可见变更，仅更新了内部依赖版本。

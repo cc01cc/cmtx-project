@@ -1,5 +1,11 @@
 # @cmtx/storage 更新日志 / Changelog
 
+## [0.4.0] - 2026-09-06
+### Minor Changes
+
+- 安全升级 `cos-nodejs-sdk-v5` 至 3.0.0，移除旧 `request` / `fast-xml-parser` COS 依赖链；保留 `StorageAdapter` API，并覆盖 SDK v3 签名行为回归。
+  - 升级 optional `sharp` 至 0.35.x，修复旧 libvips 依赖审计风险。
+
 ## [0.3.0] - 2026-08-22
 
 ### Added
