@@ -1,6 +1,15 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
+## [0.2.7] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+
 ## [0.2.6] - 2026-09-06
+
 ### Patch Changes
 
 - Updated dependencies [aa52bed]

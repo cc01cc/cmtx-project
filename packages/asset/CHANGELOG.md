@@ -1,6 +1,14 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.6.1] - 2026-09-06
+### Patch Changes
+
+- 修复 Windows 路径处理：getObjectMeta 兼容 SDK v3 小写 headers；analyzeDirectory 引用去重与 glob 输出路径归一化，修复 orphan 误判；isUniqueId 的 glob pattern 分隔符归一化。
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+
 ## [0.6.0] - 2026-09-06
+
 ### Minor Changes
 
 - aa52bed: 配置加载新增 `.env` 自动加载：加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时自动注入项目根 `.env` 与 `.cmtx/.env`，`process.env` 始终优先，配置中的 `${ENV_VAR}` 无需手动 `export`

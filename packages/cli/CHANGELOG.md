@@ -1,6 +1,15 @@
 # @cmtx/cli 更新日志 / Changelog
 
+## [0.5.2] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+
 ## [0.5.1] - 2026-09-06
+
 ### Patch Changes
 
 - aa52bed: 配置加载新增 `.env` 自动加载：加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时自动注入项目根 `.env` 与 `.cmtx/.env`，`process.env` 始终优先，配置中的 `${ENV_VAR}` 无需手动 `export`

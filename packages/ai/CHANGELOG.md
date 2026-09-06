@@ -1,6 +1,13 @@
 # @cmtx/ai 更新日志 / Changelog
 
+## [0.1.7] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/asset@0.6.1
+
 ## [0.1.6] - 2026-09-06
+
 ### Patch Changes
 
 - Updated dependencies [aa52bed]

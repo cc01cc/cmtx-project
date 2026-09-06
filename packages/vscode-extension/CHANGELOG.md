@@ -1,6 +1,16 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
+## [0.1.10] - 2026-09-06
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+  - @cmtx/markdown-it-presigned-url-adapter-nodejs@0.2.6
+
 ## [0.1.9] - 2026-09-06
+
 ### Patch Changes
 
 - Updated dependencies [aa52bed]

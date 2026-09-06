@@ -1,6 +1,12 @@
 # @cmtx/storage 更新日志 / Changelog
 
+## [0.4.1] - 2026-09-06
+### Patch Changes
+
+- 修复 Windows 路径处理：getObjectMeta 兼容 SDK v3 小写 headers；analyzeDirectory 引用去重与 glob 输出路径归一化，修复 orphan 误判；isUniqueId 的 glob pattern 分隔符归一化。
+
 ## [0.4.0] - 2026-09-06
+
 ### Minor Changes
 
 - 安全升级 `cos-nodejs-sdk-v5` 至 3.0.0，移除旧 `request` / `fast-xml-parser` COS 依赖链；保留 `StorageAdapter` API，并覆盖 SDK v3 签名行为回归。

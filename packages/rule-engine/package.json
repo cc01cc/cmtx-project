@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/rule-engine",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "description": "Markdown document processing — rule engine, content transformation, metadata management, and cross-platform adaptation",
     "keywords": [
         "cmtx",
