@@ -266,6 +266,29 @@ describe("TencentCOSAdapter", () => {
             expect(meta.lastModified.toISOString()).toBe("2024-01-01T00:00:00.000Z");
         });
 
+        it("should read SDK v3 lowercase headers shape", async () => {
+            const mockResponse = {
+                headers: {
+                    "content-length": "5",
+                    "last-modified": "Mon, 01 Jan 2024 00:00:00 GMT",
+                    "content-type": "text/plain",
+                    etag: '"8da843ff"',
+                },
+            };
+            vi.mocked(mockClient.headObject).mockImplementation((_params, callback) => {
+                callback(null, mockResponse);
+            });
+
+            const meta = await adapter.getObjectMeta("test.txt");
+
+            expect(meta).toEqual({
+                size: 5,
+                lastModified: expect.any(Date),
+                contentType: "text/plain",
+                etag: '"8da843ff"',
+            });
+        });
+
         it("should throw error when getting metadata fails", async () => {
             vi.mocked(mockClient.headObject).mockImplementation(
                 (_params: unknown, callback: (err: Error) => void) => {

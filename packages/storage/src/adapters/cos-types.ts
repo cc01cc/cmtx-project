@@ -87,7 +87,11 @@ export interface CosClient {
             Region: string;
             Key: string;
         },
-        callback: (err: Error | null, data?: { Headers?: Record<string, string> }) => void,
+        // SDK v2 returns `Headers`, SDK v3 returns lowercase `headers`.
+        callback: (
+            err: Error | null,
+            data?: { Headers?: Record<string, string>; headers?: Record<string, string> },
+        ) => void,
     ): void;
 
     /**

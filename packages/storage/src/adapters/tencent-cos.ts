@@ -366,7 +366,13 @@ export class TencentCOSAdapter implements StorageAdapter {
                     Region: this.sdkConfig.Region,
                     Key: remotePath,
                 },
-                (err: Error | null, data?: { Headers?: Record<string, string> }) => {
+                (
+                    err: Error | null,
+                    data?: {
+                        Headers?: Record<string, string>;
+                        headers?: Record<string, string>;
+                    },
+                ) => {
                     if (err) {
                         reject(
                             new Error(
@@ -375,7 +381,12 @@ export class TencentCOSAdapter implements StorageAdapter {
                             ),
                         );
                     } else {
-                        const headers = data?.Headers || {};
+                        // SDK v2 returns `Headers`, SDK v3 returns lowercase `headers`.
+                        const raw = { ...data?.Headers, ...data?.headers };
+                        const headers: Record<string, string> = {};
+                        for (const [key, value] of Object.entries(raw)) {
+                            headers[key.toLowerCase()] = value;
+                        }
                         resolve({
                             size: Number(headers["content-length"] || 0),
                             lastModified: new Date(headers["last-modified"] || Date.now()),

@@ -1,6 +1,6 @@
 {
     "name": "@cmtx/storage",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Object storage adapters for cmtx",
     "keywords": [
         "cloud-storage",
@@ -71,14 +71,14 @@
         "@types/ali-oss": "^6.23.2",
         "@types/node": "^25.2.1",
         "ali-oss": "^6.23.0",
-        "cos-nodejs-sdk-v5": "^2.14.0",
+        "cos-nodejs-sdk-v5": "3.0.0",
         "typedoc": "^0.28.16",
         "typescript": "^6.0.3",
         "vitest": "^4.1.8"
     },
     "peerDependencies": {
         "ali-oss": "^6.23.0",
-        "cos-nodejs-sdk-v5": "^2.14.0"
+        "cos-nodejs-sdk-v5": "^3.0.0"
     },
     "peerDependenciesMeta": {
         "ali-oss": {
