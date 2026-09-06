@@ -109,10 +109,7 @@ class TreeItem {
     iconPath?: unknown;
     command?: unknown;
     collapsibleState?: number;
-    constructor(
-        label: string,
-        collapsibleState?: number,
-    ) {
+    constructor(label: string, collapsibleState?: number) {
         this.label = label;
         this.collapsibleState = collapsibleState;
     }

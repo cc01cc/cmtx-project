@@ -14,7 +14,15 @@
 
 export { pack } from "./pack.js";
 export { unpack } from "./unpack.js";
-export { parseManifest, serializeManifest, generateManifest, computeSha256, computeSha256FromString, guessMime, getFileSize } from "./manifest.js";
+export {
+    parseManifest,
+    serializeManifest,
+    generateManifest,
+    computeSha256,
+    computeSha256FromString,
+    guessMime,
+    getFileSize,
+} from "./manifest.js";
 export { validateBundle, inspectBundle } from "./validate.js";
 export type {
     Manifest,

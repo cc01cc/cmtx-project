@@ -36,7 +36,7 @@ describe("cleanup command config integration", () => {
                 "rules:",
                 "  cleanup-images:",
                 "    baseDirectory: ./assets",
-                "    strategy: \"${CMTX_TEST_KEY}\"",
+                '    strategy: "${CMTX_TEST_KEY}"',
                 "",
             ].join("\n"),
         );
@@ -65,9 +65,7 @@ describe("cleanup command config integration", () => {
             expect.stringContaining("环境变量未设置：CMTX_TEST_KEY"),
         );
         // 扫描目录应解析自 config 的 rules.cleanup-images.baseDirectory
-        const scanned = infoSpy.mock.calls.some((c) =>
-            String(c[0]).includes(join(tmp, "assets")),
-        );
+        const scanned = infoSpy.mock.calls.some((c) => String(c[0]).includes(join(tmp, "assets")));
         expect(scanned).toBe(true);
 
         warnSpy.mockRestore();

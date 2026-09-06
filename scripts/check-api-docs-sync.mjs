@@ -328,7 +328,9 @@ for (const { dir: pkgDir, scope: pkgLabel } of pkgs) {
             }
         } else if (!inZh && !inEn) {
             // 纯类型：手写文档未收录仅提示（TypeDoc 为完整类型参考），不阻断
-            console.log(`[TYPE-COVERAGE] ${pkgLabel}: ${name} — 类型仅见于 TypeDoc，手写文档未收录`);
+            console.log(
+                `[TYPE-COVERAGE] ${pkgLabel}: ${name} — 类型仅见于 TypeDoc，手写文档未收录`,
+            );
         }
     }
 
@@ -366,7 +368,9 @@ for (const { dir: pkgDir, scope: pkgLabel } of pkgs) {
     for (const name of [...docH3].sort()) {
         if (codeApis.has(name)) continue;
         if (declaredInTree(name)) {
-            console.log(`[INTERNAL] ${pkgLabel}: ${name} — 源码树内存在但未进公开 barrel，手写文档属深度覆盖`);
+            console.log(
+                `[INTERNAL] ${pkgLabel}: ${name} — 源码树内存在但未进公开 barrel，手写文档属深度覆盖`,
+            );
             continue;
         }
         // 跨包共享文档：该符号是另一包的公开导出（如 adapter 类写在共享文档中）

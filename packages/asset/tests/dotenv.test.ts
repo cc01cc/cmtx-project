@@ -110,7 +110,7 @@ describe("ConfigLoader .env auto-load", () => {
                 "  default:",
                 "    adapter: aliyun-oss",
                 "    config:",
-                "      accessKeyId: \"${CMTX_TEST_KEY}\"",
+                '      accessKeyId: "${CMTX_TEST_KEY}"',
                 "      bucket: test-bucket",
                 "",
             ].join("\n"),

@@ -25,7 +25,13 @@ const DEFAULT_MAX_ASSET_COUNT = 200;
 function isSafeEntryName(name: string): boolean {
     if (!name) return false;
     // no absolute, no drive letter, no backslash
-    if (name.startsWith("/") || name.startsWith("\\") || name.includes("\\") || /^[a-zA-Z]:/.test(name)) return false;
+    if (
+        name.startsWith("/") ||
+        name.startsWith("\\") ||
+        name.includes("\\") ||
+        /^[a-zA-Z]:/.test(name)
+    )
+        return false;
     const segments = name.split("/");
     for (const seg of segments) {
         if (seg === "..") return false;
@@ -33,7 +39,8 @@ function isSafeEntryName(name: string): boolean {
     // reject entries that try to escape via leading ./../
     // Normalize posix and check again
     const normalized = name.replace(/\/+/g, "/");
-    if (normalized.startsWith("../") || normalized.includes("/../") || normalized === "..") return false;
+    if (normalized.startsWith("../") || normalized.includes("/../") || normalized === "..")
+        return false;
     return true;
 }
 
@@ -76,7 +83,9 @@ interface ZipEntryInfo {
     uncompressedSize: number;
 }
 
-async function collectEntries(zipPath: string): Promise<{ zipfile: yauzl.ZipFile; entries: ZipEntryInfo[] }> {
+async function collectEntries(
+    zipPath: string,
+): Promise<{ zipfile: yauzl.ZipFile; entries: ZipEntryInfo[] }> {
     const zipfile = await openZip(zipPath);
     const entries: ZipEntryInfo[] = [];
     return new Promise((resolve, reject) => {
@@ -94,7 +103,9 @@ async function collectEntries(zipPath: string): Promise<{ zipfile: yauzl.ZipFile
         });
         zipfile.on("end", () => resolve({ zipfile, entries }));
         zipfile.on("error", (e) => {
-            try { zipfile.close(); } catch {}
+            try {
+                zipfile.close();
+            } catch {}
             reject(e);
         });
     });
@@ -138,7 +149,10 @@ export async function inspectBundle(zipPath: string): Promise<InspectResult> {
  * - 每个 asset 的 sha256/size 校验
  * - main 的 sha256/size 校验（若 manifest 携带）
  */
-export async function validateBundle(zipPath: string, options?: ValidateOptions): Promise<ValidateResult> {
+export async function validateBundle(
+    zipPath: string,
+    options?: ValidateOptions,
+): Promise<ValidateResult> {
     const maxTotalSize = options?.maxTotalSize ?? DEFAULT_MAX_TOTAL_SIZE;
     const maxAssetCount = options?.maxAssetCount ?? DEFAULT_MAX_ASSET_COUNT;
     const verifyHash = options?.verifyHash ?? true;
@@ -149,13 +163,17 @@ export async function validateBundle(zipPath: string, options?: ValidateOptions)
         const fileEntries = entries.filter((e) => !e.entry.fileName.endsWith("/"));
         if (fileEntries.length > maxAssetCount + 2) {
             // +2 for index.md + .manifest.yaml
-            throw new Error(`Bundle asset count exceeds limit: ${fileEntries.length} > ${maxAssetCount + 2}`);
+            throw new Error(
+                `Bundle asset count exceeds limit: ${fileEntries.length} > ${maxAssetCount + 2}`,
+            );
         }
 
         // zip bomb: total uncompressed size
         const totalUncompressed = entries.reduce((sum, e) => sum + e.uncompressedSize, 0);
         if (totalUncompressed > maxTotalSize) {
-            throw new Error(`Bundle total uncompressed size exceeds limit: ${totalUncompressed} > ${maxTotalSize}`);
+            throw new Error(
+                `Bundle total uncompressed size exceeds limit: ${totalUncompressed} > ${maxTotalSize}`,
+            );
         }
 
         const manifestInfo = entries.find((e) => e.entry.fileName === ".manifest.yaml");
@@ -173,12 +191,16 @@ export async function validateBundle(zipPath: string, options?: ValidateOptions)
         if (verifyHash && (manifest.mainSha256 !== undefined || manifest.mainSize !== undefined)) {
             const mainBuf = await readEntry(zipfile, mainInfo.entry);
             if (manifest.mainSize !== undefined && mainBuf.byteLength !== manifest.mainSize) {
-                throw new Error(`Main size mismatch: expected ${manifest.mainSize}, got ${mainBuf.byteLength}`);
+                throw new Error(
+                    `Main size mismatch: expected ${manifest.mainSize}, got ${mainBuf.byteLength}`,
+                );
             }
             if (manifest.mainSha256) {
                 const actual = hashBuffer(mainBuf);
                 if (actual !== manifest.mainSha256) {
-                    throw new Error(`Main sha256 mismatch: expected ${manifest.mainSha256}, got ${actual}`);
+                    throw new Error(
+                        `Main sha256 mismatch: expected ${manifest.mainSha256}, got ${actual}`,
+                    );
                 }
             }
         }
@@ -187,22 +209,35 @@ export async function validateBundle(zipPath: string, options?: ValidateOptions)
         if (verifyHash) {
             for (const asset of manifest.assets) {
                 if (!asset.path) throw new Error("Invalid manifest: asset missing path");
-                if (!asset.hash) throw new Error(`Invalid manifest: asset "${asset.path}" missing hash`);
+                if (!asset.hash)
+                    throw new Error(`Invalid manifest: asset "${asset.path}" missing hash`);
                 const info = entries.find((e) => e.entry.fileName === asset.path);
-                if (!info) throw new Error(`Bundle missing asset file: "${asset.path}" (manifest declares but zip lacks)`);
+                if (!info)
+                    throw new Error(
+                        `Bundle missing asset file: "${asset.path}" (manifest declares but zip lacks)`,
+                    );
                 // 资产路径必须在 assets/ 下（防越权）
-                if (!asset.path.startsWith("./") && !asset.path.startsWith("assets/") && asset.path !== "index.md" && asset.path !== ".manifest.yaml") {
+                if (
+                    !asset.path.startsWith("./") &&
+                    !asset.path.startsWith("assets/") &&
+                    asset.path !== "index.md" &&
+                    asset.path !== ".manifest.yaml"
+                ) {
                     // Allow ./assets/... or assets/... ; but be permissive: just ensure not outside
                     // The isSafeEntryName already guarantees no traversal; here we enforce expected prefix for strictness
                     // V1 pack uses ./<rel> , so we accept anything safe.
                 }
                 const buf = await readEntry(zipfile, info.entry);
                 if (buf.byteLength !== asset.size) {
-                    throw new Error(`Asset size mismatch for "${asset.path}": expected ${asset.size}, got ${buf.byteLength}`);
+                    throw new Error(
+                        `Asset size mismatch for "${asset.path}": expected ${asset.size}, got ${buf.byteLength}`,
+                    );
                 }
                 const actualHash = hashBuffer(buf);
                 if (actualHash !== asset.hash) {
-                    throw new Error(`Asset hash mismatch for "${asset.path}": expected ${asset.hash}, got ${actualHash}`);
+                    throw new Error(
+                        `Asset hash mismatch for "${asset.path}": expected ${asset.hash}, got ${actualHash}`,
+                    );
                 }
             }
         } else {
@@ -215,7 +250,12 @@ export async function validateBundle(zipPath: string, options?: ValidateOptions)
 
         // 多余文件检查：zip 中不应有 manifest 未声明的非预期大文件（可选，宽松处理：忽略）
 
-        return { valid: true, manifest, mainSha256: manifest.mainSha256, mainSize: manifest.mainSize };
+        return {
+            valid: true,
+            manifest,
+            mainSha256: manifest.mainSha256,
+            mainSize: manifest.mainSize,
+        };
     } finally {
         zipfile.close();
     }

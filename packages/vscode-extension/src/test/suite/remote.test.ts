@@ -45,12 +45,20 @@ suite("Remote Workspace Integration", () => {
     test("Remote tree view registered", async () => {
         // 未配置 baseUrl 时 tree 显示 placeholder（不抛错即为注册成功）
         const config = vscode.workspace.getConfiguration("cmtx");
-        assert.strictEqual(config.get<string>("remote.baseUrl", ""), "", "test env should have no remote.baseUrl");
+        assert.strictEqual(
+            config.get<string>("remote.baseUrl", ""),
+            "",
+            "test env should have no remote.baseUrl",
+        );
     });
 
     test("Remote configuration schema present", () => {
         const config = vscode.workspace.getConfiguration("cmtx");
-        assert.strictEqual(config.get<boolean>("remote.autoSave"), true, "remote.autoSave default true");
+        assert.strictEqual(
+            config.get<boolean>("remote.autoSave"),
+            true,
+            "remote.autoSave default true",
+        );
         assert.strictEqual(
             config.get<number>("remote.autoSaveDelayMs"),
             2000,

@@ -149,7 +149,19 @@ export type { CheckLinksOptions, CheckLinksResult, LinkCheckResult } from "./uti
 
 // ==================== Pack 模块导出（打包/解包）====================
 
-export { pack, unpack, parseManifest, serializeManifest, generateManifest, validateBundle, inspectBundle, computeSha256, computeSha256FromString, guessMime, getFileSize } from "./pack/index.js";
+export {
+    pack,
+    unpack,
+    parseManifest,
+    serializeManifest,
+    generateManifest,
+    validateBundle,
+    inspectBundle,
+    computeSha256,
+    computeSha256FromString,
+    guessMime,
+    getFileSize,
+} from "./pack/index.js";
 export type {
     Manifest,
     ManifestEntry,

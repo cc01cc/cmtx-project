@@ -25,10 +25,17 @@ const DEFAULT_MAX_ASSET_COUNT = 200;
 
 function isSafeEntryName(name: string): boolean {
     if (!name) return false;
-    if (name.startsWith("/") || name.startsWith("\\") || name.includes("\\") || /^[a-zA-Z]:/.test(name)) return false;
+    if (
+        name.startsWith("/") ||
+        name.startsWith("\\") ||
+        name.includes("\\") ||
+        /^[a-zA-Z]:/.test(name)
+    )
+        return false;
     if (name.split("/").includes("..")) return false;
     const normalized = name.replace(/\/+/g, "/");
-    if (normalized.startsWith("../") || normalized.includes("/../") || normalized === "..") return false;
+    if (normalized.startsWith("../") || normalized.includes("/../") || normalized === "..")
+        return false;
     return true;
 }
 
@@ -85,12 +92,16 @@ export async function unpack(zipPath: string, options?: UnpackOptions): Promise<
                 const mainPath = join(outputDir, manifest.main);
                 const mainBuf = await readFile(mainPath);
                 if (manifest.mainSize !== undefined && mainBuf.byteLength !== manifest.mainSize) {
-                    throw new Error(`Main size mismatch: expected ${manifest.mainSize}, got ${mainBuf.byteLength}`);
+                    throw new Error(
+                        `Main size mismatch: expected ${manifest.mainSize}, got ${mainBuf.byteLength}`,
+                    );
                 }
                 if (manifest.mainSha256) {
                     const actual = hashBuffer(mainBuf);
                     if (actual !== manifest.mainSha256) {
-                        throw new Error(`Main sha256 mismatch: expected ${manifest.mainSha256}, got ${actual}`);
+                        throw new Error(
+                            `Main sha256 mismatch: expected ${manifest.mainSha256}, got ${actual}`,
+                        );
                     }
                 }
             }
@@ -109,11 +120,15 @@ export async function unpack(zipPath: string, options?: UnpackOptions): Promise<
                 throw new Error(`Bundle missing asset file after extract: "${asset.path}"`);
             }
             if (buf.byteLength !== asset.size) {
-                throw new Error(`Asset size mismatch for "${asset.path}": expected ${asset.size}, got ${buf.byteLength}`);
+                throw new Error(
+                    `Asset size mismatch for "${asset.path}": expected ${asset.size}, got ${buf.byteLength}`,
+                );
             }
             const actualHash = hashBuffer(buf);
             if (actualHash !== asset.hash) {
-                throw new Error(`Asset hash mismatch for "${asset.path}": expected ${asset.hash}, got ${actualHash}`);
+                throw new Error(
+                    `Asset hash mismatch for "${asset.path}": expected ${asset.hash}, got ${actualHash}`,
+                );
             }
         }
     }
@@ -169,12 +184,20 @@ function _extractZip(
                     totalUncompressed += entry.uncompressedSize;
                     if (fileCount > maxAssetCount + 2) {
                         zipfile.close();
-                        reject(new Error(`Bundle asset count exceeds limit: ${fileCount} > ${maxAssetCount + 2}`));
+                        reject(
+                            new Error(
+                                `Bundle asset count exceeds limit: ${fileCount} > ${maxAssetCount + 2}`,
+                            ),
+                        );
                         return;
                     }
                     if (totalUncompressed > maxTotalSize) {
                         zipfile.close();
-                        reject(new Error(`Bundle total uncompressed size exceeds limit: ${totalUncompressed} > ${maxTotalSize}`));
+                        reject(
+                            new Error(
+                                `Bundle total uncompressed size exceeds limit: ${totalUncompressed} > ${maxTotalSize}`,
+                            ),
+                        );
                         return;
                     }
                 }

@@ -44,7 +44,9 @@ export async function uploadBundle(
     opts: BundleUploadOptions,
     explicitKey?: string,
 ): Promise<BundleUploadResult> {
-    const key = explicitKey ?? `${opts.keyPrefix ?? "bundles/"}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.zip`;
+    const key =
+        explicitKey ??
+        `${opts.keyPrefix ?? "bundles/"}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.zip`;
 
     const clientOpts: OSS.Options = {
         region: opts.region,
