@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import yargs from "yargs";
 import {
@@ -43,6 +44,7 @@ describe("analyze links command", () => {
 
         it("parses --project-root", () => {
             const options = parseLinksArgs(["links", "file.md", "--project-root", "/tmp"]);
+            // yargs builder 直通原文，不做 resolve。
             expect(options.projectRoot).toBe("/tmp");
         });
 
@@ -127,7 +129,8 @@ describe("analyze links command", () => {
             } as CheckLinksCommandOptions);
 
             expect(options.resolveAnchors).toBe(true);
-            expect(options.projectRoot).toBe("/tmp");
+            // checkLinksOptionsFromCommand 会 resolve()，跨平台断言用 resolve() 构造期望值。
+            expect(options.projectRoot).toBe(resolve("/tmp"));
         });
 
         it("defaults includeLocal to true when skip-local is false", () => {
