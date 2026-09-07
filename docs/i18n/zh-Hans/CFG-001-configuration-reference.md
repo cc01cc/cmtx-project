@@ -68,6 +68,25 @@ process.env（Shell/CI 注入）  >  .cmtx/.env  >  项目根 .env  >  ${VAR:-de
 
 > **安全提示**：`.env` 含明文凭证，请确保已被 `.gitignore` 忽略，切勿提交到仓库。
 
+### 1.6. `.env` 适用矩阵（各调用路径）
+
+`.env` 只在“配置文件加载链路”内有效。凡不经过 `ConfigLoader` 的路径，只能靠 CLI 参数与 `process.env`：
+
+| 调用路径 | 配置文件 | `.env` 生效 | 凭证来源（优先级高→低） |
+|---------|---------|-----------|----------------------|
+| CLI（有配置文件，含自动发现） | ✅ | ✅ | CLI 显式参数 > `process.env` > `.cmtx/.env` > 项目根 `.env` > `${VAR:-default}` |
+| CLI（无配置文件回退） | ❌ | ❌ | CLI 参数（`--provider/--region/--bucket`）> 对应 `process.env`（含 `SOURCE_*/TARGET_*` 双端变量） |
+| MCP `upload` 相关工具 | 有文件则 ✅ | 有文件则 ✅ | JSON-RPC args > `process.env` > 配置文件（含 `.env`） |
+| MCP transfer 工具 | ❌ | ❌ | args > `SOURCE_*/TARGET_*` 环境变量 |
+| VSCode 扩展 | ✅（工作区 `.cmtx/config.yaml`） | ✅ | 同 CLI 有配置文件行 |
+| 集成测试 | ❌（读 `TEST_CMTX_*`） | ❌ | `TEST_CMTX_*` 环境变量或 `tests/integration/config.jsonc` |
+
+注意：
+
+- `--provider` 仅在无配置文件回退分支有效；有配置文件时以文件 `adapter` 为准。
+- `createCredentials(provider, config)`（`@cmtx/storage` 库直用）的回退顺序为：显式 `config` 字段 > `process.env.CMTX_*`；它不读任何 `.env` 文件。
+- 未设置且无默认值的 `${VAR}` 解析为空串，随后报“缺少…凭证”错误并指引变量名（fail fast，不会把占位符原文当凭证发出）。
+
 ## 2. 凭证解析流程
 
 ```

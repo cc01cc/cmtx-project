@@ -359,6 +359,8 @@ cmtx image copy <filePath> [options]
 | `--temp-dir` | | string | 临时目录 |
 | `--format` | `-f` | string | 输出格式：json \| table \| plain |
 
+> 未指定 `--config` 时自动向上遍历目录查找 `cmtx.config.yaml` 或 `.cmtx/config.yaml`；`--provider` 仅在无配置文件回退分支有效，有配置文件时以文件 `adapter` 为准。
+
 ## 9. image move - 移动远程图片
 
 移动 Markdown 文件中的远程图片到目标存储（源文件删除）。
@@ -389,6 +391,8 @@ cmtx image move <filePath> [options]
 | `--verbose` | `-v` | boolean | 详细输出 |
 | `--quiet` | `-q` | boolean | 静默模式 |
 | `--format` | `-f` | string | 输出格式（json \| table \| plain） |
+
+> 未指定 `--config` 时自动向上遍历目录查找 `cmtx.config.yaml` 或 `.cmtx/config.yaml`；`--provider` 仅在无配置文件回退分支有效，有配置文件时以文件 `adapter` 为准。
 
 ## 10. image cleanup - 清理未引用图片
 

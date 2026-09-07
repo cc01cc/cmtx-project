@@ -43,6 +43,46 @@ Credentials are read from the YAML config file first, falling back to environmen
 |----------|----------|-------------|
 | `CMTX_FBE_KEY` | No | FPE encryption key for ID generation (default for `frontmatter-id.ff1.encryptionKey`) |
 
+### 1.5. `.env` Auto-Loading
+
+When loading `cmtx.config.yaml` / `.cmtx/config.yaml`, CMTX **automatically reads** nearby `.env` files so `${ENV_VAR}` in config resolves without a manual `export`. This is provided by the shared `@cmtx/asset/config` component used by both the CLI and the VS Code extension.
+
+**Load order** (parent first, config directory last; later values win):
+
+1. When the config file lives in `.cmtx/`: `<parent of .cmtx>/.env`
+2. `<config directory>/.env` (e.g. `.cmtx/.env`, or the directory of a root `cmtx.config.yaml`)
+
+**Priority** (high → low):
+
+```
+process.env (shell/CI injection) > .cmtx/.env > project-root .env > ${VAR:-default} / warning
+```
+
+`.env` files are fallback only and never override variables already present in `process.env`.
+
+**Syntax**: `#` comments and blank lines; optional `export ` prefix; `KEY=VALUE`; optional double quotes (stripped); `KEY=` (empty value). Inline comments and nested `${VAR}` expansion inside `.env` values are not supported.
+
+> **Security**: `.env` files contain plaintext credentials. Make sure they are ignored by `.gitignore` and never committed.
+
+### 1.6. `.env` Applicability Matrix
+
+`.env` only takes effect inside the config-file loading path. Paths that bypass `ConfigLoader` can only use CLI arguments and `process.env`:
+
+| Caller path | Config file | `.env` applies | Credential sources (high → low) |
+|---------|---------|-----------|----------------------|
+| CLI (with config file, incl. auto-discovery) | ✅ | ✅ | Explicit CLI args > `process.env` > `.cmtx/.env` > project-root `.env` > `${VAR:-default}` |
+| CLI (no-config-file fallback) | ❌ | ❌ | CLI args (`--provider/--region/--bucket`) > matching `process.env` (incl. `SOURCE_*/TARGET_*` dual-side vars) |
+| MCP `upload` tools | ✅ when a file exists | ✅ when a file exists | JSON-RPC args > `process.env` > config file (incl. `.env`) |
+| MCP transfer tools | ❌ | ❌ | args > `SOURCE_*/TARGET_*` env vars |
+| VS Code extension | ✅ (workspace `.cmtx/config.yaml`) | ✅ | Same as CLI with-config-file row |
+| Integration tests | ❌ (reads `TEST_CMTX_*`) | ❌ | `TEST_CMTX_*` env vars or `tests/integration/config.jsonc` |
+
+Notes:
+
+- `--provider` only takes effect in the no-config-file fallback; with a config file, the file's `adapter` wins.
+- `createCredentials(provider, config)` (`@cmtx/storage` direct library use) falls back as: explicit `config` fields > `process.env.CMTX_*`. It never reads any `.env` file.
+- An unset `${VAR}` without default resolves to an empty string and then fails fast with a "missing credentials" error naming the variable (the placeholder text is never sent as a credential).
+
 ## 2. Credential Resolution Flow
 
 ```

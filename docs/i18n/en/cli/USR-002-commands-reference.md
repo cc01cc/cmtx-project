@@ -358,6 +358,8 @@ cmtx image copy <filePath> [options]
 | `--temp-dir` | | string | Temporary directory |
 | `--format` | `-f` | string | Output format: json \| table \| plain |
 
+> Without `--config`, the default `cmtx.config.yaml` or `.cmtx/config.yaml` is discovered by walking up the directory tree; `--provider` only takes effect in the no-config-file fallback, while the file's `adapter` wins when a config file is present.
+
 ## 9. image move - Move Remote Images
 
 Move remote images in Markdown files to a target storage (source file deleted).
@@ -388,6 +390,8 @@ cmtx image move <filePath> [options]
 | `--verbose` | `-v` | boolean | Verbose output |
 | `--quiet` | `-q` | boolean | Quiet mode |
 | `--format` | `-f` | string | Output format (json \| table \| plain) |
+
+> Without `--config`, the default `cmtx.config.yaml` or `.cmtx/config.yaml` is discovered by walking up the directory tree; `--provider` only takes effect in the no-config-file fallback, while the file's `adapter` wins when a config file is present.
 
 ## 10. image cleanup - Clean Up Unreferenced Images
 
