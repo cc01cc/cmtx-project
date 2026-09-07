@@ -176,17 +176,13 @@ export async function handler(options: CopyCommandOptions): Promise<void> {
         if (options.config) {
             logger.info(`加载配置文件：${options.config}`);
             const cmtxConfig = await configLoader.loadFromFile(options.config);
-                config = await convertCmtxConfigToTransferConfig(
-                    configLoader,
-                    cmtxConfig,
-                    options,
-                );
+            config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, options);
         } else {
             const defaultConfigPath = await configLoader.findDefaultConfig();
             if (defaultConfigPath) {
                 logger.info(`使用默认配置文件：${defaultConfigPath}`);
                 const cmtxConfig = await configLoader.loadFromFile(defaultConfigPath);
-            config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, options);
+                config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, options);
             } else {
                 config = buildConfigFromEnv(options);
             }

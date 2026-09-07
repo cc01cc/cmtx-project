@@ -440,11 +440,7 @@ async function handleUploadRun(
     // 优先级：JSON-RPC args＋process.env > 配置文件（含 .cmtx/.env）
     const credentials = await resolveUploadCredentials(args);
     if (!credentials) {
-        error(
-            id,
-            4101,
-            "Missing cloud credentials, set CMTX_ALIYUN_* or CMTX_TENCENT_* env vars",
-        );
+        error(id, 4101, "Missing cloud credentials, set CMTX_ALIYUN_* or CMTX_TENCENT_* env vars");
         return;
     }
 
