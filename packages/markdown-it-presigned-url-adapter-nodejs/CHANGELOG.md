@@ -1,11 +1,10 @@
 # @cmtx/markdown-it-presigned-url-adapter-nodejs 更新日志 / Changelog
 
-## 0.2.7
+## [0.2.7] - 2026-09-07
 
 ### Patch Changes
 
-- Updated dependencies [5e5026d]
-  - @cmtx/storage@0.4.2
+- Updated dependencies
 
 ## [0.2.6] - 2026-09-06
 

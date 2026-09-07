@@ -1,19 +1,16 @@
 # @cmtx/asset 更新日志 / Changelog
 
-## 0.6.2
+## [0.6.2] - 2026-09-07
 
-### Patch Changes
+### Changed
 
-- 5e5026d: Unify credential resolution through `ConfigLoader.resolveStorageAdapter` (PLAN-279)
+- **配置加载精修**：`loadFromFile` 环境变量只替换一次；实例 options 不再被 `.env` 解析器污染；缺失变量告警文案与实际行为一致（解析为空串）
 
-  - CLI `image copy/move/presign` and `file upload` no longer assemble credentials inline; `copy`/`move` also discover the default config file when `--config` is omitted (same as `upload`/`presign`). `--provider` now only takes effect in the no-config-file fallback.
-  - VS Code extension builds credentials via `@cmtx/storage` instead of hand-mapped fields; this fixes Tencent COS credentials always being empty in the extension (wrong key names).
-  - MCP `upload` tools fall back to the config file (incl. `.cmtx/.env`) when JSON-RPC args and `process.env` are incomplete.
-  - Fix integration-test helper reading `TEST_CMTX_*` values with the wrong keys.
-  - `loadConfigFromFile` no longer substitutes twice; `loadFromFile` no longer mutates loader options.
+---
 
-- Updated dependencies [5e5026d]
-  - @cmtx/storage@0.4.2
+### Changed
+
+- **Config loading refinements**: `loadFromFile` substitutes environment variables exactly once; instance options are no longer polluted by the `.env` resolver; the missing-variable warning now matches actual behavior (resolves to an empty string)
 
 ## [0.6.1] - 2026-09-06
 

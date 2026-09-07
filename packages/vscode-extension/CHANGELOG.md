@@ -1,22 +1,16 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
-## 0.1.11
+## [0.1.11] - 2026-09-07
 
-### Patch Changes
+### Fixed
 
-- 5e5026d: Unify credential resolution through `ConfigLoader.resolveStorageAdapter` (PLAN-279)
+- **腾讯云凭证修复**：扩展内凭证构造收敛到 `@cmtx/storage` 唯一实现，修复 Tencent COS 凭证恒为空的问题（键名映射错误）；缺失凭证改为显式报错
 
-  - CLI `image copy/move/presign` and `file upload` no longer assemble credentials inline; `copy`/`move` also discover the default config file when `--config` is omitted (same as `upload`/`presign`). `--provider` now only takes effect in the no-config-file fallback.
-  - VS Code extension builds credentials via `@cmtx/storage` instead of hand-mapped fields; this fixes Tencent COS credentials always being empty in the extension (wrong key names).
-  - MCP `upload` tools fall back to the config file (incl. `.cmtx/.env`) when JSON-RPC args and `process.env` are incomplete.
-  - Fix integration-test helper reading `TEST_CMTX_*` values with the wrong keys.
-  - `loadConfigFromFile` no longer substitutes twice; `loadFromFile` no longer mutates loader options.
+---
 
-- Updated dependencies [5e5026d]
-  - @cmtx/asset@0.6.2
-  - @cmtx/storage@0.4.2
-  - @cmtx/rule-engine@0.2.8
-  - @cmtx/markdown-it-presigned-url-adapter-nodejs@0.2.7
+### Fixed
+
+- **Tencent credential fix**: the extension now builds credentials through the single `@cmtx/storage` implementation, fixing always-empty Tencent COS credentials (wrong key names); missing credentials now fail fast with an explicit error
 
 ## [0.1.10] - 2026-09-06
 

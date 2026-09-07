@@ -1,12 +1,10 @@
 # @cmtx/rule-engine 更新日志 / Changelog
 
-## 0.2.8
+## [0.2.8] - 2026-09-07
 
 ### Patch Changes
 
-- Updated dependencies [5e5026d]
-  - @cmtx/asset@0.6.2
-  - @cmtx/storage@0.4.2
+- Updated dependencies
 
 ## [0.2.7] - 2026-09-06
 

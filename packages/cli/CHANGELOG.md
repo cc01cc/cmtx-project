@@ -1,21 +1,16 @@
 # @cmtx/cli 更新日志 / Changelog
 
-## 0.5.3
+## [0.5.3] - 2026-09-07
 
-### Patch Changes
+### Changed
 
-- 5e5026d: Unify credential resolution through `ConfigLoader.resolveStorageAdapter` (PLAN-279)
+- **凭证解析统一**：`image copy/move/presign` 与 `file upload` 改走 `resolveStorageAdapter`，不再各自手拼凭证；`copy`/`move` 无 `--config` 时自动发现默认配置文件（与 `upload`/`presign` 一致）；有配置文件时 `--provider` 不再生效，以文件 `adapter` 为准
 
-  - CLI `image copy/move/presign` and `file upload` no longer assemble credentials inline; `copy`/`move` also discover the default config file when `--config` is omitted (same as `upload`/`presign`). `--provider` now only takes effect in the no-config-file fallback.
-  - VS Code extension builds credentials via `@cmtx/storage` instead of hand-mapped fields; this fixes Tencent COS credentials always being empty in the extension (wrong key names).
-  - MCP `upload` tools fall back to the config file (incl. `.cmtx/.env`) when JSON-RPC args and `process.env` are incomplete.
-  - Fix integration-test helper reading `TEST_CMTX_*` values with the wrong keys.
-  - `loadConfigFromFile` no longer substitutes twice; `loadFromFile` no longer mutates loader options.
+---
 
-- Updated dependencies [5e5026d]
-  - @cmtx/asset@0.6.2
-  - @cmtx/storage@0.4.2
-  - @cmtx/rule-engine@0.2.8
+### Changed
+
+- **Unified credential resolution**: `image copy/move/presign` and `file upload` now resolve through `resolveStorageAdapter` instead of assembling credentials inline; `copy`/`move` discover the default config file when `--config` is omitted (same as `upload`/`presign`); with a config file, `--provider` no longer takes effect and the file's `adapter` wins
 
 ## [0.5.2] - 2026-09-06
 

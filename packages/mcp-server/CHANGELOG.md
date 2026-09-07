@@ -1,21 +1,16 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
-## 0.2.8
+## [0.2.8] - 2026-09-07
 
-### Patch Changes
+### Added
 
-- 5e5026d: Unify credential resolution through `ConfigLoader.resolveStorageAdapter` (PLAN-279)
+- **上传工具配置文件回退**：`upload` 相关工具在 JSON-RPC 参数与环境变量不完整时，回退读取默认配置文件（含 `.cmtx/.env`）
 
-  - CLI `image copy/move/presign` and `file upload` no longer assemble credentials inline; `copy`/`move` also discover the default config file when `--config` is omitted (same as `upload`/`presign`). `--provider` now only takes effect in the no-config-file fallback.
-  - VS Code extension builds credentials via `@cmtx/storage` instead of hand-mapped fields; this fixes Tencent COS credentials always being empty in the extension (wrong key names).
-  - MCP `upload` tools fall back to the config file (incl. `.cmtx/.env`) when JSON-RPC args and `process.env` are incomplete.
-  - Fix integration-test helper reading `TEST_CMTX_*` values with the wrong keys.
-  - `loadConfigFromFile` no longer substitutes twice; `loadFromFile` no longer mutates loader options.
+---
 
-- Updated dependencies [5e5026d]
-  - @cmtx/asset@0.6.2
-  - @cmtx/storage@0.4.2
-  - @cmtx/rule-engine@0.2.8
+### Added
+
+- **Config-file fallback for upload tools**: `upload` tools fall back to the default config file (incl. `.cmtx/.env`) when JSON-RPC arguments and environment variables are incomplete
 
 ## [0.2.7] - 2026-09-06
 
