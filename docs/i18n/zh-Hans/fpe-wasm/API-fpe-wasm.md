@@ -224,6 +224,17 @@ function prepareFPEKey(key: string | Buffer): Uint8Array
 
 ## 6. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/fpe-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/fpe-wasm)
 - 算法标准：NIST SP 800-38G FF1
+
+### WASM 状态函数
+
+```ts
+function isWasmLoaded(): boolean
+function getWasmOutput(): InitOutput | null
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `isWasmLoaded` | WASM 是否已加载 |
+| `getWasmOutput` | 获取 WASM 初始化输出（未加载返回 `null`） |

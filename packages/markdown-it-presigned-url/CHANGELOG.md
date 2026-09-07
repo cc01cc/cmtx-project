@@ -1,5 +1,17 @@
 # @cmtx/markdown-it-presigned-url 更新日志 / Changelog
 
+## [0.2.1] - 2026-07-26
+
+### Fixed
+
+- 修复 `tests/index.test.ts` 中长久被 `it.skip` 跳过的测试用例，确保 markdown 图片签名的 getSignedUrl 调用被覆盖
+
+---
+
+### Fixed
+
+- Fixed a long-skipped test in `tests/index.test.ts` to ensure `getSignedUrl` is called for markdown image signing
+
 ## [0.2.0] - 2026-06-16
 
 ### Changed

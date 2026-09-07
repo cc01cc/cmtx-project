@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { extname } from "node:path";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import type { Manifest, ManifestEntry } from "./types.js";
 
 const MANIFEST_VERSION = "v1";
@@ -54,6 +54,12 @@ export function computeSha256(filePath: string): string {
     return `sha256:${createHash("sha256").update(data).digest("hex")}`;
 }
 
+/** 计算字符串/Buffer 的 SHA256（用于 packedMd 内容） */
+export function computeSha256FromString(content: string | Buffer): string {
+    const buf = typeof content === "string" ? Buffer.from(content, "utf-8") : content;
+    return `sha256:${createHash("sha256").update(buf).digest("hex")}`;
+}
+
 /**
  * 获取文件大小
  * @internal 封装 fs.statSync，用户应直接使用 fs API
@@ -62,10 +68,16 @@ export function getFileSize(filePath: string): number {
     return statSync(filePath).size;
 }
 
-export function generateManifest(main: string, entries: ManifestEntry[]): Manifest {
+export function generateManifest(
+    main: string,
+    entries: ManifestEntry[],
+    opts?: { mainSha256?: string; mainSize?: number },
+): Manifest {
     return {
         version: MANIFEST_VERSION,
         main,
+        mainSha256: opts?.mainSha256,
+        mainSize: opts?.mainSize,
         createdAt: new Date().toISOString(),
         assets: entries,
     };
@@ -75,6 +87,8 @@ export function serializeManifest(manifest: Manifest): string {
     const yamlObj: Record<string, unknown> = {
         version: manifest.version,
         main: manifest.main,
+        ...(manifest.mainSha256 ? { main_sha256: manifest.mainSha256 } : {}),
+        ...(manifest.mainSize !== undefined ? { main_size: manifest.mainSize } : {}),
         created_at: manifest.createdAt,
         assets: manifest.assets.map((a) => ({
             path: a.path,
@@ -82,6 +96,7 @@ export function serializeManifest(manifest: Manifest): string {
             hash: a.hash,
             size: a.size,
             mime: a.mime,
+            ...(a.role ? { role: a.role } : {}),
         })),
     };
     return yaml.dump(yamlObj, { lineWidth: 120, noRefs: true });
@@ -104,6 +119,11 @@ export function parseManifest(content: string): Manifest {
     }
 
     const createdAt = String(raw.created_at ?? new Date().toISOString());
+    const mainSha256 = raw.main_sha256 ? String(raw.main_sha256) : undefined;
+    const mainSize = raw.main_size !== undefined ? Number(raw.main_size) : undefined;
+    if (mainSize !== undefined && Number.isNaN(mainSize)) {
+        throw new Error("Invalid manifest: main_size is not a number");
+    }
 
     const rawAssets = Array.isArray(raw.assets) ? raw.assets : [];
     const assets: ManifestEntry[] = rawAssets.map((a: Record<string, unknown>) => ({
@@ -112,7 +132,8 @@ export function parseManifest(content: string): Manifest {
         hash: String(a.hash ?? ""),
         size: Number(a.size ?? 0),
         mime: String(a.mime ?? "application/octet-stream"),
+        role: a.role ? String(a.role) : undefined,
     }));
 
-    return { version, main, createdAt, assets };
+    return { version, main, mainSha256, mainSize, createdAt, assets };
 }

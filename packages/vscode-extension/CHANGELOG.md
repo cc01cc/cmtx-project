@@ -1,5 +1,76 @@
 # @cmtx/vscode-extension 更新日志 / Changelog
 
+## [0.1.11] - 2026-09-07
+
+### Fixed
+
+- **腾讯云凭证修复**：扩展内凭证构造收敛到 `@cmtx/storage` 唯一实现，修复 Tencent COS 凭证恒为空的问题（键名映射错误）；缺失凭证改为显式报错
+
+---
+
+### Fixed
+
+- **Tencent credential fix**: the extension now builds credentials through the single `@cmtx/storage` implementation, fixing always-empty Tencent COS credentials (wrong key names); missing credentials now fail fast with an explicit error
+
+## [0.1.10] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+  - @cmtx/markdown-it-presigned-url-adapter-nodejs@0.2.6
+
+## [0.1.9] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+  - @cmtx/storage@0.4.0
+  - @cmtx/rule-engine@0.2.6
+  - @cmtx/markdown-it-presigned-url-adapter-nodejs@0.2.5
+
+## [0.1.8] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
+## [0.1.7] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1，`@cmtx/rule-engine` 至 0.2.3
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1, `@cmtx/rule-engine` to 0.2.3
+
+## [0.1.6] - 2026-07-26
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.0，`@cmtx/core` 至 0.4.1，`@cmtx/fpe-wasm` 至 0.2.2，`@cmtx/markdown-it-presigned-url` 至 0.2.1，`@cmtx/markdown-it-presigned-url-adapter-nodejs` 至 0.2.2，`@cmtx/rule-engine` 至 0.2.2
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.0, `@cmtx/core` to 0.4.1, `@cmtx/fpe-wasm` to 0.2.2, `@cmtx/markdown-it-presigned-url` to 0.2.1, `@cmtx/markdown-it-presigned-url-adapter-nodejs` to 0.2.2, `@cmtx/rule-engine` to 0.2.2
+
 ## [0.1.5] - 2026-07-01
 
 ### Changed

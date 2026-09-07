@@ -1,7 +1,7 @@
 ---
 title: "命令参考"
 category: guide
-group: "命令行工具"
+sidebar_group: "命令行工具"
 sidebar_order: 2
 lang: zh-Hans
 ---
@@ -193,14 +193,21 @@ cmtx image download <input> --output-dir <dir> [options]
 
 ## 3. image upload - 上传图片
 
-上传 Markdown 文件中的本地图片到对象存储并替换引用。
+上传本地图片到对象存储。支持三种互斥模式：
+
+- **Markdown 模式**（默认）：上传 Markdown 文件中的图片引用并替换
+- **文件模式**（`--files`）：直接上传指定图片文件路径
+- **剪切板模式**（`--from-clipboard`）：读取系统剪切板图片并上传
 
 ```bash
-cmtx image upload <filePath> [options]
+cmtx image upload [filePath] [options]
 ```
 
 | 选项 | 别名 | 类型 | 说明 |
 |------|------|------|------|
+| `--files` | | string[] | 直接上传的图片文件路径列表，可指定多个 |
+| `--from-clipboard` | | boolean | 从系统剪切板上传图片 |
+| `--target` | | string | 存储池名称（对应 cmtx.config.yaml 中的 storages 配置） |
 | `--config` | `-c` | string | 配置文件路径 |
 | `--provider` | `-p` | string | 云存储提供商（aliyun-oss \| tencent-cos） |
 | `--region` | | string | 存储区域，如 oss-cn-hangzhou |
@@ -208,6 +215,27 @@ cmtx image upload <filePath> [options]
 | `--prefix` | | string | 远程路径前缀 |
 | `--conflict-strategy` | | string | 冲突策略（skip \| overwrite） |
 | `--verbose` | `-v` | boolean | 详细输出 |
+
+上传成功后，最后一张图片的 URL 会自动复制到系统剪切板。
+
+**示例**：
+
+```bash
+# Markdown 模式（传统方式）
+cmtx image upload article.md
+
+# 文件模式：上传单张图片
+cmtx image upload --files screenshot.png
+
+# 文件模式：上传多张图片
+cmtx image upload --files image1.png image2.jpg
+
+# 剪切板模式
+cmtx image upload --from-clipboard
+
+# 指定存储池
+cmtx image upload --files logo.png --target blog
+```
 
 ## 4. image compress - 压缩图片
 
@@ -283,7 +311,7 @@ cmtx image delete <imagePath..> [options]
 | `--dry-run` | | boolean | 预览模式 |
 | `--yes` | `-y` | boolean | 自动确认 |
 
-## 5. format - Markdown 与 HTML 转换
+## 7. format - Markdown 与 HTML 转换
 
 在 Markdown 图片和 HTML 图片语法之间转换。
 
@@ -301,7 +329,7 @@ cmtx format <filePath> --to <markdown|html> [options]
 | `--dry-run` | `-d` | boolean | 预览模式 |
 | `--verbose` | `-v` | boolean | 详细输出 |
 
-## 6. image copy - 复制远程图片
+## 8. image copy - 复制远程图片
 
 将远程图片从一个对象存储复制到另一个，并更新 Markdown 引用。
 
@@ -331,7 +359,9 @@ cmtx image copy <filePath> [options]
 | `--temp-dir` | | string | 临时目录 |
 | `--format` | `-f` | string | 输出格式：json \| table \| plain |
 
-## 7. image move - 移动远程图片
+> 未指定 `--config` 时自动向上遍历目录查找 `cmtx.config.yaml` 或 `.cmtx/config.yaml`；`--provider` 仅在无配置文件回退分支有效，有配置文件时以文件 `adapter` 为准。
+
+## 9. image move - 移动远程图片
 
 移动 Markdown 文件中的远程图片到目标存储（源文件删除）。
 
@@ -362,7 +392,9 @@ cmtx image move <filePath> [options]
 | `--quiet` | `-q` | boolean | 静默模式 |
 | `--format` | `-f` | string | 输出格式（json \| table \| plain） |
 
-## 8. image cleanup - 清理未引用图片
+> 未指定 `--config` 时自动向上遍历目录查找 `cmtx.config.yaml` 或 `.cmtx/config.yaml`；`--provider` 仅在无配置文件回退分支有效，有配置文件时以文件 `adapter` 为准。
+
+## 10. image cleanup - 清理未引用图片
 
 清理目录下所有未被 Markdown 文件引用的图片。先扫描目录识别 orphan 图片，再逐个删除。
 
@@ -382,7 +414,7 @@ cmtx image cleanup [searchDir] [options]
 | `--max-size` | `-m` | number | | 最大文件大小（字节），超出跳过 |
 | `--output` | `-o` | string | `table` | 输出格式：json \| table \| plain |
 
-## 9. image presign - 生成预签名 URL
+## 11. image presign - 生成预签名 URL
 
 为云存储中的图片生成预签名 URL。
 
@@ -398,7 +430,7 @@ cmtx image presign [input] [options]
 | `--config` | `-c` | string | 配置文件路径 |
 | `--verbose` | `-v` | boolean | 详细输出 |
 
-## 10. section-numbers add - 添加章节编号
+## 12. section-numbers add - 添加章节编号
 
 为 Markdown 标题自动添加层级编号（如 `## 1. 标题`）。支持从配置文件加载 `add-section-numbers` 规则配置，CLI 参数可覆盖配置值。
 
@@ -436,7 +468,7 @@ cmtx section-numbers add ./docs/article.md --config ./cmtx.config.yaml --in-plac
 cmtx section-numbers add ./docs/article.md --dry-run
 ```
 
-## 11. section-numbers remove - 移除章节编号
+## 13. section-numbers remove - 移除章节编号
 
 移除 Markdown 标题中的章节编号。支持从配置文件加载 `remove-section-numbers` 规则配置，CLI 参数可覆盖配置值。
 
@@ -469,7 +501,7 @@ cmtx section-numbers remove ./docs/article.md --config ./cmtx.config.yaml --in-p
 cmtx section-numbers remove ./docs/article.md --output ./docs/clean.md
 ```
 
-## 12. publish - 执行 preset 处理文档
+## 14. publish - 执行 preset 处理文档
 
 按 preset 配置处理文档，支持发布（prototype 创建）、平台适配（wechat/zhihu 等预设）等场景。
 
@@ -477,7 +509,7 @@ cmtx section-numbers remove ./docs/article.md --output ./docs/clean.md
 cmtx publish <input> --preset wechat --to-dir ./output
 ```
 
-### 12.1. publish 预设（文档发布）
+### 14.1. publish 预设（文档发布）
 
 创建目录、适配 front matter、复制 asset、更新关联：
 
@@ -494,7 +526,7 @@ cmtx publish <input> --to-dir <dir> [options]
 | `--verbose` | `-v` | boolean | 详细输出 |
 | `--force` | | boolean | 覆盖已存在 |
 
-## 13. config - 配置管理
+## 15. config - 配置管理
 
 查看和管理 CLI 配置。
 
@@ -507,7 +539,7 @@ cmtx config <action> [options]
 | `init` | 创建默认配置文件 |
 | `show` | 显示默认配置模板 |
 
-### 13.1. config init
+### 15.1. config init
 
 创建默认配置文件。
 
@@ -520,10 +552,85 @@ cmtx config init [options]
 | `--output-file` | `-o` | string | `cmtx.config.yaml` | 输出文件名 |
 | `--force` | `-f` | boolean | `false` | 强制覆盖已存在的文件 |
 
-### 13.2. config show
+### 15.2. config show
 
 显示默认配置模板。
 
 ```bash
 cmtx config show
+```
+
+## 16. pack - 打包 Markdown 自洽 zip
+
+将 Markdown 文件及其本地资产打包为自洽 `article.zip`（`index.md` + `.manifest.yaml` + `assets/`）。
+
+```bash
+cmtx pack <input> [options]
+```
+
+| 选项 | 别名 | 类型 | 说明 |
+|------|------|------|------|
+| `--output` | `-o` | string | 输出 zip 路径（默认与输入同名） |
+| `--strip-frontmatter` | | boolean | 移除 frontmatter（默认保留） |
+
+```bash
+cmtx pack ./article.md --output ./article.zip
+```
+
+## 17. unpack - 解包 zip 到目录
+
+```bash
+cmtx unpack <input> [options]
+```
+
+| 选项 | 类型 | 说明 |
+|------|------|------|
+| `--output-dir` | string | 解包目标目录 |
+| `--overwrite` | boolean | 覆盖已存在文件 |
+
+```bash
+cmtx unpack ./article.zip --output-dir ./restored/
+```
+
+## 18. bundle - Bundle 打包与上传（OSS 中性目标）
+
+```bash
+cmtx bundle pack <input> [options]
+cmtx bundle upload <input> [options]
+```
+
+`bundle pack` 与顶层 `pack` 同参数（输出 `article.zip` 含 manifest）。
+`bundle upload` 上传 zip 到 OSS（默认 bucket `cc01cc-ew`），输出 locator key，用于粘贴到 EW Admin「导入 Bundle」页：
+
+| 选项 | 类型 | 说明 |
+|------|------|------|
+| `--key` | string | 自定义 OSS key（默认自动生成 `bundles/...`） |
+| `--region` | string | OSS region（默认 `oss-cn-hangzhou`） |
+| `--bucket` | string | OSS bucket（默认 `cc01cc-ew`） |
+| `--endpoint` | string | OSS 内网 endpoint（可选） |
+
+凭证来自环境变量 `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET`（或 `ALIYUN_*` 同名变量）。
+
+```bash
+cmtx bundle pack ./article.md --output ./article.zip
+cmtx bundle upload ./article.zip
+```
+
+## 19. file upload - 上传任意文件
+
+```bash
+cmtx file upload <filePath> [options]
+```
+
+| 选项 | 别名 | 类型 | 说明 |
+|------|------|------|------|
+| `--config` | `-c` | string | 配置文件路径 |
+| `--provider` | | string | 云存储提供商 |
+| `--region` | | string | 存储区域 |
+| `--bucket` | | string | 存储桶名称 |
+| `--prefix` | | string | 远程路径前缀 |
+| `--verbose` | | boolean | 详细输出 |
+
+```bash
+cmtx file upload ./backup.tar.gz --prefix archives/
 ```

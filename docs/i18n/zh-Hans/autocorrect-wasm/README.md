@@ -12,7 +12,7 @@ skip_doc_render: true
 
 AutoCorrect WASM bindings for CMTX - 用 Rust `autocorrect` crate 编译的 WebAssembly 文本自动纠正模块。
 
-> 完整 API 文档：`pnpm run docs`（生成于 `docs/api/`）
+> 完整 API 文档：`pnpm run docs`（生成于 `docs/typedoc/`）
 
 ## 1. 安装
 

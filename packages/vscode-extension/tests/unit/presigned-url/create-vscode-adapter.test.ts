@@ -29,6 +29,8 @@ describe("createVsCodeAdapter", () => {
                     bucket: "test-bucket",
                     region: "oss-cn-hangzhou",
                     domain: "test-bucket.oss-cn-hangzhou.aliyuncs.com",
+                    accessKeyId: "fake-key",
+                    accessKeySecret: "fake-secret",
                 },
             },
             domains: [

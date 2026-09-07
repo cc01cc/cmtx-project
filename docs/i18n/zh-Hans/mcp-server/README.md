@@ -29,7 +29,7 @@ Claude Desktop 配置：
     "mcpServers": {
         "cmtx": {
             "command": "node",
-            "args": ["path/to/mcp-server/dist/bin/cmtx-mcp.js"],
+            "args": ["path/to/mcp-server/dist/server.mjs"],
             "env": {
                 "CMTX_ALIYUN_REGION": "oss-cn-hangzhou",
                 "CMTX_ALIYUN_BUCKET": "my-bucket",

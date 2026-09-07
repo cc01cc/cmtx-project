@@ -1,5 +1,78 @@
 # @cmtx/mcp-server 更新日志 / Changelog
 
+## [0.2.8] - 2026-09-07
+
+### Added
+
+- **上传工具配置文件回退**：`upload` 相关工具在 JSON-RPC 参数与环境变量不完整时，回退读取默认配置文件（含 `.cmtx/.env`）
+
+---
+
+### Added
+
+- **Config-file fallback for upload tools**: `upload` tools fall back to the default config file (incl. `.cmtx/.env`) when JSON-RPC arguments and environment variables are incomplete
+
+## [0.2.7] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+
+## [0.2.6] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+  - @cmtx/storage@0.4.0
+  - @cmtx/rule-engine@0.2.6
+
+## [0.2.5] - 2026-08-22
+
+> 本次无用户可见变更，仅更新了内部依赖版本。
+
+## [0.2.4] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
+## [0.2.3] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1，`@cmtx/rule-engine` 至 0.2.3
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1, `@cmtx/rule-engine` to 0.2.3
+
+## [0.2.2] - 2026-07-26
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.0，`@cmtx/core` 至 0.4.1，`@cmtx/rule-engine` 至 0.2.2
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.0, `@cmtx/core` to 0.4.1, `@cmtx/rule-engine` to 0.2.2
+
 ## [0.2.1] - 2026-07-01
 
 ### Changed

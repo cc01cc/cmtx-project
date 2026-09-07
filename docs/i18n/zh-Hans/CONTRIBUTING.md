@@ -164,7 +164,7 @@ CMTX 文档分布在 `docs/i18n/{lang}/` 下，详见 [DEV-010](./DEV-010-docume
 - 核心库：Markdown 图片处理与元数据操作
 - 架构：正则表达式统一架构，专注于基础原子操作
 - 特性：多种筛选模式（sourceType/hostname/absolutePath/regex）、多种删除策略（trash/move/hard-delete）、全面的错误处理
-- 输出：dist 目录、docs/api 文档
+- 输出：dist 目录、docs/typedoc 文档
 
 ### @cmtx/asset
 
@@ -172,7 +172,7 @@ CMTX 文档分布在 `docs/i18n/{lang}/` 下，详见 [DEV-010](./DEV-010-docume
 - 架构：配置构建器模式 + 适配器模式
 - 特性：全局和单文件去重、智能重命名、安全回收、指数退避重试、降级策略
 - 依赖：@cmtx/core、@cmtx/storage、@cmtx/template
-- 输出：dist 目录、docs/api 文档
+- 输出：dist 目录、docs/typedoc 文档
 
 ### @cmtx/cli
 

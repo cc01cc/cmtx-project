@@ -69,7 +69,9 @@ src/
 
 | Path | Exports |
 |------|---------|
-| `./config` | `ConfigLoader`, `loadConfigFromFile`, `CmtxConfig` |
+| `./config` | `ConfigLoader`, `loadConfigFromFile`, `CmtxConfig`, `loadEnvForConfig`, `parseEnvFile` |
+
+`ConfigLoader.loadFromFile` 默认自动加载配置文件同目录/项目根的 `.env`（`autoLoadEnv` 可关闭），`process.env` 优先。详见 [CFG-001 §1.5](../../docs/i18n/zh-Hans/CFG-001-configuration-reference.md)。
 
 应用层（CLI, VS Code, MCP）通过 `@cmtx/asset/config` 加载配置，不自行解析 YAML 结构。
 
@@ -96,6 +98,8 @@ src/
 | `checkLocalLinks(paths, baseDir)` | 检查本地文件路径是否存在 |
 | `extractLinks(text, options?)` | 从 Markdown/HTML/纯文本中提取链接（支持 `filterDomain`/`includeLocal`） |
 | `checkUrlExists(url, options?)` | 检测单个 URL 是否存在 |
+
+返回字段（PLAN-093）：`UrlExistsResult` / `RemoteLinkResult` / `LinkCheckResult` 含可选字段 `responseHeaders`（末次响应头，收到 HTTP 响应时提供）、`redirected`、`finalUrl`；`error` 字段包含完整 cause 链（如 `fetch failed: connect ECONNREFUSED ...`）。405/501 降级 GET 使用独立超时计时。
 
 ## 近期变更
 

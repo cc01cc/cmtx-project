@@ -46,7 +46,10 @@ export interface AnalyzeCommandOptions extends GlobalOptions {
  * Upload 命令选项
  */
 export interface UploadCommandOptions extends GlobalOptions {
-    filePath: string;
+    filePath?: string;
+    files?: string[];
+    fromClipboard?: boolean;
+    target?: string;
     provider?: "aliyun-oss" | "tencent-cos";
     prefix?: string;
     region?: string;

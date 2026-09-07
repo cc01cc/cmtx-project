@@ -1,7 +1,7 @@
 ---
 title: "错误处理"
 category: guide
-group: "AI Agent（MCP）"
+sidebar_group: "AI Agent（MCP）"
 sidebar_order: 13
 lang: zh-Hans
 ---

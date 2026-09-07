@@ -22,17 +22,17 @@ pnpm add -g @cmtx/cli
 ## Quick Start
 
 ```bash
-cmtx analyze ./docs --depth 2
-cmtx upload ./article.md --provider aliyun-oss --prefix blog/images
+cmtx analyze images ./docs --depth 2
+cmtx image upload article.md --provider aliyun-oss --prefix blog/images
+cmtx bundle pack ./article.md --output ./article.zip
 ```
 
 ## Documentation
 
 - [Installation & Getting Started](./USR-001-getting-started.md)
 - [Commands Reference](./USR-002-commands-reference.md)
-- [Configuration Guide](./USR-003-configuration.md)
-- [Guides](./USR-004-guides.md)
-- [Troubleshooting](./USR-005-troubleshooting.md)
+- [Guides](./USR-003-guides.md)
+- [Troubleshooting](./USR-004-troubleshooting.md)
 - [Index](./INDEX.md)
 
 ## License

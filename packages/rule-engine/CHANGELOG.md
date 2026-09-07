@@ -1,5 +1,63 @@
 # @cmtx/rule-engine 更新日志 / Changelog
 
+## [0.2.8] - 2026-09-07
+
+### Patch Changes
+
+- Updated dependencies
+
+## [0.2.7] - 2026-09-06
+
+### Patch Changes
+
+- 修复 Windows 路径处理：getObjectMeta 兼容 SDK v3 小写 headers；analyzeDirectory 引用去重与 glob 输出路径归一化，修复 orphan 误判；isUniqueId 的 glob pattern 分隔符归一化。
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+
+## [0.2.6] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+  - @cmtx/storage@0.4.0
+
+## [0.2.5] - 2026-08-22
+
+> 本次无用户可见变更，仅更新了内部依赖版本。
+
+## [0.2.4] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
+## [0.2.3] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1
+
+## [0.2.2] - 2026-07-26
+
+> 本次无用户可见变更，仅更新了内部依赖版本。
+
 ## [0.2.1] - 2026-07-01
 
 ### Changed

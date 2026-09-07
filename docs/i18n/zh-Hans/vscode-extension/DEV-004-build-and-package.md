@@ -221,24 +221,20 @@ grep -rn "require_\." dist/*.cjs | grep -v "extension.cjs"
 **解决方案**：使用动态 `import()` 延迟初始化 Logger，避免启动时的依赖链触发：
 
 ```typescript
-// extension.ts — 延迟加载 Logger
-let loggerInitialized = false;
-async function ensureLoggerInitialized(): Promise<void> {
-    if (loggerInitialized) return;
-    try {
-        const { initLogger } = await import("@cmtx/core");
-        initLogger({ silent: false });
-        loggerInitialized = true;
-    } catch (error) {
-        console.warn(
-            "Failed to initialize file logger:",
-            error instanceof Error ? error.message : String(error),
-        );
+// extension.ts — 延迟加载 Logger（core 只提供 Logger 接口与默认实现，应用层注入自己的 logger）
+import type { Logger } from "@cmtx/core";
+
+let logger: Logger | undefined;
+async function getLogger(): Promise<Logger> {
+    if (!logger) {
+        const { consoleLogger } = await import("@cmtx/core");
+        logger = consoleLogger;
     }
+    return logger;
 }
 
 export async function activate(context: vscode.ExtensionContext) {
-    ensureLoggerInitialized().catch(() => { /* non-blocking */ });
+    (await getLogger()).info("activate");
     // ... 其余初始化
 }
 ```
@@ -313,14 +309,17 @@ ls -lh packages/vscode-extension/dist/
 ### 5.3. 打包
 
 ```bash
-# 标准打包
+# 标准打包（默认 variant）
 pnpm -F cmtx-vscode package
 
-# 稳定版打包
-pnpm -F cmtx-vscode package:stable
+# 正式版打包
+pnpm -F cmtx-vscode package:prod
 
 # 预发布版打包
-pnpm -F cmtx-vscode package:pre-release
+pnpm -F cmtx-vscode package:prerelease
+
+# 开发版打包（带时间戳）
+pnpm -F cmtx-vscode package:dev
 ```
 
 ### 5.4. 验证 VSIX
@@ -369,10 +368,9 @@ vsce publish --no-dependencies
     "scripts": {
         "build": "tsdown",
         "package": "pnpm run build && node scripts/package.mjs",
-        "package:stable": "pnpm run build && node scripts/package.mjs stable",
-        "package:pre-release": "pnpm run build && node scripts/package.mjs prerelease",
-        "publish:pre-release": "vsce publish --no-dependencies --pre-release",
-        "publish:stable": "vsce publish --no-dependencies"
+        "package:dev": "pnpm run build && node scripts/package.mjs dev",
+        "package:prod": "pnpm run build && node scripts/package.mjs prod",
+        "package:prerelease": "pnpm run build && node scripts/package.mjs prerelease"
     }
 }
 ```

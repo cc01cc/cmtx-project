@@ -28,7 +28,7 @@ VS Code extension for Markdown document processing and image management. Integra
 - `pnpm test:unit` — vitest run tests/unit
 - `pnpm test:coverage` — vitest run --coverage
 - `pnpm test:integration` — build test runner + runTest.js (launches VS Code)
-- `pnpm package:dev` / `:prod` / `:stable` / `:pre-release` — build + package .vsix
+- `pnpm package` / `:dev` / `:prod` / `:prerelease` — build + package .vsix (`node scripts/package.mjs [variant]`)
 
 ## Project Structure
 
@@ -42,8 +42,10 @@ src/
   infra/                # Infrastructure (config, logging, env substitution)
   presigned-url/        # Presigned URL adapter
   test/                 # Integration test helpers
+  # Remote Workspace（`src/remote/`）已删除：Bundle 直传取代旧同步方案（PLAN-180）。
+  # `tests/unit/remote/` 为残留旧测试（仍 import 已删除的 `src/remote/*`），属代码侧清理，另建代码 PLAN 处理，本包文档不再描述 Remote 语义。
 tests/
-  unit/                 # Vitest unit tests
+  unit/                 # Vitest unit tests（`unit/remote/` 为残留旧测试，见上）
   integration/          # Mocha integration tests (run in VS Code)
 docs/                   # Extension-specific documentation
   USR-001-getting-started.md
@@ -58,9 +60,11 @@ docs/                   # Extension-specific documentation
 - `extension.ts` exports `activate`/`deactivate` — MUST use default VS Code lifecycle
 - Commands registered in `container.ts` via dependency injection
 - Rule commands in `commands/rules/` follow `executeRule` pattern
+- Remote Workspace 已删除，不可按其语义实现新功能；历史设计见 PLAN-173 / PLAN-180（Bundle 取代 Remote）
 - Integration tests launch a real VS Code window (mocha + `runTest.js`)
+- **已知阻断（2026-08）**：`build:test`（tsconfig.test.json）受 node10 解析不支持 package.json `exports` 子路径影响全面 TS2307，mocha 集成测试暂不可执行；需整体迁移 NodeNext + mocha ESM loader（预存问题，见 PLAN-173 §7 技术债）
 - Packaging: always run `pnpm build` before `pnpm package:*`
-- 4 packaging variants: dev / prod / stable / pre-release
+- 4 packaging variants: `package` (default) / `package:dev` / `package:prod` / `package:prerelease`
 - WASM bundling via `rolldown-plugin-wasm` for web extension compatibility
 - `patch-package` used for modifying `@cmtx/*` dependencies in node_modules
 

@@ -1,5 +1,96 @@
 # @cmtx/cli 更新日志 / Changelog
 
+## [0.5.3] - 2026-09-07
+
+### Changed
+
+- **凭证解析统一**：`image copy/move/presign` 与 `file upload` 改走 `resolveStorageAdapter`，不再各自手拼凭证；`copy`/`move` 无 `--config` 时自动发现默认配置文件（与 `upload`/`presign` 一致）；有配置文件时 `--provider` 不再生效，以文件 `adapter` 为准
+
+---
+
+### Changed
+
+- **Unified credential resolution**: `image copy/move/presign` and `file upload` now resolve through `resolveStorageAdapter` instead of assembling credentials inline; `copy`/`move` discover the default config file when `--config` is omitted (same as `upload`/`presign`); with a config file, `--provider` no longer takes effect and the file's `adapter` wins
+
+## [0.5.2] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+  - @cmtx/asset@0.6.1
+  - @cmtx/rule-engine@0.2.7
+
+## [0.5.1] - 2026-09-06
+
+### Patch Changes
+
+- aa52bed: 配置加载新增 `.env` 自动加载：加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时自动注入项目根 `.env` 与 `.cmtx/.env`，`process.env` 始终优先，配置中的 `${ENV_VAR}` 无需手动 `export`
+  - 移除遗留的 `.cmtxrc.json` 配置入口，`image delete` / `image cleanup` 统一改用 `@cmtx/asset/config` 的 `ConfigLoader`
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+  - @cmtx/storage@0.4.0
+  - @cmtx/rule-engine@0.2.6
+
+## [0.5.0] - 2026-08-22
+
+### Added
+
+- **Bundle CLI**：新增 `cmtx bundle pack|upload`（`pack` 复用 `@cmtx/asset`，`upload` 走 `@cmtx/storage` 中性目标，凭证经 `OSS_ACCESS_KEY_ID/_SECRET`）
+
+---
+
+### Added
+
+- **Bundle CLI**: Added `cmtx bundle pack|upload` (`pack` reuses `@cmtx/asset`, `upload` uses `@cmtx/storage` neutral target with `OSS_ACCESS_KEY_ID/_SECRET`)
+
+## [0.4.2] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1、`@cmtx/asset` 至 0.4.2
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1 and `@cmtx/asset` to 0.4.2
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
+## [0.4.1] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1，`@cmtx/rule-engine` 至 0.2.3
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1, `@cmtx/rule-engine` to 0.2.3
+
+## [0.4.0] - 2026-07-26
+
+### Added
+
+- **直接路径上传**: `cmtx image upload --files <paths>` 支持直接上传单张/多张图片文件，无需 Markdown 文件
+- **剪切板上传**: `cmtx image upload --from-clipboard` 读取系统剪切板图片并上传
+- **运行时存储池选择**: `cmtx image upload --target <name>` 在运行时选择 storages 配置中的存储池
+- **自动复制 URL**: 上传成功后，最后一张图片的 URL 自动写入系统剪切板
+- **配置解析统一**: `ConfigLoader.resolveStorageAdapter()` 新增方法，将散布在 CLI/extension/MCP server 的配置解析逻辑收归 asset 层
+- **vitest 配置修复**: `singleFork: true` 避免 E2E 子进程并行竞争导致 flaky 超时
+
+### Added
+
+- **Direct file upload**: `cmtx image upload --files <paths>` uploads image files directly without a Markdown file
+- **Clipboard upload**: `cmtx image upload --from-clipboard` reads an image from the system clipboard and uploads it
+- **Runtime storage pool selection**: `cmtx image upload --target <name>` selects a storage pool from the `storages` config at runtime
+- **Auto URL copy**: The last image URL is automatically copied to the system clipboard after upload
+- **Unified config resolution**: New `ConfigLoader.resolveStorageAdapter()` method centralizes storage adapter creation across CLI, VS Code extension, and MCP server
+- **vitest config fix**: `singleFork: true` prevents flaky timeouts from E2E child process contention
+
 ## [0.3.0] - 2026-07-01
 
 ### Added

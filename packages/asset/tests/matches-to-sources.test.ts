@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { matchesToSources } from "../src/upload/matches-to-sources.js";
 import type { ImageMatch } from "@cmtx/core";
@@ -20,7 +21,7 @@ describe("matchesToSources", () => {
         expect(sources).toHaveLength(1);
         expect(sources[0].kind).toBe("file");
         if (sources[0].kind === "file") {
-            expect(sources[0].absPath).toBe("/project/docs/images/foo.png");
+            expect(sources[0].absPath).toBe(resolve("/project/docs", "./images/foo.png"));
         }
     });
 

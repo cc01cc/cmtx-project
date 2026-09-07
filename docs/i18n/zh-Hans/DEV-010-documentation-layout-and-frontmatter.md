@@ -13,10 +13,8 @@ lang: zh-Hans
 禁止直接存放独立副本。
 
 ```bash
-# 有英文版时 symlink 到英文版（npm/GitHub 默认显示）
-packages/core/README.md → ../../docs/i18n/en/packages/core/README.md
-
-# 无英文版时 symlink 到中文版
+# 包 README 为 symlink，指向 zh-Hans 源文件（zh-Hans 是主语言）
+packages/core/README.md → ../../docs/i18n/zh-Hans/core/README.md
 packages/ai/README.md → ../../docs/i18n/zh-Hans/ai/README.md
 ```
 
@@ -95,9 +93,9 @@ LYJ 侧会自动排除以下文件，不需要在 frontmatter 中标记：
 | 位置                                        | 必填字段                               | 可选字段                                              |
 | ------------------------------------------- | -------------------------------------- | ----------------------------------------------------- |
 | `docs/i18n/{lang}/*.md` (DEV/CFG 根文档)    | title, category, lang                  | sidebar_order, tags, status, updated, skip_doc_render |
-| `docs/i18n/{lang}/packages/{pkg}/INDEX.md`  | title, category, lang                  | sidebar_order                                         |
-| `docs/i18n/{lang}/packages/{pkg}/README.md` | title, category, lang                  | sidebar_order                                         |
-| `docs/i18n/{lang}/api/*.md`                 | title, category, lang                  | sidebar_order, package                                |
+| `docs/i18n/{lang}/{pkg}/INDEX.md`  | title, category, lang                  | sidebar_order                                         |
+| `docs/i18n/{lang}/{pkg}/README.md` | title, category, lang                  | sidebar_order                                         |
+| `docs/i18n/{lang}/{pkg}/API-*.md`  | title, category, lang                  | sidebar_order, sidebar_group                          |
 
 ### 2.5. sidebar_order 分配策略
 
@@ -106,22 +104,19 @@ LYJ 侧会自动排除以下文件，不需要在 frontmatter 中标记：
 | `docs/i18n/{lang}/DEV-NNN`                       | 按编号：DEV-001=1, ..., DEV-013=13                                                                        |
 | `docs/i18n/{lang}/CFG-001`                       | =1                                                                                                        |
 | `docs/i18n/{lang}/VSCODE-EXTENSION-CHUNKING-FIX` | =99                                                                                                       |
-| `docs/i18n/{lang}/api/README.md`                 | =0                                                                                                        |
-| `docs/i18n/{lang}/api/{pkg}.md`                  | 按架构层次：foundation(1-10), tooling(11-20), orchestration(21-30), processing(31-40), application(41-50) |
-| `docs/i18n/{lang}/packages/*/README.md`          | 按架构层次：foundation(1-10), tooling(11-20), orchestration(21-30), processing(31-40), application(41-50) |
-| `docs/i18n/{lang}/packages/*/USR-NNN`            | 按编号：USR-001=1, ..., USR-005=5                                                                         |
-| `docs/i18n/{lang}/packages/*/DEV-NNN`            | 按编号升序                                                                                                |
-| `docs/i18n/{lang}/packages/*/CFG-NNN`            | =1                                                                                                        |
-| `docs/i18n/{lang}/packages/*/TODO-NNN`           | =99                                                                                                       |
+| `docs/i18n/{lang}/{pkg}/API-*.md`              | 与对应包源码保持一致，无独立编号                          |
+| `docs/i18n/{lang}/{pkg}/README.md`          | 无编号（包入口）                                          |
+| `docs/i18n/{lang}/{pkg}/USR-NNN`            | 按编号：USR-001=1, ..., USR-005=5                         |
+| `docs/i18n/{lang}/{pkg}/DEV-NNN`            | 按编号升序                                                |
 
 ### 2.6. 目录对应关系
 
 | 原位置                    | 新位置                                                |
 | ------------------------- | ----------------------------------------------------- |
 | `docs/*.md`               | `docs/i18n/{lang}/*.md`                               |
-| `packages/*/docs/*.md`    | `docs/i18n/{lang}/packages/{pkg}/*.md`                |
-| `packages/*/README.md`    | `docs/i18n/{lang}/packages/{pkg}/README.md` (symlink) |
-| `packages/*/README.en.md` | `docs/i18n/en/packages/{pkg}/README.md` (symlink)     |
+| `packages/*/docs/*.md`    | `docs/i18n/{lang}/{pkg}/*.md`                         |
+| `packages/*/README.md`    | `docs/i18n/{lang}/{pkg}/README.md` (symlink) |
+| `packages/*/README.en.md` | `docs/i18n/en/{pkg}/README.md` (symlink)     |
 
 ## 3. 新增文档检查清单
 

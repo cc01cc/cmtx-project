@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/fpe-wasm API"
+category: api
+sidebar_order: 7
+sidebar_group: "@cmtx/fpe-wasm"
 lang: en
 package: "@cmtx/fpe-wasm"
 status: stable
@@ -221,6 +224,17 @@ function prepareFPEKey(key: string | Buffer): Uint8Array
 
 ## 6. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/fpe-wasm](https://github.com/cc01cc/cmtx-project/tree/main/packages/fpe-wasm)
 - Algorithm standard: NIST SP 800-38G FF1
+
+### WASM Status Functions
+
+```ts
+function isWasmLoaded(): boolean
+function getWasmOutput(): InitOutput | null
+```
+
+| Function | Description |
+|:------|:------|
+| `isWasmLoaded` | Whether WASM is loaded |
+| `getWasmOutput` | WASM init output (`null` when not loaded) |

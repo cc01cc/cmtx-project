@@ -1,7 +1,7 @@
 ---
 title: "工具参考"
 category: guide
-group: "AI Agent（MCP）"
+sidebar_group: "AI Agent（MCP）"
 sidebar_order: 11
 lang: zh-Hans
 ---

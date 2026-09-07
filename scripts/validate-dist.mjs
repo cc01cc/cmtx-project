@@ -14,7 +14,8 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-const rootDir = new URL("../", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+const rootDir = fileURLToPath(new URL("../", import.meta.url));
 
 function collectPaths(pkg) {
     const paths = [];

@@ -12,9 +12,9 @@ skip_doc_render: true
 
 Markdown 纯文本处理核心库 - 图片解析、替换、尺寸调整、元数据操作。
 
-> 文件系统操作（批量读写、删除）由 `@cmtx/asset` 处理（FileService、DeleteService）。本包专注于纯文本处理，但部分函数（如 extractMetadata）直接操作文件。
+> 文件系统操作（批量读写、删除）由 `@cmtx/asset` 处理（`FileService`、`DeleteService`）。本包为纯文本处理，不涉及文件操作。
 >
-> 完整 API 文档：`pnpm run docs`（生成于 `docs/api/`）
+> 完整 API 文档：`pnpm run docs`（生成于 `docs/typedoc/`）
 
 ## 1. 安装
 
@@ -27,10 +27,11 @@ pnpm add @cmtx/core
 ### 2.1. 图片解析与格式化
 
 ```typescript
-import { parseImages, parseImagesMdSingleline, parseImagesHtmlSingleline,
+import { parseImages, parseFileRefs,
          formatMarkdownImage, formatHtmlImage } from "@cmtx/core";
 
 const images = parseImages(markdown); // 解析 Markdown + HTML 图片
+const refs   = parseFileRefs(markdown); // 解析全部文件引用（含非图片附件）
 const mdImg = formatMarkdownImage({ src: "../assets/examples/img.png", alt: "desc", title: "标题" });
 const htmlImg = formatHtmlImage({ src: "../assets/examples/img.png", alt: "desc", width: "100", height: "100" });
 ```
@@ -71,20 +72,15 @@ const htmlW   = toHtmlImage("![alt](img.png)", { width: '800' });  // <img src="
 
 ```typescript
 import { extractFrontmatter, extractSectionHeadings,
-         extractFrontmatterField, METADATA_REGEX,
+         extractFrontmatterField, splitFrontmatter,
          convertHeadingToFrontmatter, upsertFrontmatterFields,
          removeFrontmatter, deleteFrontmatterFields,
-         parseFrontmatter, parseYamlFrontmatter, generateFrontmatterYaml } from "@cmtx/core";
+         parseYamlFrontmatter } from "@cmtx/core";
 
-const meta     = extractMetadata("./doc.md", { headingLevel: 1 });
+const meta     = extractFrontmatter(markdown); // frontmatter 字段表（无则 undefined）
 const headings = extractSectionHeadings(markdown, { minLevel: 2, maxLevel: 4 });
-const title    = extractTitleFromMarkdown(markdown); // Frontmatter.title > H1 > undefined
 const tag      = extractFrontmatterField(markdown, "tags"); // 提取指定字段
-
-const { hasFrontmatter, data } = parseFrontmatter(markdown); // 解析 frontmatter 边界
-const parsed    = parseYamlFrontmatter(data);
-
-METADATA_REGEX.test("---\ntitle: Hello\n---");        // true (frontmatter 边界匹配)
+const parsed   = parseYamlFrontmatter("title: Hello"); // 解析 YAML 字符串
 
 const wf = convertHeadingToFrontmatter(markdown, { format: "yaml", headingLevel: 1 });
 const uf = upsertFrontmatterFields(markdown, { title: "New", tags: ["tech"] }, { createIfMissing: true });
@@ -99,51 +95,39 @@ const numbered = addSectionNumbers(markdown);   // 添加编号 (## 1. 标题)
 const cleaned  = removeSectionNumbers(markdown); // 移除编号
 ```
 
-### 2.7. 多正则操作
+### 2.7. 文件引用（FileRef，图片的超集）
 
 ```typescript
-import { findAllMatches, replaceWithMultipleRegex } from "@cmtx/core";
+import { parseFileRefs, filterFileRefs, replaceFileRefs } from "@cmtx/core";
 
-const matches = findAllMatches(markdown, [
-  { name: "images", pattern: /!\[([^\]]*)\]\(([^)]+)\)/g },
-  { name: "links",  pattern: /\[([^\]]+)\]\(([^)]+)\)/g },
-]);
-
-const result = replaceWithMultipleRegex(markdown, [
-  { pattern: /old/g, replacement: "new" },
-  { pattern: /http:\/\//g, replacement: "https://" },
+const refs     = parseFileRefs(markdown); // 全部文件引用
+const local    = filterFileRefs(markdown, { mode: "sourceType", value: "local" });
+const replaced = replaceFileRefs(markdown, [
+  { field: "src", pattern: "./old.png", targetRefType: "image", newSrc: "./new.png" },
 ]);
 ```
 
 ### 2.8. 工具函数
 
 ```typescript
-import { isLocalImage, isLocalImageWithAbsPath, isLocalImageWithRelativePath,
-         isWebImage, isWebSource, isLocalAbsolutePath, isPathInside,
-         isValidUrl, normalizePath, replaceAltVariables, parseUrlSafe,
-         CoreError, ErrorCode } from "@cmtx/core";
+import { isWebSource, applyReplacementOps } from "@cmtx/core";
 
-isLocalImage("../assets/examples/img.png");                            // true (相对路径或绝对路径)
-isLocalImageWithAbsPath("/abs/img.png");              // true (仅绝对路径)
-isLocalImageWithRelativePath("../assets/examples/img.png");            // true (仅相对路径)
-isWebImage("https://example.com/img.png");            // true
-isWebSource("http://cdn.example.com/img.png");        // true
-isPathInside("/root", "/root/docs");                  // true
-normalizePath("path\\to\\file");                      // path/to/file
-parseUrlSafe("https://example.com/path?q=a#h");        // URL 安全解析（不抛异常）
-replaceAltVariables("Page {{n}}", { n: "3" });        // Page 3
-
-// 统一错误类型与错误码
-throw new CoreError(ErrorCode.INVALID_INPUT, "Invalid image URL");
+isWebSource("http://cdn.example.com/img.png"); // true
+const out = applyReplacementOps(markdown, [
+  { field: "src", pattern: /\.png$/, newSrc: "./new.webp" },
+]);
 ```
+
+> 仅导出领域必需的工具函数。源码内部的路径/URL/错误/多正则辅助（`normalizePath`、`CoreError`、
+> `findAllMatches` 等）已内部化，不作公开导出（见 `DEV-013 §5.8`）。
 
 ### 2.9. 日志与监控
 
 ```typescript
-import { getLogger, initLogger, dummyLogger, consoleLogger } from "@cmtx/core";
+import { dummyLogger, consoleLogger, type Logger } from "@cmtx/core";
 
-initLogger({ level: "info" });
-const logger = getLogger("core");
+// 应用层注入自己的 logger 实现（core 只定义 Logger 接口与默认实现）
+const logger: Logger = consoleLogger;
 logger.info("done");
 ```
 
@@ -156,7 +140,7 @@ logger.info("done");
 ```
 
 - **@cmtx/core**：纯文本处理（解析、替换、格式化、元数据）
-- **@cmtx/asset/file**：文件系统读写（filterImagesFromFile、replaceImagesInFile）
+- **@cmtx/asset/file**：文件系统操作（`FileService.filterImagesFromFile`、`replaceImagesInFile` 等）
 - **@cmtx/asset/delete**：文件级删除（DeleteService）
 
 ## 4. 开发

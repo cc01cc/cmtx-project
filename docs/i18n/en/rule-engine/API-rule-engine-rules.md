@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/rule-engine - Built-in Rules"
+category: api
+sidebar_order: 32
+sidebar_group: "@cmtx/rule-engine"
 lang: en
 package: "@cmtx/rule-engine"
 module: rules
@@ -131,6 +134,5 @@ interface RuleResult {
 
 ## 8. References
 
-- See [TypeDoc reference](../README.md) for full type definitions
 - Core engine documentation: [rule-engine-core](API-rule-engine-core.md)
 - Source code: [GitHub - packages/rule-engine](https://github.com/cc01cc/cmtx-project/tree/main/packages/rule-engine)

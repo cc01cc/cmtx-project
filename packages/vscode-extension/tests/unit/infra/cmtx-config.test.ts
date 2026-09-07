@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import * as vscode from "vscode";
 import {
@@ -42,7 +43,7 @@ describe("getConfigDirPath", () => {
 
     it("should return joined path for relative configDir", () => {
         const result = getConfigDirPath(mockWorkspaceFolder as any);
-        expect(result).toBe("/test/workspace/.cmtx");
+        expect(result).toBe(join("/test/workspace", ".cmtx"));
     });
 
     it("should return absolute configDir as-is", () => {
@@ -58,7 +59,7 @@ describe("getConfigDirPath", () => {
             get: vi.fn().mockReturnValue(".cmtx"),
         });
         const result = getConfigDirPath(mockWorkspaceFolder as any);
-        expect(result).toBe("/test/workspace/.cmtx");
+        expect(result).toBe(join("/test/workspace", ".cmtx"));
     });
 });
 
@@ -71,7 +72,7 @@ describe("getConfigFilePath", () => {
 
     it("should return config.yaml path inside configDir", () => {
         const result = getConfigFilePath(mockWorkspaceFolder as any);
-        expect(result).toBe("/test/workspace/.cmtx/config.yaml");
+        expect(result).toBe(join("/test/workspace", ".cmtx", "config.yaml"));
     });
 });
 

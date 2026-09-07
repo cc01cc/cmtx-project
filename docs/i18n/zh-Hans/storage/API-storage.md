@@ -240,8 +240,25 @@ isStorageUrl('https://cdn.mycompany.com/image.png', {
 // => true
 ```
 
-## 7. 参考
+## 7. Bundle 上传（中性上传目标）
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
+```typescript
+import { uploadBundle } from "@cmtx/storage";
+
+const { key, url } = await uploadBundle("./article.zip", {
+    region: "oss-cn-hangzhou",
+    bucket: "cc01cc-ew",
+    accessKeyId: process.env.OSS_ACCESS_KEY_ID!,
+    accessKeySecret: process.env.OSS_ACCESS_KEY_SECRET!,
+});
+// key 即 locator key（如 bundles/169...-ab12cd.zip），粘贴到 EW Admin「导入 Bundle」页
+```
+
+| 函数 | 签名 | 说明 |
+|:------|:------|:------|
+| `uploadBundle` | `(localZipPath: string, opts: BundleUploadOptions, explicitKey?: string) => Promise<BundleUploadResult>` | 上传 bundle zip，返回 locator key（调用方只需关心 key，bucket 由服务端 pin） |
+
+## 8. 参考
+
 - 源码：[GitHub - packages/storage/src](https://github.com/cc01cc/cmtx-project/tree/main/packages/storage/src)
 - 适配器实现：[AliyunOSSAdapter](API-storage-adapters.md#31-aliyunossadapter) | [TencentCOSAdapter](API-storage-adapters.md#41-tencentcosadapter)

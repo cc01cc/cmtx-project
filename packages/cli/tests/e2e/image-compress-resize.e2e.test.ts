@@ -19,23 +19,23 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress single image file", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
 
         const imagePath = join(tmpDir, "test-photo.jpg");
-        const buffer = await sharp({
-            create: {
-                width: 400,
-                height: 400,
-                channels: 3,
-                background: { r: 128, g: 128, b: 128 },
-            },
-        })
+        const buffer = await sharp
+            .default({
+                create: {
+                    width: 400,
+                    height: 400,
+                    channels: 3,
+                    background: { r: 128, g: 128, b: 128 },
+                },
+            })
             .jpeg({ quality: 100 })
             .toBuffer();
         await writeFile(imagePath, buffer);
@@ -47,10 +47,9 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress directory of images", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
@@ -59,14 +58,15 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
         await mkdir(imgDir, { recursive: true });
 
         for (let i = 0; i < 3; i++) {
-            const buffer = await sharp({
-                create: {
-                    width: 200,
-                    height: 200,
-                    channels: 3,
-                    background: { r: i * 80, g: 100, b: 150 },
-                },
-            })
+            const buffer = await sharp
+                .default({
+                    create: {
+                        width: 200,
+                        height: 200,
+                        channels: 3,
+                        background: { r: i * 80, g: 100, b: 150 },
+                    },
+                })
                 .jpeg({ quality: 100 })
                 .toBuffer();
             await writeFile(join(tmpDir, "images", `img-${i}.jpg`), buffer);
@@ -80,18 +80,23 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress with --output directory", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
 
         const imagePath = join(tmpDir, "output-test.jpg");
-        const buffer = await sharp({
-            create: { width: 200, height: 200, channels: 3, background: { r: 200, g: 100, b: 50 } },
-        })
+        const buffer = await sharp
+            .default({
+                create: {
+                    width: 200,
+                    height: 200,
+                    channels: 3,
+                    background: { r: 200, g: 100, b: 50 },
+                },
+            })
             .jpeg({ quality: 100 })
             .toBuffer();
         await writeFile(imagePath, buffer);

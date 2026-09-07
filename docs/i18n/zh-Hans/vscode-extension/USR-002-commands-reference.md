@@ -1,7 +1,7 @@
 ---
 title: "命令参考"
 category: guide
-group: "VS Code 扩展"
+sidebar_group: "VS Code 扩展"
 sidebar_order: 2
 lang: zh-Hans
 ---

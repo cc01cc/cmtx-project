@@ -592,7 +592,7 @@ export function filterImages(
 
 #### 9.5. New Public APIs Must Sync to API Docs
 
-**Rule**: After adding a new public export, the corresponding package's API documentation under `docs/api/` must be updated with signature, parameter table, return value, and example. README only shows representative APIs, full sync not required. TypeDoc comments should be complete, including at minimum function description and parameter description. (From DEV-001 §12)
+**Rule**: After adding a new public export, each package's hand-written `API-*.md` documentation must be updated with signature, parameter table, return value, and example. README only shows representative APIs, full sync not required. TypeDoc comments should be complete, including at minimum function description and parameter description. (From DEV-001 §12)
 
 ---
 
@@ -632,7 +632,7 @@ Check each item during code review.
 #### 10.3. JSDoc Dimension (§9)
 
 - [ ] Do publicly exported APIs include complete `@param`, `@returns`, `@example`?
-- [ ] Are new/removed public APIs synchronized to `docs/api/` corresponding docs?
+- [ ] Are new/removed public APIs synchronized to each package's `API-*.md` docs?
 - [ ] Running `node scripts/check-api-docs-sync.mjs` shows no SIGNATURE warnings?
 
 #### 10.4. Automated Check Tools
@@ -649,7 +649,7 @@ bash scripts/api-surface.sh           # check all packages
 
 **Document Sync Check** — `node scripts/check-api-docs-sync.mjs [package]`
 
-Check hand-written `docs/api/*.md` docs against code for synchronization, covering:
+Check each package's hand-written `API-*.md` docs against code for synchronization, covering:
 
 | Report Marker | Meaning | Handling |
 |---------------|---------|----------|

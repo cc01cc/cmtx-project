@@ -1,5 +1,7 @@
 ---
 title: "Usage Guide"
+category: guide
+sidebar_group: "命令行工具"
 lang: en
 ---
 

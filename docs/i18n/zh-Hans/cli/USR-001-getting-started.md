@@ -1,7 +1,7 @@
 ---
 title: "快速开始"
 category: guide
-group: "命令行工具"
+sidebar_group: "命令行工具"
 sidebar_order: 1
 lang: zh-Hans
 ---

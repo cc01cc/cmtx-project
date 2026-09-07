@@ -15,11 +15,11 @@
 import { isAbsolute, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { DeleteService } from "@cmtx/asset";
+import { ConfigLoader } from "@cmtx/asset/config";
 import type { Argv, CommandModule } from "yargs";
 import type { DeleteCommandOptions } from "../../types/cli.js";
 import { formatError, formatInfo, formatSuccess, formatWarning } from "../../utils/formatter.js";
 import { createLogger } from "../../utils/logger.js";
-import { loadConfig, mergeWithEnv } from "../../utils/config-loader.js";
 
 export const command = "delete <imagePath..>";
 export const describe = "安全删除指定图片（引用检查 + 支持批量）";
@@ -76,8 +76,10 @@ function promptConfirm(message: string): Promise<boolean> {
 
 export async function handler(options: DeleteCommandOptions): Promise<void> {
     const logger = createLogger(options.verbose);
-    const config = mergeWithEnv(await loadConfig(options.config)) as Record<string, unknown>;
-    const rulesConfig = config?.rules as Record<string, unknown> | undefined;
+    const configLoader = new ConfigLoader();
+    const configPath = options.config ?? (await configLoader.findDefaultConfig());
+    const cliConfig = configPath ? await configLoader.loadFromFile(configPath) : undefined;
+    const rulesConfig = cliConfig?.rules;
     const ruleConfig = rulesConfig?.["delete-image"] as Record<string, unknown> | undefined;
     const appDefaultDir = options.projectRoot ? resolve(options.projectRoot) : process.cwd();
     const baseDir = (() => {

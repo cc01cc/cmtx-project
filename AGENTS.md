@@ -82,12 +82,18 @@ cd packages/vscode-extension && node out/test/runTest.js
 
 1. **Foundation** (`@cmtx/core`, `@cmtx/template`, `@cmtx/storage`, `@cmtx/fpe-wasm`, `@cmtx/autocorrect-wasm`)
 2. **Tooling** (`@cmtx/markdown-it-presigned-url`, `@cmtx/markdown-it-presigned-url-adapter-nodejs`)
-3. **Orchestration** (`@cmtx/asset`)
+3. **Orchestration** (`@cmtx/asset` — 含 `pack` Bundle 打包 `validateBundle/inspectBundle`)
 4. **Processing** (`@cmtx/rule-engine`)
 5. **AI** (`@cmtx/ai`)
-6. **Application** (`@cmtx/cli`, `@cmtx/mcp-server`, `cmtx-vscode`)
+6. **Application** (`@cmtx/cli` — 含 `bundle pack|upload`、对外 `uploadBundle` 经 `@cmtx/storage`, `cmtx-vscode`)
 
 See [DEV-004](docs/i18n/zh-Hans/DEV-004-application-layer-feature-comparison.md) for feature comparison.
+
+## CJS/ESM 导出策略
+
+- **底层库**（core, asset, storage, rule-engine 等）：**CJS + ESM 双导出**，因 VS Code 插件仅支持 CJS
+- **应用层**（cli, mcp-server）：**仅 ESM 导出**，作为命令行工具不需要 CJS
+- 原则：库包双导出兼容性优先，工具包 ESM-only 简化维护
 
 ## Sub-package AGENTS.md Index
 
@@ -105,6 +111,10 @@ MCP server `tests/integration/` 目录于 2026-06-17 重命名为 `tests/e2e/`�
 ## Known Issues
 
 **vscode-extension 构建：ali-oss `THeaderEncoding`** — 通过 pnpm patch 修复；若因 proxy-agent 版本分歧出现未 patched 副本导致 `MISSING_EXPORT`，运行 `pnpm install` 重排 store 解决。
+
+## Skills
+
+本项目特有的 Agent Skills 位于 `.agents/skills/`（开放标准位置，兼容工具在本项目根下自动发现）。具体清单见 `.agents/skills/AGENTS.md`（目录级索引：名称/用途/路径）；one 根会话按 one/AGENTS.md「Skills 体系」节导航协议使用。
 
 ## Permissions
 
@@ -125,9 +135,10 @@ MCP server `tests/integration/` 目录于 2026-06-17 重命名为 `tests/e2e/`�
 
 ## Branch & Release
 
-- `internal/develop` — 日常开发分支
+- `develop` — 日常开发分支
 - `main` — 公开发布分支
 - 版本管理通过 `@changesets/cli` 自动完成（`pnpm run release:all`）
+- **版本约束**: 所有包必须保持在 `0.x.x` 系列，major 版本严禁 ≥ 1。详见 `DEV-006 §1.1`
 
 LYJ sidebar_order 策略和 DEV 编号管理详见 [DEV-016](docs/i18n/zh-Hans/DEV-016-lyj-sidebar-order.md)。
 

@@ -21,6 +21,7 @@
  */
 
 import { DEFAULT_NAMING_TEMPLATE } from "../shared/constants.js";
+import type { CloudCredentials, StorageAdapter } from "@cmtx/storage";
 // RuleConfig 本地定义，避免循环依赖 @cmtx/rule-engine
 /**
  * Rule 配置（用于全局 rules 配置）
@@ -60,6 +61,34 @@ export interface ReplaceConfig {
         alt?: string;
     };
 }
+
+// ==================== 存储解析结果 ====================
+
+/**
+ * 存储适配器解析结果
+ * 由 ConfigLoader.resolveStorageAdapter() 返回
+ */
+export interface ResolvedStorage {
+    /** 存储池 ID */
+    storageId: string;
+    /** 存储适配器实例 */
+    adapter: StorageAdapter;
+    /** 云存储凭证 */
+    credentials: CloudCredentials;
+    /** 存储池原始配置 */
+    config: CmtxStorageConfig;
+    /** 远程路径前缀 */
+    prefix: string;
+    /** 命名模板 */
+    namingTemplate: string;
+    /** 冲突策略 */
+    conflictStrategy?: BatchConflictStrategy;
+}
+
+/**
+ * 批量上传冲突策略
+ */
+export type BatchConflictStrategy = { type: "skip-all" } | { type: "replace-all" };
 
 // ==================== 预签名 URL 配置 ====================
 

@@ -54,10 +54,6 @@
  */
 
 import type { CloudCredentials, StorageAdapter } from "../types.js";
-import OSS from "ali-oss";
-import COS from "cos-nodejs-sdk-v5";
-import { AliyunOSSAdapter } from "./ali-oss.js";
-import { TencentCOSAdapter } from "./tencent-cos.js";
 import type { CosClient } from "./cos-types.js";
 
 /**
@@ -93,6 +89,8 @@ import type { CosClient } from "./cos-types.js";
 export async function createAdapter(credentials: CloudCredentials): Promise<StorageAdapter> {
     switch (credentials.provider) {
         case "aliyun-oss": {
+            const { default: OSS } = await import("ali-oss");
+            const { AliyunOSSAdapter } = await import("./ali-oss.js");
             const client = new OSS({
                 region: credentials.region,
                 accessKeyId: credentials.accessKeyId,
@@ -104,6 +102,8 @@ export async function createAdapter(credentials: CloudCredentials): Promise<Stor
         }
 
         case "tencent-cos": {
+            const { default: COS } = await import("cos-nodejs-sdk-v5");
+            const { TencentCOSAdapter } = await import("./tencent-cos.js");
             const client = new COS({
                 SecretId: credentials.secretId,
                 SecretKey: credentials.secretKey,

@@ -16,17 +16,18 @@ lang: zh-Hans
 
 | 功能 | CLI | VS Code | MCP Server | 共享库包 |
 |------|:---:|:-------:|:----------:|----------|
-| 上传图片 | `upload` | `Upload selected` | `upload.preview` / `upload.run` | `@cmtx/asset` |
-| 下载远程图片 | `download` | `Download remote images` | 无 | `@cmtx/asset/download` |
-| 删除图片 | 无（上传时可选） | `Delete image` | `delete.safe` / `delete.force` | `@cmtx/asset` |
-| 复制远程图片 | `copy` | 无 | 无 | `@cmtx/asset/transfer` |
-| 移动远程图片 | `move` | 无 | 无 | `@cmtx/asset/transfer` |
+| 上传图片 | `image upload` | `Upload selected` / explorer 右键上传 | `upload.preview` / `upload.run` / `file.upload` | `@cmtx/asset` |
+| 下载远程图片 | `image download` | `explorer.downloadImages` | `file.download` | `@cmtx/asset/download` |
+| 删除图片 | `image delete` | `Delete image...` | `delete.image` / `file.delete` | `@cmtx/asset` |
+| 清理未引用图片 | `image cleanup` | `explorer.cleanupDirectory` | `cleanup.images` | `@cmtx/asset` |
+| 复制远程图片 | `image copy` | 无 | 无（`transfer.preview` 预览转移） | `@cmtx/asset/transfer` |
+| 移动远程图片 | `image move` | 无 | 无 | `@cmtx/asset/transfer` |
 | 分析远程图片 | 无 | 无 | `transfer.analyze` / `transfer.preview` | `@cmtx/asset/transfer` |
-| 扫描本地图片 | `analyze images` | 分析并报告 | `scan.analyze` | `@cmtx/asset/file` |
-| 检测链接可访问性 | `analyze links` | 无 | 无 | `@cmtx/asset` (link-check) |
-| 调整图片尺寸 | `resize` | `Set/Zoom In/Zoom Out` / `rule.resize-image` | 无 | `@cmtx/rule-engine` |
-| 压缩图片 | `compress` | 无 | 无 | `@cmtx/asset/compress` |
-| 生成预签名 URL | `presign` | 预览自动生成 + Toggle + Cache | 无 | `@cmtx/storage` |
+| 扫描本地图片 | `analyze images` | 分析并报告 | `scan.analyze` / `scan.fileRefs` | `@cmtx/asset/file` |
+| 检测链接可访问性 | `analyze links` / `analyze check-url` | 无 | 无 | `@cmtx/asset` (link-check) |
+| 调整图片尺寸 | `image resize` | `Set/Zoom In/Zoom Out` / `rule.resize-image` | 无 | `@cmtx/rule-engine` |
+| 压缩图片 | `image compress` | 无 | 无 | `@cmtx/asset/compress` |
+| 生成预签名 URL | `image presign` | 预览自动生成 + Toggle + Cache | 无 | `@cmtx/storage` |
 | 查找图片引用 | 无 | `Find references` | `find.filesReferencingImage` / `find.referenceDetails` | `@cmtx/core` |
 
 ### 1.2. 文档发布与格式处理
@@ -35,6 +36,10 @@ lang: zh-Hans
 |------|:---:|:-------:|:----------:|----------|
 | 文档处理（发布/平台适配/等） | `publish` | `Apply preset` | 无 | `@cmtx/rule-engine` |
 | Markdown <-> HTML | `format` | `Convert to HTML` | 无 | `@cmtx/rule-engine` |
+| 打包自洽 zip | `pack` / `bundle pack` | 无 | 无 | `@cmtx/asset/pack` |
+| 解包 zip | `unpack` | 无 | 无 | `@cmtx/asset/pack` |
+| 上传 Bundle 到 OSS | `bundle upload` | 无 | 无 | `@cmtx/storage` |
+| 上传任意文件 | `file upload` | 无 | `file.upload` | `@cmtx/storage` |
 
 ### 1.3. 配置管理
 
@@ -63,7 +68,14 @@ lang: zh-Hans
 | `image move <file>` | 移动远程图片（默认删除源文件） | `@cmtx/asset/transfer` (复用 copy) | formatter |
 | `image compress <path>` | 压缩图片文件（JPEG/PNG/WebP/AVIF） | `@cmtx/asset/compress` | formatter, logger |
 | `image resize <file>` | 调整 Markdown 中图片尺寸（支持 OSS/COS 服务端缩放） | `@cmtx/rule-engine` | formatter, logger |
-| `image presign [input]` | 生成预签名 URL | `@cmtx/core`, `@cmtx/storage` | formatter, logger |
+| `image presign [input]` | 生成预签名 URL | `@cmtx/storage` | formatter, logger |
+| `image cleanup [searchDir]` | 清理未引用图片 | `@cmtx/asset` | formatter |
+| `image delete <imagePath..>` | 安全删除图片（引用检查 + 批量） | `@cmtx/asset` | formatter |
+| `pack <input>` | 打包 Markdown 自洽 zip | `@cmtx/asset/pack` | formatter |
+| `unpack <input>` | 解包 zip 到目录 | `@cmtx/asset/pack` | formatter |
+| `bundle pack <input>` | 打包 article.zip（含 manifest） | `@cmtx/asset/pack` | formatter |
+| `bundle upload <input>` | 上传 bundle zip 到 OSS，输出 locator key | `@cmtx/storage` | formatter |
+| `file upload <filePath>` | 上传任意文件 | `@cmtx/storage` | formatter |
 | `config <action>` | 配置管理 (init/show) | `@cmtx/asset/config` | formatter |
 | `publish <input>` | 文档处理（发布/平台适配等） | `@cmtx/rule-engine` | formatter, logger |
 | `format <file>` | Markdown <-> HTML 格式转换 | `@cmtx/rule-engine` | formatter |
@@ -76,22 +88,31 @@ lang: zh-Hans
 | 命令 ID | 标题 | 描述 |
 |---------|------|------|
 | `cmtx.image.upload` | Upload selected images | 上传选中文字中的图片 |
-| `cmtx.image.download` | Download remote images | 下载远程图片 |
 | `cmtx.image.formatToHtml` | Convert images to HTML format | Markdown 转 HTML |
 | `cmtx.image.setWidth` | Set image width... | 设置图片宽度 |
 | `cmtx.image.zoomIn` | Increase image size (zoom in) | 图片放大 (Ctrl+Up) |
 | `cmtx.image.zoomOut` | Decrease image size (zoom out) | 图片缩小 (Ctrl+Down) |
 | `cmtx.applyPreset` | Apply preset... | 应用平台适配预设 |
 | `cmtx.configInit` | Create configuration... | 创建配置向导 |
+| `cmtx.updateConfigSchema` | Update configuration schema | 更新配置 schema |
 | `cmtx.clearPresignedCache` | Clear presigned URL cache | 清除预签名 URL 缓存 |
 | `cmtx.togglePresignedUrls` | Toggle presigned URLs | 开关预签名 URL |
 | `cmtx.image.delete` | Delete image... | 删除图片 |
-| `cmtx.refreshConfig` | Refresh configuration | 刷新配置 |
+| `cmtx.refreshConfig` | Refresh configuration (reload window to apply) | 刷新配置 |
 | `cmtx.reloadWindow` | Reload window to apply config changes | 重载窗口 |
 | `cmtx.addSectionNumbers` | Add/Update section numbers | 添加/更新章节编号 |
 | `cmtx.removeSectionNumbers` | Remove section numbers | 移除章节编号 |
 
-### 3.2. Rule 模式命令
+### 3.2. 资源管理器右键命令
+
+| 命令 ID | 标题 | 描述 |
+|---------|------|------|
+| `cmtx.explorer.uploadFile` | Upload images in current file | 上传当前文件中的图片 |
+| `cmtx.explorer.uploadDirectory` | Upload images in directory | 上传目录中的图片 |
+| `cmtx.explorer.cleanupDirectory` | Delete unused images in directory | 删除目录中未使用的图片 |
+| `cmtx.explorer.downloadImages` | Download images in file | 下载文件中的远程图片 |
+
+### 3.3. Rule 模式命令（15 个，与 manifest 一致）
 
 | 命令 ID | 标题 | 描述 |
 |---------|------|------|
@@ -106,56 +127,63 @@ lang: zh-Hans
 | `cmtx.rule.convert-images` | Convert images to HTML | Rule 模式图片转 HTML |
 | `cmtx.rule.frontmatter-date` | Add frontmatter date | Rule 模式添加日期 |
 | `cmtx.rule.frontmatter-updated` | Add frontmatter updated date | Rule 模式添加更新日期 |
-| `cmtx.rule.download-images` | Download images | Rule 模式下载图片 |
+| `cmtx.rule.download-images` | Download remote images | Rule 模式下载远程图片 |
 | `cmtx.rule.delete-image` | Delete image | Rule 模式删除图片 |
 | `cmtx.rule.resize-image` | Resize image | Rule 模式调整尺寸 |
 | `cmtx.rule.transfer-images` | Transfer images | Rule 模式跨存储转移图片（复制/移动） |
-| `cmtx.rule.execute-rule` | Execute rule | 执行单个 Rule |
-| `cmtx.rule.execute-preset` | Execute preset | 执行预设组合 |
 
-## 4. MCP Server 工具列表
+## 4. MCP Server 工具列表（14 个，与 `server.ts` 注册表一致）
 
 ### 4.1. 扫描与分析
 
-| 工具 | 描述 | 必需参数 | 可选参数 |
-|------|------|----------|----------|
-| `scan.analyze` | 扫描本地图片及引用 | `searchDir` | `projectRoot` |
-| `transfer.analyze` | 分析远程图片 | `filePath` | `sourceDomain` |
-| `transfer.preview` | 预览转移变更 | `filePath` | `sourceDomain`, `targetDomain`, `prefix` |
+| 工具 | 描述 |
+|------|------|
+| `scan.analyze` | 扫描本地图片及引用 |
+| `scan.fileRefs` | 扫描 Markdown 中的全部文件引用 |
 
-### 4.2. 上传工作流
+### 4.2. 文件操作
 
-| 工具 | 描述 | 必需参数 | 可选参数 |
-|------|------|----------|----------|
-| `upload.preview` | 预览上传变更（dry-run） | `searchDir` | `projectRoot`, `region`, `bucket`, `uploadPrefix`, `namingTemplate`, 云凭证 |
-| `upload.run` | 执行上传并替换引用 | `searchDir` | `projectRoot`, `provider`, `region`, `bucket`, `uploadPrefix`, `namingTemplate`, 云凭证 |
+| 工具 | 描述 |
+|------|------|
+| `file.upload` | 上传本地文件引用到云存储 |
+| `file.download` | 下载远程文件引用到本地 |
+| `file.delete` | 删除文件（引用检查） |
 
-### 4.3. 转移工作流
+### 4.3. 上传工作流
 
-| 工具 | 描述 | 必需参数 | 可选参数 |
-|------|------|----------|----------|
-| `transfer.execute` | 执行远程图片转移 | `filePath` | `provider`, `sourceRegion`/`targetRegion`, `sourceBucket`/`targetBucket`, 源/目标凭证, `sourceDomain`, `targetDomain`, `prefix`, `overwrite`, `concurrency` |
+| 工具 | 描述 |
+|------|------|
+| `upload.preview` | 预览上传变更（dry-run） |
+| `upload.run` | 执行上传并替换引用 |
 
-### 4.4. 引用查找
+### 4.4. 转移工作流
 
-| 工具 | 描述 | 必需参数 | 可选参数 |
-|------|------|----------|----------|
-| `find.filesReferencingImage` | 列出引用某图片的文件 | `imagePath`, `searchDir` | 无 |
-| `find.referenceDetails` | 获取引用详情（行/列位置） | `imagePath`, `searchDir` | 无 |
+| 工具 | 描述 |
+|------|------|
+| `transfer.analyze` | 分析远程图片转移 |
+| `transfer.preview` | 预览转移变更 |
+| `transfer.execute` | 执行远程图片转移 |
 
-### 4.5. 删除
+### 4.5. 引用查找
 
-| 工具 | 描述 | 必需参数 | 可选参数 |
-|------|------|----------|----------|
-| `delete.safe` | 安全删除（检查引用后删除） | `imagePath`, `searchDir` | 无 |
-| `delete.force` | 强制删除（需确认标志） | `imagePath`, `searchDir`, `allowHardDelete=true` | 无 |
+| 工具 | 描述 |
+|------|------|
+| `find.filesReferencingImage` | 列出引用某图片的文件 |
+| `find.referenceDetails` | 获取引用详情（行/列位置） |
+
+### 4.6. 删除与清理
+
+| 工具 | 描述 |
+|------|------|
+| `delete.image` | 删除图片（引用检查，`force=true` 跳过检查） |
+| `cleanup.images` | 清理目录下未引用的图片 |
 
 ## 5. 云存储支持对比
 
 | 云存储 | CLI | VS Code | MCP Server |
 |--------|:---:|:-------:|:----------:|
-| 阿里云 OSS | `upload`/`copy`/`move`/`presign` | `upload`/`download`/`delete` | `upload.run`/`transfer.execute` |
-| 腾讯云 COS | `upload`/`copy`/`move`/`presign` | `upload`/`download`/`delete` | `upload.run`/`transfer.execute` |
+| 阿里云 OSS | `image upload`/`copy`/`move`/`presign`/`bundle upload`/`file upload` | `upload`/`download`/`delete` | `upload.run`/`transfer.execute`/`file.upload` |
+| 腾讯云 COS | `image upload`/`copy`/`move`/`presign`/`bundle upload`/`file upload` | `upload`/`download`/`delete` | `upload.run`/`transfer.execute`/`file.upload` |
 
 ## 6. 交互方式对比
 
@@ -190,9 +218,9 @@ lang: zh-Hans
 
 | 优先级 | 功能 | 建议 |
 |--------|------|------|
-| P2 | 独立删除图片 | 添加 `delete` 命令，支持按路径或引用删除 |
+| ~~P2~~ | ~~独立删除图片~~ | ~~添加 `delete` 命令~~ [OK] `image delete`（`--strategy`/`--force`/`--remove-references`） |
 | ~~P2~~ | ~~图片尺寸调整~~ | ~~添加 `resize` 命令，支持 width/height 参数~~ [OK] PLAN-077 |
-| P2 | 图片压缩 | 添加 `compress` 命令 [OK] PLAN-077 |
+| ~~P2~~ | ~~图片压缩~~ | ~~添加 `compress` 命令~~ [OK] PLAN-077 |
 | ~~P3~~ | ~~章节编号~~ | ~~添加 `section-numbers` 命令（add/remove）~~ [OK] |
 | ~~P3~~ | ~~链接可访问性检测~~ | ~~添加 `analyze links` 命令~~ [OK] |
 | P3 | Frontmatter 管理 | 添加 `frontmatter` 子命令（generate-id/convert-title/add-date） |
@@ -213,7 +241,8 @@ lang: zh-Hans
 |------|------|----------|
 | `transfer.analyze` / `transfer.preview` | 远程图片转移分析与预览 | CLI 可补充 transfer 分析能力 |
 | `find.referenceDetails` | 获取引用的精确行/列位置 | CLI/VS Code 可补充精确引用定位 |
-| `delete.safe` / `delete.force` | 安全/强制删除策略 | CLI 可补充安全删除命令 |
+| `delete.image`（`force` 开关）/ `file.delete` | 安全/强制删除策略 | CLI 已有 `image delete`（`--force`/`--strategy`），语义已对齐 |
+| `scan.fileRefs` / `file.*` | 文件引用级扫描与操作 | CLI 可补充 file-refs 视角命令 |
 
 ## 9. 维护说明
 
@@ -240,6 +269,7 @@ lang: zh-Hans
 
 | 版本 | 日期 | 变更内容 |
 |------|------|----------|
+| v1.6 | 2026-09-05 | PLAN-251 M2.6 重建：CLI 命令补 `pack`/`unpack`/`bundle`/`file`，VS Code 补 explorer 命令与 `updateConfigSchema`、移除不存在的 `rule.execute-rule/execute-preset`，MCP 按 `server.ts` 注册表重写（14 工具） |
 | v1.5 | 2026-06-28 | 新增 `compress` 和 `resize` CLI 命令，图片管理功能矩阵新增压缩行，已实现对齐新增 PLAN-077 |
 | v1.4 | 2026-05-19 | 新增 `analyze` 命令组（`analyze images` / `analyze links`），`image analyze` 迁移为 `analyze images`，新增链接可访问性检测功能矩阵行 |
 | v1.3 | 2026-05-02 | 功能矩阵按领域拆分为 4 个子表（图片管理/文档发布/配置管理/Frontmatter），新增"生成初始配置"行，更新 CLI config 命令描述，章节重编号 |

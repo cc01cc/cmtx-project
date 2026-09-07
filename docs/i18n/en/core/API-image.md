@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/core - Image Module"
+category: api
+sidebar_order: 1
+sidebar_group: "@cmtx/core"
 lang: en
 package: "@cmtx/core"
 module: image
@@ -368,5 +371,4 @@ const FILE_REF_REGEX: Record<string, RegExp>
 
 ## 9. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/core](https://github.com/cc01cc/cmtx-project/tree/main/packages/core)

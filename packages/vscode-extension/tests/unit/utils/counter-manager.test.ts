@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const { mockFs, mockFsPromises } = vi.hoisted(() => ({
@@ -32,7 +33,7 @@ describe("CounterManager", () => {
 
     describe("constructor", () => {
         it("should set dataPath to .cmtx/data.jsonc", () => {
-            expect((manager as any).dataPath).toBe("/test/workspace/.cmtx/data.jsonc");
+            expect((manager as any).dataPath).toBe(join("/test/workspace", ".cmtx", "data.jsonc"));
         });
     });
 
@@ -150,7 +151,7 @@ describe("CounterManager", () => {
         it("should create directory if it does not exist", async () => {
             mockFs.existsSync.mockReturnValue(false);
             await manager.set("key", 1);
-            expect(mockFsPromises.mkdir).toHaveBeenCalledWith("/test/workspace/.cmtx", {
+            expect(mockFsPromises.mkdir).toHaveBeenCalledWith(join("/test/workspace", ".cmtx"), {
                 recursive: true,
             });
         });

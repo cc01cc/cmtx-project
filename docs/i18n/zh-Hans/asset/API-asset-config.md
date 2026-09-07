@@ -163,9 +163,11 @@ interface CmtxStorageConfig {
 
 | 属性 | 类型 | 说明 |
 |:------|:------|:------|
-| `provider?` | `string` | 存储提供商（如 `aliyun-oss`、`tencent-cos`） |
-| `adapter` | `string` | 适配器类型 |
+| `provider?` | `string` | 兼容性提示字段；YAML 配置加载时不作为选择依据，建议省略 |
+| `adapter` | `string` | 实际适配器类型：`aliyun-oss` 或 `tencent-cos` |
 | `config` | `Record<string, string>` | 适配器配置（敏感字段建议使用环境变量） |
+
+`storages` 是按 storage ID 管理的存储池。`default` 只是常用的 ID 名称，不是特殊 Provider；规则通过 `useStorage` 选择一个 ID。多个 Provider 应写成多个 storage ID，不能在一个 `default` 项内配置 Provider 数组。
 
 ### 5.3. PresetConfig
 
@@ -247,8 +249,19 @@ import { generateDefaultConfig } from '@cmtx/asset'
 const template = generateDefaultConfig()
 ```
 
-## 8. 参考
+## 8. 环境变量文件（dotenv）
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
+```ts
+function parseEnvFile(content: string): Record<string, string>
+function loadEnvForConfig(configPath: string): EnvResolver
+```
+
+| 函数 | 说明 |
+|:------|:------|
+| `parseEnvFile` | 解析 `.env` 文件内容为键值表 |
+| `loadEnvForConfig` | 按配置文件位置加载同目录/项目根 `.env`（`ConfigLoader` 内部调用） |
+
+## 9. 参考
+
 - 配置参考：[CFG-001](../CFG-001-configuration-reference.md)
 - 源码：[GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

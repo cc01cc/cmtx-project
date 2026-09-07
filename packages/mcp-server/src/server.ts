@@ -225,8 +225,6 @@ async function handleFileUpload(
     try {
         const { createUploadService } = await import("@cmtx/asset");
         const { ConfigLoader } = await import("@cmtx/asset/config");
-        const { createAdapter } = await import("@cmtx/storage/adapters/factory");
-        const { createCredentials } = await import("@cmtx/storage");
 
         const loader = new ConfigLoader();
         const config = await loader
@@ -235,14 +233,8 @@ async function handleFileUpload(
         let adapter;
         if (config?.storages) {
             const sid = (config.rules?.["upload-images"]?.useStorage as string) || "default";
-            const s = config.storages[sid];
-            if (s)
-                adapter = await createAdapter(
-                    createCredentials(
-                        (s.provider as CloudCredentials["provider"]) || "aliyun-oss",
-                        s.config || {},
-                    ),
-                );
+            // 存储解析走统一入口（配置文件＋.env 已解析）
+            adapter = (await loader.resolveStorageAdapter(config, sid)).adapter;
         }
         if (!adapter) {
             write({ jsonrpc: "2.0", id, error: { code: 4500, message: "No storage configured" } });
@@ -393,6 +385,47 @@ async function handleUploadPreview(
     });
 }
 
+/**
+ * 解析上传凭证：JSON-RPC args＋process.env 优先，不完整时回退配置文件（含 .env）。
+ * 三处都没有时返回 null，由调用方报错。
+ */
+async function resolveUploadCredentials(
+    args: Record<string, unknown>,
+): Promise<CloudCredentials | null> {
+    const provider =
+        (getStringArg(args, "provider") as CloudCredentials["provider"]) || "aliyun-oss";
+    try {
+        return createCredentials(provider, {
+            accessKeyId: getStringArg(args, "accessKeyId"),
+            accessKeySecret: getStringArg(args, "accessKeySecret"),
+            secretId: getStringArg(args, "secretId"),
+            secretKey: getStringArg(args, "secretKey"),
+            region: getStringArg(args, "region"),
+            bucket: getStringArg(args, "bucket"),
+        });
+    } catch {
+        return resolveCredentialsFromConfigFile();
+    }
+}
+
+/**
+ * 从默认配置文件解析凭证（配置文件＋.cmtx/.env 生效）。
+ * 无配置文件或解析失败时返回 null，由调用方决定报错。
+ */
+async function resolveCredentialsFromConfigFile(): Promise<CloudCredentials | null> {
+    try {
+        const { ConfigLoader } = await import("@cmtx/asset/config");
+        const loader = new ConfigLoader();
+        const configPath = await loader.findDefaultConfig();
+        if (!configPath) return null;
+        const config = await loader.loadFromFile(configPath);
+        const sid = (config.rules?.["upload-images"]?.useStorage as string) || "default";
+        return (await loader.resolveStorageAdapter(config, sid)).credentials;
+    } catch {
+        return null;
+    }
+}
+
 async function handleUploadRun(
     id: JsonRpcRequest["id"],
     args: Record<string, unknown>,
@@ -404,21 +437,9 @@ async function handleUploadRun(
         return;
     }
 
-    const provider =
-        (getStringArg(args, "provider") as CloudCredentials["provider"]) || "aliyun-oss";
-
-    let credentials: CloudCredentials;
-
-    try {
-        credentials = createCredentials(provider, {
-            accessKeyId: getStringArg(args, "accessKeyId"),
-            accessKeySecret: getStringArg(args, "accessKeySecret"),
-            secretId: getStringArg(args, "secretId"),
-            secretKey: getStringArg(args, "secretKey"),
-            region: getStringArg(args, "region"),
-            bucket: getStringArg(args, "bucket"),
-        });
-    } catch {
+    // 优先级：JSON-RPC args＋process.env > 配置文件（含 .cmtx/.env）
+    const credentials = await resolveUploadCredentials(args);
+    if (!credentials) {
         error(id, 4101, "Missing cloud credentials, set CMTX_ALIYUN_* or CMTX_TENCENT_* env vars");
         return;
     }

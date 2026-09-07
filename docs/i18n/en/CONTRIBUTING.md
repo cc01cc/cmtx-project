@@ -169,7 +169,7 @@ Version changes                     → packages/<pkg>/CHANGELOG.md
 - Core library: Markdown image processing and metadata operations
 - Architecture: regex-based unified architecture, focused on basic atomic operations
 - Features: multiple filter modes (sourceType/hostname/absolutePath/regex), multiple delete strategies (trash/move/hard-delete), comprehensive error handling
-- Output: dist directory, docs/api documentation
+- Output: dist directory, docs/typedoc documentation
 
 ### @cmtx/asset
 
@@ -177,7 +177,7 @@ Version changes                     → packages/<pkg>/CHANGELOG.md
 - Architecture: config builder pattern + adapter pattern
 - Features: global and per-file deduplication, smart renaming, safe recycling, exponential backoff retry, fallback strategy
 - Dependencies: @cmtx/core, @cmtx/storage, @cmtx/template
-- Output: dist directory, docs/api documentation
+- Output: dist directory, docs/typedoc documentation
 
 ### @cmtx/cli
 

@@ -13,6 +13,18 @@ lang: zh-Hans
 
 CMTX 项目使用 [@changesets/cli](https://github.com/changesets/changesets) 管理版本和发布流程，所有包遵循语义化版本（SemVer）规范。
 
+### 1.1. 版本约束
+
+**所有包必须保持 `0.x.x` 版本系列**，第一位（major）严禁 ≥ 1。CMTX 仍处于活跃开发阶段，在以下条件全部满足前不得发布 1.0.0：
+
+- 所有公开 API 经充分审查并确认稳定
+- 无 fail-open 式静默错误处理
+- 无桩函数（stub）provider 实现
+- 构造函数不执行业务逻辑或抛错
+- 经团队决策同意
+
+违反此约束的版本应立即撤回或标记 deprecated。
+
 ### 1.1. 适用范围
 
 **适用包列表：**
@@ -144,6 +156,15 @@ pnpm release:publish
 2. 验证构建产物
 3. 将各包发布到 NPM
 4. 创建并推送 Git tags
+
+> **实际行为（2026-09-06 实测）**：自定义 publish 脚本（`scripts/changeset-publish.mjs`）按包分发（`@cmtx/*` → `pnpm publish`，`cmtx-vscode` → `vsce publish`），**不会自动打 tag**。发布完成后需手动补 tag：
+>
+> ```bash
+> git tag @cmtx/storage@X.Y.Z   # 逐包，或一次列出全部
+> git push --follow-tags
+> ```
+>
+> 另外 `cmtx-vscode` 虽在 changeset 中，但扩展发布走独立火车（需要 `VSCE_TOKEN`）；无扩展变更时预期在 publish 阶段报错跳过，属正常，不是事故。
 
 ### 4.3. 一键执行（版本递增 + 发布）
 

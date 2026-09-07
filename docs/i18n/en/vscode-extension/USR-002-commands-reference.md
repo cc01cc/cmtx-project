@@ -1,5 +1,7 @@
 ---
 title: "Commands Reference"
+category: guide
+sidebar_group: "VS Code 扩展"
 lang: en
 ---
 

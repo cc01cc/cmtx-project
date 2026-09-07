@@ -1,5 +1,19 @@
 # @cmtx/core 更新日志 / Changelog
 
+## [0.4.1] - 2026-07-26
+
+### Changed
+
+- **js-yaml 升级**: 升级至 5.2.2，适配 API 变更（`quotingType` → `quoteStyle`），Frontmatter YAML 输出使用双引号保持一致
+- 移除 `@types/js-yaml` 依赖（js-yaml 5 已内置类型声明）
+
+---
+
+### Changed
+
+- **js-yaml Upgrade**: Upgraded to 5.2.2, adapted API changes (`quotingType` → `quoteStyle`), Frontmatter YAML now consistently outputs double quotes
+- Removed `@types/js-yaml` dependency (js-yaml 5 ships its own types)
+
 ## [0.4.0] - 2026-06-16
 
 ### Breaking Changes

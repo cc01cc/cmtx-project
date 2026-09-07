@@ -403,7 +403,7 @@ API 文档随代码变更动态更新：
 | 函数标记 `@deprecated` | 在 API 文档中标注 deprecated 并注明替代方案 | `api-review checklist` |
 | 包内 `@category` 重组 | 重新审核文件拆分方案 | — |
 
-**README 不要求同步 API 细节**—README 只展示代表性 API 和快速开始示例，完整的 API 参考以 `docs/api/` 下手写文档为准。
+**README 不要求同步 API 细节**—README 只展示代表性 API 和快速开始示例，完整的 API 参考以各包 `API-*.md` 手写文档为准。
 
 ## 6. LYJ 兼容性
 

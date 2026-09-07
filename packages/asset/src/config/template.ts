@@ -18,6 +18,9 @@ export const DEFAULT_CONFIG_TEMPLATE = `# yaml-language-server: $schema=./config
 
 version: v2
 
+# storages 是存储池；每个 key 是 storage ID。
+# default 只是默认 ID，不是 Provider。规则中的 useStorage 用来选择其中一个 ID。
+# adapter 才是实际存储类型：aliyun-oss | tencent-cos。
 storages:
   default:
     adapter: aliyun-oss
@@ -26,6 +29,14 @@ storages:
       bucket: "\${CMTX_ALIYUN_BUCKET}"
       accessKeyId: "\${CMTX_ALIYUN_ACCESS_KEY_ID}"
       accessKeySecret: "\${CMTX_ALIYUN_ACCESS_KEY_SECRET}"
+  # 第二个 Provider 请新增 storage ID，不要写进 default：
+  # tencent-cos:
+  #   adapter: tencent-cos
+  #   config:
+  #     region: ap-guangzhou
+  #     bucket: "\${CMTX_TENCENT_BUCKET}"
+  #     secretId: "\${CMTX_TENCENT_SECRET_ID}"
+  #     secretKey: "\${CMTX_TENCENT_SECRET_KEY}"
 
 presignedUrls:
   expire: 600
@@ -51,7 +62,7 @@ rules:
   upload-images:
     namingTemplate: "{name}.{ext}"
     conflictStrategy: skip
-    useStorage: default
+    useStorage: default     # 选择一个上传目标；改为 tencent-cos 即切换到第二个 Provider
     prefix: ""
     # domain: cdn.example.com  # 可选，上传后 URL 替换为此域名
   download-images:

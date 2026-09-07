@@ -5,7 +5,7 @@ export default defineConfig({
         index: "src/cli.ts",
         cli: "bin/cmtx.ts",
     },
-    format: ["esm", "cjs"],
+    format: ["esm"],
     dts: true,
     clean: true,
     platform: "node",

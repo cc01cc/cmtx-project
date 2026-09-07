@@ -93,6 +93,8 @@ NEXT_NUM=$(python3 .agents/skills/changeset-workflow/scripts/next-changeset-numb
 
 格式参考 changeset-workflow skill。
 
+**changeset 正文不要以 `- ` 开头**——`changeset version` 会为每条目自动加 bullet，正文自带 `- ` 会生成 `- - ` 双 bullet（2026-09-06 实测 3 处，需手动修复）。多条内容用正文内的续行缩进（两个空格）表达。
+
 **禁止直接编辑 CHANGELOG.md**——由 `changeset version` 自动生成 CHANGELOG 条目。
 
 ### 3.2. 确定受影响的包

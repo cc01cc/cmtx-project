@@ -1,5 +1,115 @@
 # @cmtx/asset 更新日志 / Changelog
 
+## [0.6.2] - 2026-09-07
+
+### Changed
+
+- **配置加载精修**：`loadFromFile` 环境变量只替换一次；实例 options 不再被 `.env` 解析器污染；缺失变量告警文案与实际行为一致（解析为空串）
+
+---
+
+### Changed
+
+- **Config loading refinements**: `loadFromFile` substitutes environment variables exactly once; instance options are no longer polluted by the `.env` resolver; the missing-variable warning now matches actual behavior (resolves to an empty string)
+
+## [0.6.1] - 2026-09-06
+
+### Patch Changes
+
+- 修复 Windows 路径处理：getObjectMeta 兼容 SDK v3 小写 headers；analyzeDirectory 引用去重与 glob 输出路径归一化，修复 orphan 误判；isUniqueId 的 glob pattern 分隔符归一化。
+- Updated dependencies
+  - @cmtx/storage@0.4.1
+
+## [0.6.0] - 2026-09-06
+
+### Minor Changes
+
+- aa52bed: 配置加载新增 `.env` 自动加载：加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时自动注入项目根 `.env` 与 `.cmtx/.env`，`process.env` 始终优先，配置中的 `${ENV_VAR}` 无需手动 `export`
+  - 移除遗留的 `.cmtxrc.json` 配置入口，`image delete` / `image cleanup` 统一改用 `@cmtx/asset/config` 的 `ConfigLoader`
+
+### Patch Changes
+
+- 安全升级 `cos-nodejs-sdk-v5` 至 3.0.0，移除旧 `request` / `fast-xml-parser` COS 依赖链；保留 `StorageAdapter` API，并覆盖 SDK v3 签名行为回归。
+  - 升级 optional `sharp` 至 0.35.x，修复旧 libvips 依赖审计风险。
+- Updated dependencies
+  - @cmtx/storage@0.4.0
+
+## [0.5.0] - 2026-08-22
+
+### Added
+
+- **Bundle Manifest 增强**：`pack` 补 `main_sha256`/`main_size` 与 `role`，`manifest` 序列化/解析支持新字段
+- **解包安全加固**：`unpack` 增加路径穿越防护（`..`/绝对路径/越界）与 SHA-256 校验、zip bomb 限额（`maxTotalSize` 50MiB / `maxAssetCount` 200）
+- **新增校验 API**：新增 `validateBundle`/`inspectBundle`（完整校验/仅预览），单一校验真相源（`validate.ts`）
+
+---
+
+### Added
+
+- **Bundle Manifest Enhancement**: `pack` now includes `main_sha256`/`main_size` and `role`, with manifest serialization/parsing support
+- **Unpack Hardening**: `unpack` adds path traversal protection (`..`/absolute/escaping) with SHA-256 verification and zip bomb limits (`maxTotalSize` 50MiB / `maxAssetCount` 200)
+- **New Validation APIs**: Added `validateBundle`/`inspectBundle` (full validation/preview only), single source of truth (`validate.ts`)
+
+## [0.4.2] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/storage` 至 0.2.1
+  此前不使用腾讯 COS 的消费方导入 `@cmtx/asset` 主入口（如 `checkUrlExists`）会因底层 `@cmtx/storage` 顶层静态 import `cos-nodejs-sdk-v5` 而崩溃，现已修复
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/storage` to 0.2.1
+  Consumers not using Tencent COS no longer crash when importing the `@cmtx/asset` main entry (e.g. `checkUrlExists`) due to the underlying `@cmtx/storage` top-level static import of `cos-nodejs-sdk-v5`
+
+## [0.4.1] - 2026-07-27
+
+### Added
+
+- **响应头暴露**: `UrlExistsResult` / `RemoteLinkResult` / `LinkCheckResult` 新增可选字段 `responseHeaders`、`redirected`、`finalUrl`，消费方可识别 CDN 限流、重定向循环等边缘场景
+
+### Fixed
+
+- **错误根因透传**: `checkUrlExists` / `checkRemoteLinks` / `checkLinks` 网络错误时返回完整 cause 链（如 `fetch failed: connect ECONNREFUSED 1.2.3.4:443`），不再仅有 `fetch failed`
+- **405/501 降级超时隔离**: GET 降级使用独立 AbortController，HEAD 耗时不再计入 GET 降级超时
+
+---
+
+### Added
+
+- **Response Headers Exposure**: New optional fields `responseHeaders`, `redirected`, `finalUrl` on `UrlExistsResult` / `RemoteLinkResult` / `LinkCheckResult` enable consumers to identify CDN rate limiting, redirect loops, etc.
+
+### Fixed
+
+- **Error Cause Propagation**: `checkUrlExists` / `checkRemoteLinks` / `checkLinks` now return the full cause chain on network errors (e.g., `fetch failed: connect ECONNREFUSED 1.2.3.4:443`) instead of just `fetch failed`
+- **Independent GET Fallback Timeout**: The 405/501 fallback GET uses its own `AbortController`; HEAD response time no longer reduces the GET timeout budget
+
+## [0.4.0] - 2026-07-26
+
+### Added
+
+- **配置解析统一**: 新增 `ConfigLoader.resolveStorageAdapter()` 方法，统一配置解析入口，替代各消费者（CLI/VS Code Extension/MCP Server）的内联实现
+- **新公开类型**: 新增 `ResolvedStorage` 和 `BatchConflictStrategy` 类型
+
+### Changed
+
+- **js-yaml 升级**: 升级至 5.2.2，适配 API 变更（`quotingType` → `quoteStyle`，`import yaml` → `import * as yaml`）
+- **移除 `@types/js-yaml`**: js-yaml 5 已内置类型声明，不再需要独立类型包
+
+---
+
+### Added
+
+- **Unified Config Resolution**: Added `ConfigLoader.resolveStorageAdapter()` method, replacing inline implementations across CLI, VS Code Extension, and MCP Server
+- **New Public Types**: Exported `ResolvedStorage` and `BatchConflictStrategy` types
+
+### Changed
+
+- **js-yaml Upgrade**: Upgraded to 5.2.2, adapted API changes (`quotingType` → `quoteStyle`, `import yaml` → `import * as yaml`)
+- **Removed `@types/js-yaml`**: js-yaml 5 ships its own type declarations
+
 ## [0.3.0] - 2026-07-01
 
 ### Added

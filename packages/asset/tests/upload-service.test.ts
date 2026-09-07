@@ -23,7 +23,7 @@ describe("UploadService", () => {
                 adapter: createMockAdapter(),
                 prefix: "blog/",
                 namingTemplate: "{name}.{ext}",
-                conflictStrategy: "rename",
+                conflictStrategy: { type: "replace-all" },
                 domain: "cdn.example.com",
             });
             expect(service.id).toBe("upload");

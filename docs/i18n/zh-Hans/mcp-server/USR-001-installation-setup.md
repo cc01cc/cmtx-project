@@ -1,7 +1,7 @@
 ---
 title: "安装与设置"
 category: guide
-group: "AI Agent（MCP）"
+sidebar_group: "AI Agent（MCP）"
 sidebar_order: 10
 lang: zh-Hans
 ---

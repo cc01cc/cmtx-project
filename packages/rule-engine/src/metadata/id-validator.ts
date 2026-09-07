@@ -86,8 +86,9 @@ export async function isUniqueId(
     const normalizedNewId = caseSensitive ? newId : newId.toLowerCase();
 
     try {
-        // 使用 glob 查找匹配模式的文件
-        const files = await glob(globPattern);
+        // Windows 下调用方常传入 path.join() 拼出的反斜杠绝对路径；反斜杠在 glob 中是转义符，
+        // 会导致永远匹配不到文件。统一转正斜杠后再匹配（tinyglobby 在 Windows 支持正斜杠绝对路径）。
+        const files = await glob(globPattern.replace(/\\/g, "/"));
 
         if (files.length === 0) {
             // 没有找到匹配的文件，ID 唯一

@@ -21,6 +21,7 @@ import type { FileRefReplaceOp } from "@cmtx/core";
 import { ZipArchive } from "archiver";
 import {
     computeSha256,
+    computeSha256FromString,
     getFileSize,
     guessMime,
     generateManifest,
@@ -29,6 +30,10 @@ import {
 import type { ManifestEntry, PackOptions, PackResult } from "./types.js";
 
 const FRONTMATTER_RE = /^---\r?\n[\s\S]*?\r?\n---\r?\n?/;
+
+function inferRole(mime: string): string {
+    return mime.startsWith("image/") ? "image" : "attachment";
+}
 
 export async function pack(markdownPath: string, options?: PackOptions): Promise<PackResult> {
     const absMd = resolve(markdownPath);
@@ -66,13 +71,15 @@ export async function pack(markdownPath: string, options?: PackOptions): Promise
 
         const relToMd = relative(mdDir, absAsset).split("\\").join("/");
         const zipAssetPath = relToMd.startsWith(".") ? relToMd : `./${relToMd}`;
+        const mime = guessMime(absAsset);
 
         entries.push({
             path: zipAssetPath,
             originalPath: ref.src,
             hash: computeSha256(absAsset),
             size: getFileSize(absAsset),
-            mime: guessMime(absAsset),
+            mime,
+            role: inferRole(mime),
         });
 
         if (ref.src !== zipAssetPath) {
@@ -90,7 +97,9 @@ export async function pack(markdownPath: string, options?: PackOptions): Promise
         packedMd = replaceFileRefs(mdContent, rewriteOps).newText;
     }
 
-    const manifest = generateManifest("index.md", entries);
+    const mainSha256 = computeSha256FromString(packedMd);
+    const mainSize = Buffer.byteLength(packedMd, "utf-8");
+    const manifest = generateManifest("index.md", entries, { mainSha256, mainSize });
     const manifestYaml = serializeManifest(manifest);
 
     const baseName = absMd.replace(/\.[^.]+$/, "");

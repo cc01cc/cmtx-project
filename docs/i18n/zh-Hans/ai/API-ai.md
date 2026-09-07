@@ -163,6 +163,5 @@ Slug 使用专用的系统提示词，要求模型仅输出 Slug 本身，不输
 
 ## 6. 参考
 
-- 完整类型定义请查阅 [TypeDoc 生成的参考文档](../README.md)
 - 源码：[GitHub - packages/ai](https://github.com/cc01cc/cmtx-project/tree/main/packages/ai)
 - Vercel AI SDK：[ai-sdk](https://github.com/vercel/ai)

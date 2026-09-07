@@ -218,24 +218,20 @@ Even with all code in a single file, the `winston` logging library's dependency 
 **Solution**: Use dynamic `import()` to lazily initialize the Logger, avoiding dependency chain triggering at startup:
 
 ```typescript
-// extension.ts — Lazy load Logger
-let loggerInitialized = false;
-async function ensureLoggerInitialized(): Promise<void> {
-    if (loggerInitialized) return;
-    try {
-        const { initLogger } = await import("@cmtx/core");
-        initLogger({ silent: false });
-        loggerInitialized = true;
-    } catch (error) {
-        console.warn(
-            "Failed to initialize file logger:",
-            error instanceof Error ? error.message : String(error),
-        );
+// extension.ts — Lazy load Logger (core only provides the Logger interface + defaults; the app injects its own logger)
+import type { Logger } from "@cmtx/core";
+
+let logger: Logger | undefined;
+async function getLogger(): Promise<Logger> {
+    if (!logger) {
+        const { consoleLogger } = await import("@cmtx/core");
+        logger = consoleLogger;
     }
+    return logger;
 }
 
 export async function activate(context: vscode.ExtensionContext) {
-    ensureLoggerInitialized().catch(() => { /* non-blocking */ });
+    (await getLogger()).info("activate");
     // ... rest of initialization
 }
 ```
@@ -310,14 +306,17 @@ ls -lh packages/vscode-extension/dist/
 ### 5.3. Package
 
 ```bash
-# Standard packaging
+# Standard packaging (default variant)
 pnpm -F cmtx-vscode package
 
-# Stable version packaging
-pnpm -F cmtx-vscode package:stable
+# Production packaging
+pnpm -F cmtx-vscode package:prod
 
-# Pre-release version packaging
-pnpm -F cmtx-vscode package:pre-release
+# Pre-release packaging
+pnpm -F cmtx-vscode package:prerelease
+
+# Dev packaging (timestamped)
+pnpm -F cmtx-vscode package:dev
 ```
 
 ### 5.4. Verify VSIX
@@ -366,10 +365,10 @@ vsce publish --no-dependencies
     "scripts": {
         "build": "tsdown",
         "package": "pnpm run build && node scripts/package.mjs",
-        "package:stable": "pnpm run build && node scripts/package.mjs stable",
-        "package:pre-release": "pnpm run build && node scripts/package.mjs prerelease",
-        "publish:pre-release": "vsce publish --no-dependencies --pre-release",
-        "publish:stable": "vsce publish --no-dependencies"
+        "package": "pnpm run build && node scripts/package.mjs",
+        "package:dev": "pnpm run build && node scripts/package.mjs dev",
+        "package:prod": "pnpm run build && node scripts/package.mjs prod",
+        "package:prerelease": "pnpm run build && node scripts/package.mjs prerelease"
     }
 }
 ```

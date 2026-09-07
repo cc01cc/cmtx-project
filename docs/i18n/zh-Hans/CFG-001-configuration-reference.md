@@ -32,6 +32,8 @@ lang: zh-Hans
 | `CMTX_TENCENT_BUCKET` | 是 | - | COS Bucket（格式 `bucketname-appid`） |
 | `CMTX_TENCENT_REGION` | 否 | `ap-guangzhou` | COS 地域 |
 
+> **凭证值格式**：SecretId/SecretKey/AccessKey 的值只填纯密钥字符串，不要带 `SecretId:`/`SecretKey:` 标签前缀（腾讯云控制台复制时易混入）。带前缀的值会导致 COS API 返回 403 `InvalidAccessKeyId`（2026-09-06 实测）。
+
 ### 1.3. AI Provider
 
 | 变量名 | 必填 | 说明 |
@@ -43,7 +45,47 @@ lang: zh-Hans
 
 | 变量名 | 必填 | 说明 |
 |--------|------|------|
-| `CMTX_FBE_KEY` | 否 | ID 生成时的 FPE 加密密钥（`frontmatter-id.ff1.encryptionKey` 默认值）|
+| `CMTX_FBE_KEY` | 否 | ID 生成时的 FPE 加密密钥（`frontmatter-id.ff1.encryptionKey` 默认值） |
+
+### 1.5. `.env` 自动加载
+
+CMTX 在加载 `cmtx.config.yaml` / `.cmtx/config.yaml` 时，**自动读取**同项目下的 `.env` 文件，使配置中的 `${ENV_VAR}` 无需手动 `export` 即可解析。该能力由统一配置组件 `@cmtx/asset/config` 提供，CLI 与 VS Code 扩展共用。
+
+**加载位置**（按"父目录先、配置目录后"合并，后者覆盖前者）：
+
+1. 当配置文件位于 `.cmtx/` 目录时：`<.cmtx 父目录>/.env`
+2. `<配置所在目录>/.env`（如 `.cmtx/.env`，或根目录 `cmtx.config.yaml` 同目录）
+
+**优先级**（高 → 低）：
+
+```
+process.env（Shell/CI 注入）  >  .cmtx/.env  >  项目根 .env  >  ${VAR:-default} 默认值 / 告警
+```
+
+即 `.env` 文件仅作为回退，绝不会覆盖已存在于 `process.env` 的变量。
+
+**语法支持**：`#` 注释与空行；可选 `export ` 前缀；`KEY=VALUE`；可选双引号包裹（自动剥离）；`KEY=`（空值）。不支持行内注释与值内 `${VAR}` 二次展开。
+
+> **安全提示**：`.env` 含明文凭证，请确保已被 `.gitignore` 忽略，切勿提交到仓库。
+
+### 1.6. `.env` 适用矩阵（各调用路径）
+
+`.env` 只在“配置文件加载链路”内有效。凡不经过 `ConfigLoader` 的路径，只能靠 CLI 参数与 `process.env`：
+
+| 调用路径 | 配置文件 | `.env` 生效 | 凭证来源（优先级高→低） |
+|---------|---------|-----------|----------------------|
+| CLI（有配置文件，含自动发现） | ✅ | ✅ | CLI 显式参数 > `process.env` > `.cmtx/.env` > 项目根 `.env` > `${VAR:-default}` |
+| CLI（无配置文件回退） | ❌ | ❌ | CLI 参数（`--provider/--region/--bucket`）> 对应 `process.env`（含 `SOURCE_*/TARGET_*` 双端变量） |
+| MCP `upload` 相关工具 | 有文件则 ✅ | 有文件则 ✅ | JSON-RPC args > `process.env` > 配置文件（含 `.env`） |
+| MCP transfer 工具 | ❌ | ❌ | args > `SOURCE_*/TARGET_*` 环境变量 |
+| VSCode 扩展 | ✅（工作区 `.cmtx/config.yaml`） | ✅ | 同 CLI 有配置文件行 |
+| 集成测试 | ❌（读 `TEST_CMTX_*`） | ❌ | `TEST_CMTX_*` 环境变量或 `tests/integration/config.jsonc` |
+
+注意：
+
+- `--provider` 仅在无配置文件回退分支有效；有配置文件时以文件 `adapter` 为准。
+- `createCredentials(provider, config)`（`@cmtx/storage` 库直用）的回退顺序为：显式 `config` 字段 > `process.env.CMTX_*`；它不读任何 `.env` 文件。
+- 未设置且无默认值的 `${VAR}` 解析为空串，随后报“缺少…凭证”错误并指引变量名（fail fast，不会把占位符原文当凭证发出）。
 
 ## 2. 凭证解析流程
 
@@ -62,6 +104,15 @@ lang: zh-Hans
 > 以下 YAML 展示每个 section 内部的默认值。顶级可选 section（`presignedUrls`、`rules`、`presets`）整块不配置时对应功能关闭。
 > 运行 `cmtx config init` 生成的模板仅包含必要配置，不在此模板中的字段不会丢失默认行为。
 
+### 存储池先看这四个概念
+
+- `storages` 是一个“存储池”，每个子项的 key 是 **storage ID**，例如 `default`、`blog-oss`、`tencent-cos`。
+- `adapter` 是实际的云存储类型，目前支持 `aliyun-oss` 和 `tencent-cos`。
+- `default` 只是约定俗成的 storage ID，不是 Provider，也不是特殊云厂商。未填写 `useStorage` 的上传规则会回退到 `default`。
+- 多个 Provider 不是写在同一个 `default` 里面，而是定义多个 storage ID，再由规则的 `useStorage` 选择。
+
+当前 YAML 文件应以 `adapter` 为唯一有效的存储类型字段；不要额外写 `provider`。类型中的 `provider?` 是兼容性提示字段，当前 YAML loader 不保留它，实际运行仍由 `adapter` 决定。
+
 ```yaml
 # yaml-language-server: $schema=./config.schema.json
 version: v2                       # 配置版本（当前为 v2）
@@ -70,14 +121,22 @@ version: v2                       # 配置版本（当前为 v2）
 # 存储池（必需）
 # ============================
 storages:
-  default:                        # 存储 ID，可自定义；rules.upload-images.useStorage 引用此 ID
-    adapter: aliyun-oss           # aliyun-oss | tencent-cos
-    provider: aliyun-oss          # 可选，存储提供商提示
+  default:                        # storage ID；默认规则会引用它，可改名但需同步 useStorage
+    adapter: aliyun-oss           # 实际 Provider：aliyun-oss | tencent-cos
     config:
       region: oss-cn-hangzhou     # 地域（如 oss-cn-hangzhou、ap-guangzhou）
       bucket: "${CMTX_ALIYUN_BUCKET}"          # Bucket 名称；支持环境变量引用
       accessKeyId: "${CMTX_ALIYUN_ACCESS_KEY_ID}"
       accessKeySecret: "${CMTX_ALIYUN_ACCESS_KEY_SECRET}"
+
+  # 第二个存储只是候选配置；只有规则显式 useStorage: tencent-cos 时才会使用
+  # tencent-cos:
+  #   adapter: tencent-cos
+  #   config:
+  #     region: ap-guangzhou
+  #     bucket: "${CMTX_TENCENT_BUCKET}"
+  #     secretId: "${CMTX_TENCENT_SECRET_ID}"
+  #     secretKey: "${CMTX_TENCENT_SECRET_KEY}"
 
 # ============================
 # 预签名 URL 配置（可选，整块不配置则禁用预签名功能）
@@ -89,7 +148,7 @@ presignedUrls:
   imageFormat: all                # 处理的图片格式范围：markdown | html | all
   domains:                        # 需要签名处理的域名列表
     - domain: example.com         # 域名，默认 example.com
-      useStorage: default         # 引用 storages 中的配置（必填）
+       useStorage: default         # 引用 storages 中的 storage ID（必填）
       forceHttps: false           # 强制使用 HTTPS 生成预签名 URL
 
 # ============================
@@ -131,7 +190,7 @@ rules:
     namingTemplate: "{timestamp}-{name}.{ext}"  # 远程文件命名模板
     auto: false                   # 是否自动上传（监听文件变更）
     conflictStrategy: skip        # 冲突策略：skip（跳过，保留远程）| overwrite（覆盖为本地）
-    useStorage: default           # 引用 storages 中的哪个存储配置
+     useStorage: default           # 选择一个上传目标 storage ID；一次运行不会自动混用多个 Provider
     prefix: ""                    # 远程路径前缀，如 blog/images/
     domain: ""                    # 自定义域名（可选），上传后 URL 替换为此域名，如 cdn.example.com
     replace:                      # 字段替换模板（上传后修改图片引用属性）
@@ -228,7 +287,7 @@ rules:
 
   # 图片下载（可选，整块不配置则禁用下载功能）
   download-images:
-    useStorage: default           # 引用 storages 中的哪个存储配置
+     useStorage: default           # 默认下载/私有存储 adapter；可用 domains 做按域名匹配
     namingTemplate: "{name}.{ext}" # 本地保存命名模板
     concurrency: 5                # 并发下载数
     overwrite: false              # 是否覆盖已存在文件
@@ -260,7 +319,7 @@ rules:
     targetStorage:                # 目标存储配置
       useStorage: default         # 引用 storages 中的配置
       domain: ""                  # 自定义域名（可选），转移后 URL 替换为此域名
-    sourceStorages:               # 源存储列表（可选，多源匹配）
+     sourceStorages:               # 源存储列表（可选，按 URL 域名匹配；当前 TransferService 部分路径仍使用首个 source）
       # - domain: old-cdn.example.com  # 源 URL 域名（用于匹配）
       #   useStorage: source-1          # 引用 storages 中的配置
     namingTemplate: "{name}.{ext}" # 目标存储命名模板

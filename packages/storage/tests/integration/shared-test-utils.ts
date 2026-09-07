@@ -99,18 +99,20 @@ function collectStorageConfig(): { config: TestConfig | null; errors: string[] }
     const config: TestConfig = {
         aliyun: {
             enabled: aliyunEnabled,
-            accessKeyId: aliyunEnabled ? aliyunEnv.values.CMTX_ALIYUN_ACCESS_KEY_ID : "",
-            accessKeySecret: aliyunEnabled ? aliyunEnv.values.CMTX_ALIYUN_ACCESS_KEY_SECRET : "",
+            accessKeyId: aliyunEnabled ? aliyunEnv.values.TEST_CMTX_ALIYUN_ACCESS_KEY_ID : "",
+            accessKeySecret: aliyunEnabled
+                ? aliyunEnv.values.TEST_CMTX_ALIYUN_ACCESS_KEY_SECRET
+                : "",
             region: process.env.TEST_CMTX_ALIYUN_REGION || "oss-cn-hangzhou",
-            bucket: aliyunEnabled ? aliyunEnv.values.CMTX_ALIYUN_BUCKET : "",
+            bucket: aliyunEnabled ? aliyunEnv.values.TEST_CMTX_ALIYUN_BUCKET : "",
             testPrefix,
         },
         tencent: {
             enabled: tencentEnabled,
-            secretId: tencentEnabled ? tencentEnv.values.CMTX_TENCENT_SECRET_ID : "",
-            secretKey: tencentEnabled ? tencentEnv.values.CMTX_TENCENT_SECRET_KEY : "",
+            secretId: tencentEnabled ? tencentEnv.values.TEST_CMTX_TENCENT_SECRET_ID : "",
+            secretKey: tencentEnabled ? tencentEnv.values.TEST_CMTX_TENCENT_SECRET_KEY : "",
             region: process.env.TEST_CMTX_TENCENT_REGION || "ap-guangzhou",
-            bucket: tencentEnabled ? tencentEnv.values.CMTX_TENCENT_BUCKET : "",
+            bucket: tencentEnabled ? tencentEnv.values.TEST_CMTX_TENCENT_BUCKET : "",
             testPrefix,
         },
     };
@@ -135,7 +137,7 @@ export function loadTestConfig(): TestConfig {
     if (!existsSync(CONFIG_PATH)) {
         throw new Error(
             `Test config not found: ${CONFIG_PATH}\n` +
-                `Set environment variables (CMTX_ALIYUN_ACCESS_KEY_ID, etc.) ` +
+                `Set environment variables (TEST_CMTX_ALIYUN_ACCESS_KEY_ID, etc.) ` +
                 `or copy tests/integration/config.example.jsonc to config.jsonc and fill in credentials.`,
         );
     }

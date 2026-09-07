@@ -38,8 +38,7 @@ describe("presignedUrlPlugin", () => {
         expect(result).toContain('src="https://example.com/image.png"');
     });
 
-    // TODO: Fix this test - the plugin logic needs to be adjusted for markdown images
-    it.skip("should use getSignedUrl when domain matches", () => {
+    it("should use getSignedUrl when domain matches", () => {
         const md = new MarkdownIt();
         const signedUrl = "https://example.com/signed-image.png?token=abc";
         const getSignedUrl = vi.fn().mockReturnValue(signedUrl);

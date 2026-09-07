@@ -13,7 +13,7 @@ lang: zh-Hans
 
 Node.js 适配器，为 `@cmtx/markdown-it-presigned-url` 插件接入云存储预签名 URL 生成。内置缓存管理，支持阿里云 OSS。
 
-> 完整 API 文档：`pnpm run docs`（生成于 `docs/api/`）
+> 完整 API 文档：`pnpm run docs`（生成于 `docs/typedoc/`）
 
 ## 1. 安装
 

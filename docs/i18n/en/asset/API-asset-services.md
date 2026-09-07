@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/asset - Service Layer"
+category: api
+sidebar_order: 21
+sidebar_group: "@cmtx/asset"
 lang: en
 package: "@cmtx/asset"
 module: services
@@ -78,6 +81,36 @@ interface Service<TConfig = unknown> {
 | `id` | `string` | Service unique identifier |
 | `initialize?` | `(config: TConfig) => void \| Promise<void>` | Initialization (optional) |
 | `dispose?` | `() => void \| Promise<void>` | Disposal (optional) |
+
+### 3.2. FileService
+
+Unified file-system entry (read file → core plain-text processing → write back), created by `createFileService`.
+
+```ts
+function createFileService(config?: FileServiceConfig & { accessor?: FileAccessor }): FileService
+```
+
+| Method | Signature | Description |
+|:------|:------|:------|
+| `filterImagesFromFile` | `(fileAbsPath: string) => Promise<...>` | Read a file and filter images |
+| `filterRefsFromFile` | `(fileAbsPath: string) => Promise<...>` | Read a file and filter all file references |
+| `filterImagesFromDirectory` | `(dirAbsPath: string) => Promise<...>` | Batch-filter a directory |
+| `replaceImagesInFile` | `(fileAbsPath: string, replaceOptions: ReplaceOptions[]) => Promise<FileReplaceResult>` | Replace image references in a file and write back |
+| `replaceImagesInDirectory` | `(dirAbsPath: string, replaceOptions: ReplaceOptions[], scanOptions?) => Promise<...>` | Batch-replace a directory |
+| `scanDirectory` | `(dirAbsPath: string, options?: DirectoryScanOptions) => Promise<string[]>` | Scan a directory, return Markdown file paths |
+| `deleteLocalImage` | `(filePath: string, options: DeleteFileOptions) => Promise<DeleteFileResult>` | Delete a local image (trash/move/hard-delete) |
+| `deleteLocalImageSafely` | `(imgAbsPath: string, rootAbsPath: string, options: DeleteFileOptions) => Promise<...>` | Reference-check before deleting |
+
+`FileAccessor` / `FsFileAccessor` is the file I/O abstraction (default local-filesystem implementation, injectable).
+
+| Class | Description |
+|:------|:------|
+| `FileAccessor` | File I/O abstraction interface |
+| `FsFileAccessor` | Default local-filesystem implementation |
+
+```ts
+function createFileService(config?: FileServiceConfig & { accessor?: FileAccessor }): FileService
+```
 
 ## 4. Upload Service
 
@@ -158,6 +191,20 @@ const service = createUploadService({
 const result = await service.uploadImagesInDocument(markdown, '/path/to/article.md')
 console.log(`Uploaded ${result.uploaded} images`)
 ```
+
+#### Low-Level Batch Functions (`@cmtx/asset/upload` subpath)
+
+```ts
+function batchUploadImages(sources: UploadSource[], config: BatchUploadConfig): Promise<BatchUploadResult>
+function matchesToSources(matches: FileRef[], baseDir: string): UploadSource[]
+function renderReplacementText(image: ImageMatch, cloudResult: { cloudUrl: string; variables: Record<string, string> }, replaceOptions?: { fields: Record<string, string>; context?: Record<string, string> }, imageFormat?: "markdown" | "html"): string
+```
+
+| Function | Description |
+|:------|:------|
+| `batchUploadImages` | Batch upload (per-batch content dedup), called internally by `UploadService` |
+| `matchesToSources` | Convert image matches to upload sources |
+| `renderReplacementText` | Render replaced reference text from field templates |
 
 ## 5. Download Service
 
@@ -321,6 +368,19 @@ const result = await service.transferImages(markdown, '/path/to/article.md')
 console.log(`Transferred ${result.transferred} images`)
 ```
 
+#### Low-Level Transfer Functions (`@cmtx/asset/transfer` subpath)
+
+```ts
+function createTransferManager(config: InternalTransferConfig): TransferManager
+function transferRemoteImages(filePath: string, config: InternalTransferConfig): Promise<TransferResult>
+```
+
+| Function/Class | Description |
+|:------|:------|
+| `createTransferManager` | Create a transfer manager (internal config) |
+| `transferRemoteImages` | Single-file transfer convenience (creates a manager internally) |
+| `TransferConfigBuilder` | Chain-build `TransferConfig` (`.source()` / `.target()` / `.build()`) |
+
 ## 7. Delete Service
 
 ### 7.1. DeleteService
@@ -415,7 +475,21 @@ const pruneResult = await service.pruneDirectory('./images/', {
 console.log(`Pruned ${pruneResult.deletedCount} orphan images, freed ${pruneResult.freedSize} bytes`)
 ```
 
-## 8. IdGenerator
+## 8. Image Compression (`@cmtx/asset/compress` subpath, requires `sharp`)
+
+```ts
+function compressBuffer(inputBuffer: Buffer, options?: CompressImageOptions, inputFormat?: string): Promise<Buffer>
+function compressFile(filePath: string, options?: CompressImageOptions): Promise<CompressImageResult>
+function compressImages(filePaths: string[], options?: CompressImageOptions): Promise<CompressImageResult[]>
+```
+
+| Function | Description |
+|:------|:------|
+| `compressBuffer` | Compress an in-memory image buffer (JPEG/PNG/WebP/AVIF) |
+| `compressFile` | Compress a single image file (skips inapplicable files) |
+| `compressImages` | Compress multiple image files |
+
+## 9. IdGenerator
 
 Multi-strategy ID generator, supporting slug, UUID, hash, and FF1 format-preserving encryption.
 
@@ -452,16 +526,61 @@ gen.generate('slug', 'My Document Title')  // 'My-Document-Titl'
 gen.generate('uuid')                        // '550e8400-...'
 ```
 
-## 9. References
+## 10. Pack & Validate (Bundle, `@cmtx/asset/pack` subpath)
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
-- Source code: [GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)
+### 11.1. pack / unpack
 
-## 10. Link Accessibility Detection (Link Check)
+```typescript
+import { pack, unpack } from "@cmtx/asset/pack";
+
+const { zipPath, manifest } = await pack("./article.md", { outputPath: "./article.zip" });
+await unpack("./article.zip", { outputDir: "./restored/" });
+```
+
+| Function | Description |
+|:------|:------|
+| `pack(input, options?)` | Pack a self-contained Markdown zip (`index.md` + `.manifest.yaml` + `assets/`) |
+| `unpack(zipPath, options?)` | Unpack a zip to a directory |
+
+### 11.2. generateManifest / serializeManifest / parseManifest
+
+```typescript
+import { generateManifest, serializeManifest, parseManifest } from "@cmtx/asset/pack";
+
+const manifest = generateManifest("index.md", entries);
+const yaml = serializeManifest(manifest);
+const back = parseManifest(yaml);
+```
+
+| Function | Signature | Description |
+|:------|:------|:------|
+| `generateManifest` | `(main: string, entries: ManifestEntry[], opts?) => Manifest` | Build a manifest object |
+| `serializeManifest` | `(manifest: Manifest) => string` | Serialize to YAML text |
+| `parseManifest` | `(content: string) => Manifest` | Parse YAML text back to a manifest |
+| `guessMime` | `(filePath: string) => string` | Guess MIME by extension (`application/octet-stream` when unknown) |
+| `computeSha256` | `(filePath: string) => string` | File SHA-256 (`sha256:hex`) |
+| `computeSha256FromString` | `(content: string \| Buffer) => string` | SHA-256 of a string/Buffer |
+| `getFileSize` | `(filePath: string) => number` | File size in bytes |
+
+### 11.3. validateBundle / inspectBundle
+
+```typescript
+import { validateBundle, inspectBundle } from "@cmtx/asset/pack";
+
+const { manifest } = await inspectBundle(zipPath); // manifest only, no hash check
+await validateBundle(zipPath, { maxTotalSize: 50 * 1024 * 1024, verifyHash: true });
+```
+
+| Function | Signature | Description |
+|:------|:------|:------|
+| `inspectBundle` | `(zipPath: string) => Promise<InspectResult>` | Manifest only, no hash check |
+| `validateBundle` | `(zipPath: string, options?: ValidateOptions) => Promise<ValidateResult>` | Full validation (traversal/limits/hash/size) |
+
+## 11. Link Accessibility Detection (Link Check)
 
 > Added in SPRINT-020. Detects accessibility of remote HTTP links and existence of local file paths.
 
-### 10.1. Quick Start
+### 11.1. Quick Start
 
 ```typescript
 import {
@@ -502,7 +621,7 @@ const urlResult = await checkUrlExists('https://example.com/image.png')
 console.log(urlResult.exists) // true/false
 ```
 
-### 10.2. checkLinks
+### 11.2. checkLinks
 
 Extract all links from text and detect accessibility (top-level unified API).
 
@@ -552,7 +671,7 @@ function checkLinks(
 | `localMissingCount` | `number` | Missing local files |
 | `results` | `LinkCheckResult[]` | Individual link check results |
 
-### 10.3. checkRemoteLinks
+### 11.3. checkRemoteLinks
 
 Batch detect accessibility of remote HTTP links.
 
@@ -577,7 +696,7 @@ Extends `CheckUrlExistsOptions`, additionally supports:
 | `concurrency?` | `number` | `5` | Concurrency |
 | `continueOnError?` | `boolean` | `true` | Whether to continue on single URL failure |
 
-### 10.4. checkLocalLinks
+### 11.4. checkLocalLinks
 
 Check whether local file paths exist.
 
@@ -603,7 +722,7 @@ function checkLocalLinks(
 | `resolveAnchors?` | `boolean` | Whether to resolve same-document heading anchors (`#anchor`) |
 | `sourceText?` | `string` | Source text: needed to extract heading slugs for anchor resolution |
 
-### 10.5. extractLinks
+### 11.5. extractLinks
 
 Extract all links from text, separated by remote/local.
 
@@ -637,7 +756,7 @@ function extractLinks(
 | `remote` | `string[]` | Remote URL list (http/https) |
 | `local` | `string[]` | Local path list |
 
-### 10.6. checkUrlExists
+### 11.6. checkUrlExists
 
 Check whether a single URL exists.
 
@@ -673,3 +792,7 @@ function checkUrlExists(
 #### Automatic Fallback Strategy
 
 `checkUrlExists` uses HTTP HEAD requests to detect URL accessibility. When the server does not support HEAD (returns 405 or 501), it automatically falls back to a GET request with `Range: bytes=0-0` header to avoid downloading the full response body.
+
+## 12. References
+
+- Source code: [GitHub - packages/asset](https://github.com/cc01cc/cmtx-project/tree/main/packages/asset)

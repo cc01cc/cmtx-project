@@ -99,6 +99,13 @@ DEFAULT_CONFIG (packages/asset/src/config/types.ts)
    - `--config` 指定的文件不存在 → 抛出错误
    - 未指定且配置不存在 → graceful fallback 到 `DEFAULT_CONFIG`
 5. **参数合并**：CLI 参数覆盖配置文件值，配置文件值覆盖 `DEFAULT_CONFIG`
+6. **`.env` 自动加载**：`ConfigLoader.loadFromFile` 在加载配置时自动注入项目根 `.env` 与 `.cmtx/.env`（`process.env` 始终优先），配置中的 `${ENV_VAR}` 无需手动 `export`。除测试外不要直接调用 `loadConfigFromFile` 便捷函数。
+
+### 配置发现路径
+
+未指定 `--config` 时，`findDefaultConfig()` 自当前目录向上 10 层查找 **`cmtx.config.yaml`** 或 **`.cmtx/config.yaml`**。
+
+> **弃用提醒**：旧的 `.cmtxrc.json`（及 `~/.cmtxrc.json`、`/etc/cmtx/.cmtxrc.json`）入口已移除，统一使用上述 YAML 配置。
 
 ### 参考实现
 

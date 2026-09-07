@@ -22,6 +22,8 @@
 
 // ==================== 配置加载器 ====================
 export { ConfigLoader, loadConfigFromFile, loadConfigFromString } from "./loader.js";
+// ==================== .env 自动加载 ====================
+export { loadEnvForConfig, parseEnvFile } from "./dotenv.js";
 // ==================== 配置模板 ====================
 export { generateDefaultConfig } from "./template.js";
 // ==================== 配置类型 ====================
@@ -35,6 +37,8 @@ export type {
     CmtxStorageConfig,
     PresetConfig,
     ReplaceConfig,
+    ResolvedStorage,
+    BatchConflictStrategy,
 } from "./types.js";
 // ==================== 预签名 URL 解析器 ====================
 export {

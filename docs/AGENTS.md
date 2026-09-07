@@ -11,13 +11,15 @@
 | 条目 | 来源 | 说明 |
 |------|------|------|
 | `AGENTS.md` | 手动维护 | 本文档，目录规范说明 |
- | `i18n/` | 手动维护 | 多语言文档（zh-Hans, en） |
+| `INDEX.md` | 手动维护（PLAN-249 M1 治理骨架） | 根级总索引：文件清单、类型、状态、canonical 归属、真相源 |
+| `i18n/` | 手动维护 | 多语言文档（zh-Hans, en） |
 
 ## 目录结构
 
 ```
 docs/
 ├── AGENTS.md        # 本文档
+├── INDEX.md         # 根级总索引（M1 治理骨架，手动维护）
 ├── i18n/            # 多语言文档
 │   ├── zh-Hans/     # 主语言（所有内容的源）
 │   │   ├── AGENTS.md
@@ -60,6 +62,7 @@ DEV 文档使用 `DEV-NNN-slug.md` 格式，编号在所有 `i18n/` 子目录中
 | DEV-013 | `DEV-013-api-conventions.md` | API 设计规范 |
 | DEV-014 | `DEV-014-testing-strategy.md` | 测试策略与覆盖率标准 |
 | DEV-015 | `DEV-015-logging.md` | 日志系统（原 DEV-012-logging） |
+| DEV-016 | `DEV-016-lyj-sidebar-order.md` | LYJ sidebar_order 与文档编号管理 |
 
 ## 其他文档
 
@@ -76,7 +79,7 @@ DEV 文档使用 `DEV-NNN-slug.md` 格式，编号在所有 `i18n/` 子目录中
 
 ## 禁止行为
 
-- `[FAIL]` 禁止在 `docs/` 根目录直接放置 `.md` 文件（`AGENTS.md` 除外）
+- `[FAIL]` 禁止在 `docs/` 根目录直接放置 `.md` 文件（`AGENTS.md`、`INDEX.md` 除外）
 - `[FAIL]` 禁止手动编辑 `docs/typedoc/` 目录下的文件
 - `[FAIL]` 禁止在 `docs/` 根目录创建新目录（除非与 `i18n/` 同级的新语言文档集）
 - `[FAIL]` 禁止文档内部链接逃逸出 `docs/` 目录（所有链接必须解析到 `docs/` 下的文件）

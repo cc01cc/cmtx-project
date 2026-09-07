@@ -12,7 +12,7 @@ skip_doc_render: true
 
 CMTX AI 能力包 — Slug 生成、内容校验、Agent 编排（集成 Vercel AI SDK）。
 
-> 完整 API 文档：`pnpm run docs`（生成于 `docs/api/`）
+> 完整 API 文档：`pnpm run docs`（生成于 `docs/typedoc/`）
 
 ## 安装
 

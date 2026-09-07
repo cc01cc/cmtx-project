@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderReplacementText } from "../src/upload/batch-upload.js";
 import type { ImageMatch } from "@cmtx/core";
@@ -8,7 +9,8 @@ function makeImageMatch(overrides?: Partial<ImageMatch>): ImageMatch {
         src: "./images/photo.png",
         alt: "Photo",
         raw: "![Photo](./images/photo.png)",
-        syntax: "markdown",
+        syntax: "md",
+        refType: "image",
         title: undefined,
         width: undefined,
         height: undefined,
@@ -126,6 +128,8 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: `data:image/gif;base64,${gifBase64}`,
                 alt: "GIF",
                 raw: `![GIF](data:image/gif;base64,${gifBase64})`,
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");
@@ -144,6 +148,8 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: "data:image/png;base64,!!!invalid-base64!!!",
                 alt: "Bad",
                 raw: "![Bad](data:image/png;base64,!!!invalid-base64!!!)",
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");
@@ -159,13 +165,15 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: "/absolute/path/to/image.png",
                 alt: "Absolute",
                 raw: "![Absolute](/absolute/path/to/image.png)",
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");
         expect(sources).toHaveLength(1);
         expect(sources[0].kind).toBe("file");
         if (sources[0].kind === "file") {
-            expect(sources[0].absPath).toBe("/absolute/path/to/image.png");
+            expect(sources[0].absPath).toBe(resolve("/tmp", "/absolute/path/to/image.png"));
         }
     });
 });

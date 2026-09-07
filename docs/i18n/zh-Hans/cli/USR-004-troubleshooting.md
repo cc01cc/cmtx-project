@@ -1,7 +1,7 @@
 ---
 title: "故障排除"
 category: guide
-group: "命令行工具"
+sidebar_group: "命令行工具"
 sidebar_order: 4
 lang: zh-Hans
 ---

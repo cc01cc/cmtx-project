@@ -1,5 +1,8 @@
 ---
 title: "@cmtx/core - Metadata Module"
+category: api
+sidebar_order: 2
+sidebar_group: "@cmtx/core"
 lang: en
 package: "@cmtx/core"
 module: metadata
@@ -36,6 +39,9 @@ import {
 // Split frontmatter boundaries
 const md = `---
 title: "Document Title"
+category: api
+sidebar_order: 2
+sidebar_group: "@cmtx/core"
 author: "Alice"
 date: 2026-01-01
 ---
@@ -241,5 +247,4 @@ function removeFrontmatter(markdown: string): string
 
 ## 4. References
 
-- See [TypeDoc generated reference](../README.md) for full type definitions
 - Source code: [GitHub - packages/core/src/metadata.ts](https://github.com/cc01cc/cmtx-project/tree/main/packages/core/src/metadata.ts)

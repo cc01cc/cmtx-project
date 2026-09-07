@@ -119,7 +119,7 @@ cmtx-project/
 
 ## 6. 开发 Workflow
 
-1. 在 `internal/develop` 分支开发
+1. 在 `develop` 分支开发，PR 合并到 `main`
 2. 开发：保持 ESM、严格类型，遵循现有代码风格
 3. 校验：至少运行 `pnpm lint` 与 `pnpm test`
 4. 提交信息：建议使用简洁动词开头，明确范围（如 feat(core), fix(upload), docs(cli)）
@@ -263,5 +263,4 @@ export default defineConfig({
 
 ## 13. 相关文档
 
-- [贡献指南](./CONTRIBUTING.md) - 详细的贡献流程和代码规范
 - [发布前校验与质量门禁指南](./DEV-005-publish-validation.md) - 包发布校验标准

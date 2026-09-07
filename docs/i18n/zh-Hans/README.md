@@ -27,6 +27,9 @@
 | @cmtx/fpe-wasm                                 | [![npm version](https://img.shields.io/npm/v/@cmtx/fpe-wasm.svg)](https://www.npmjs.com/package/@cmtx/fpe-wasm)                                                                 |
 | @cmtx/markdown-it-presigned-url                | [![npm version](https://img.shields.io/npm/v/@cmtx/markdown-it-presigned-url.svg)](https://www.npmjs.com/package/@cmtx/markdown-it-presigned-url)                               |
 | @cmtx/markdown-it-presigned-url-adapter-nodejs | [![npm version](https://img.shields.io/npm/v/@cmtx/markdown-it-presigned-url-adapter-nodejs.svg)](https://www.npmjs.com/package/@cmtx/markdown-it-presigned-url-adapter-nodejs) |
+| @cmtx/cli                                      | [![npm version](https://img.shields.io/npm/v/@cmtx/cli.svg)](https://www.npmjs.com/package/@cmtx/cli)                                                                           |
+| @cmtx/mcp-server                               | [![npm version](https://img.shields.io/npm/v/@cmtx/mcp-server.svg)](https://www.npmjs.com/package/@cmtx/mcp-server)                                                             |
+| cmtx-vscode                                    | [![npm version](https://img.shields.io/npm/v/cmtx-vscode.svg)](https://www.npmjs.com/package/cmtx-vscode)                                                                       |
 
 ---
 
@@ -70,10 +73,10 @@ npm install -g @cmtx/cli
 cmtx analyze ./docs
 
 # 上传本地图片到云存储
-cmtx upload ./docs --provider aliyun-oss --region oss-cn-hangzhou --bucket my-bucket
+cmtx image upload ./docs --provider aliyun-oss --region oss-cn-hangzhou --bucket my-bucket
 
 # 使用 Preset 适配内容
-cmtx publish ./article.md --preset my-blog --out ./output/article.md
+cmtx publish ./article.md --preset my-blog --to-dir ./output
 
 # 格式化文档
 cmtx format ./article.md --to html --width 800
@@ -101,7 +104,7 @@ cmtx format ./article.md --to html --width 800
 ### 2.4. 作为 npm 库使用
 
 ```typescript
-import { filterImagesInText, replaceImagesInText } from "@cmtx/core";
+import { filterImages, updateImageRefs } from "@cmtx/core";
 import { createAdapter } from "@cmtx/storage";
 import { ConfigBuilder } from "@cmtx/asset/upload";
 ```
@@ -114,8 +117,8 @@ import { ConfigBuilder } from "@cmtx/asset/upload";
 | ---------------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | @cmtx/core                                     | Markdown 纯文本处理核心：图片解析/替换、frontmatter、章节编号 | [README](./core/README.md)                                     |
 | @cmtx/asset                                    | 资产管理：上传、转移、下载、删除、配置加载                    | [README](./asset/README.md)                                    |
-| @cmtx/rule-engine                              | 规则引擎、内容变换、元数据、ID 生成、跨平台适配               | [README](./rule-engine/README.md)                              |
-| @cmtx/ai                                       | AI 能力包：Slug 生成、内容校验、Agent 编排                    | [README](./ai/README.md)                                       |
+| @cmtx/rule-engine                              | 规则引擎、内容变换、元数据、跨平台适配               | [README](./rule-engine/README.md)                              |
+| @cmtx/ai                                       | AI 能力包：Slug 生成、Agent 编排                    | [README](./ai/README.md)                                       |
 | @cmtx/autocorrect-wasm                         | 文本自动纠正 WebAssembly 实现                                 | [README](./autocorrect-wasm/README.md)                         |
 | @cmtx/storage                                  | 云存储适配器（阿里云 OSS、腾讯云 COS）                        | [README](./storage/README.md)                                  |
 | @cmtx/template                                 | 模板渲染引擎                                                  | [README](./template/README.md)                                 |
@@ -135,18 +138,18 @@ import { ConfigBuilder } from "@cmtx/asset/upload";
   @cmtx/cli  @cmtx/mcp-server  cmtx-vscode
 
 第五层：处理层（文档处理）
-  @cmtx/rule-engine        — 规则引擎、内容变换、元数据、ID 生成
+  @cmtx/rule-engine        — 规则引擎、内容变换、元数据
 
 第四层：AI 能力层
-  @cmtx/ai                 — Slug 生成、内容校验、Agent 编排
+  @cmtx/ai                 — Slug 生成、Agent 编排
 
 第三层：业务编排层（文件操作 + 业务流程）
-  @cmtx/asset          — 上传/转移/下载/删除管道、配置管理
+  @cmtx/asset          — 上传/转移/下载/删除管道、配置管理、ID 生成
 
 第二层：工具层
   @cmtx/markdown-it-presigned-url*  — 预签名 URL 插件
 
-第一层：基础层（无内部依赖）
+第一层：基础层
   @cmtx/core  @cmtx/template  @cmtx/storage  @cmtx/fpe-wasm  @cmtx/autocorrect-wasm
 ```
 
@@ -160,7 +163,7 @@ import { ConfigBuilder } from "@cmtx/asset/upload";
 | ------------ | ---------------------------------------------- | --------------------------------- |
 | 图片解析     | 提取 Markdown/HTML 图片、按来源/域名/路径筛选  | `@cmtx/core`                      |
 | 图片替换     | 替换 src/alt/title、支持 Markdown 和 HTML 语法 | `@cmtx/core`                      |
-| 章节编号     | 添加/删除/更新标题层级编号                     | `@cmtx/core`                      |
+| 章节编号     | 添加/删除标题层级编号（添加时自动去重）       | `@cmtx/core`                      |
 | Frontmatter  | 解析、注入、删除 YAML frontmatter 字段         | `@cmtx/core`                      |
 | 图片上传     | 上传到云存储、去重、模板命名                   | `@cmtx/asset`                     |
 | 图片转移     | 在存储服务间复制/移动远程图片                  | `@cmtx/asset`                     |
@@ -171,10 +174,9 @@ import { ConfigBuilder } from "@cmtx/asset/upload";
 | 模板引擎     | `{variable}` 模板渲染、Builder 模式            | `@cmtx/template`                  |
 | 规则引擎     | 可扩展的 Preset 内容变换系统                   | `@cmtx/rule-engine`               |
 | Slug 生成    | 基于 AI 的语义 Slug 生成                       | `@cmtx/ai`                        |
-| 内容校验     | AI 驱动的 Markdown 内容质量校验                | `@cmtx/ai`                        |
 | 文本纠正     | CJK 文案自动纠正（WASM）                       | `@cmtx/autocorrect-wasm`          |
-| 跨平台适配   | 通过可配置 Preset 将 Markdown 适配不同格式     | `@cmtx/rule-engine`               |
-| ID 生成      | UUID / slug / MD5 / NIST FF1 格式保留加密      | `@cmtx/rule-engine`               |
+| ID 生成      | UUID / slug / counter / FF1 加密 ID            | `@cmtx/asset`                     |
+| 跨平台适配   | 通过 Preset 将 Markdown 适配不同格式（已实现微信 preset） | `@cmtx/rule-engine`               |
 | 预签名 URL   | markdown-it 异步预签名 URL 生成                | `@cmtx/markdown-it-presigned-url` |
 | MCP 服务器   | JSON-RPC 2.0 标准，AI Agent 直接调用           | `@cmtx/mcp-server`                |
 | CLI          | 完整的命令行接口                               | `@cmtx/cli`                       |
@@ -190,7 +192,7 @@ cmtx-project/
 │   ├── core/              # Markdown 纯文本处理
 │   ├── asset/             # 资产管道（上传/转移/下载/删除）
 │   ├── rule-engine/       # 规则引擎 + 跨平台适配
-│   ├── ai/                # AI 能力：Slug 生成、内容校验、Agent 编排
+│   ├── ai/                # AI 能力：Slug 生成、Agent 编排
 │   ├── storage/           # 云存储适配器
 │   ├── template/          # 模板渲染
 │   ├── fpe-wasm/          # 格式保留加密（WASM）
@@ -206,7 +208,22 @@ cmtx-project/
 
 ---
 
-## 7. 开发指南
+## 7. 技术栈
+
+| 类别 | 技术 | 版本 |
+|------|------|------|
+| 语言 | TypeScript | ^6.0 |
+| 包管理 | pnpm | 10 |
+| 构建 | tsdown | ^0.22 |
+| 测试 | Vitest | ^4.1 |
+| 代码检查 | Oxlint | ^1.69 |
+| 格式化 | Oxfmt | ^0.54 |
+
+所有包使用严格 ESM 编写，NodeNext 模块解析。构建输出 ESM（`.mjs`）和 CJS（`.cjs`）双格式。
+
+---
+
+## 8. 开发指南
 
 ### 7.1. 环境要求
 

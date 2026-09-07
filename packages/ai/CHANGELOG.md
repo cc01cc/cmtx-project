@@ -1,5 +1,68 @@
 # @cmtx/ai 更新日志 / Changelog
 
+## [0.1.8] - 2026-09-07
+
+### Patch Changes
+
+- Updated dependencies
+
+## [0.1.7] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies
+  - @cmtx/asset@0.6.1
+
+## [0.1.6] - 2026-09-06
+
+### Patch Changes
+
+- Updated dependencies [aa52bed]
+- Updated dependencies
+  - @cmtx/asset@0.6.0
+
+## [0.1.5] - 2026-08-22
+
+> 本次无用户可见变更，仅更新了内部依赖版本。
+
+## [0.1.4] - 2026-07-27
+
+### Fixed
+
+- **可选 peer 依赖导入崩溃（传递修复）**: 升级 `@cmtx/asset` 至 0.4.2（含底层 `@cmtx/storage` 0.2.1）
+  不使用腾讯 COS 时导入本包不再因底层静态 import `cos-nodejs-sdk-v5` 而崩溃
+
+---
+
+### Fixed
+
+- **Optional peer import crash (transitive fix)**: Upgraded `@cmtx/asset` to 0.4.2 (includes underlying `@cmtx/storage` 0.2.1)
+  Importing this package without Tencent COS no longer crashes due to the underlying static import of `cos-nodejs-sdk-v5`
+
+## [0.1.3] - 2026-07-27
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.1
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.1
+
+## [0.1.2] - 2026-07-26
+
+### Changed
+
+- 更新依赖版本: `@cmtx/asset` 至 0.4.0，`@cmtx/core` 至 0.4.1
+
+---
+
+### Changed
+
+- Updated dependencies: `@cmtx/asset` to 0.4.0, `@cmtx/core` to 0.4.1
+
 ## [0.1.1] - 2026-07-01
 
 ### Changed

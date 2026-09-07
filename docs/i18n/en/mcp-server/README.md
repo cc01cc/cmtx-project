@@ -23,14 +23,14 @@ pnpm install @cmtx/mcp-server
 
 Claude Desktop configuration:
 
-See [CFG-001 Configuration Reference](../../CFG-001-configuration-reference.md#环境变量) for the full list of environment variable names.
+See [CFG-001 Configuration Reference](../CFG-001-configuration-reference.md#1-environment-variables) for the full list of environment variable names.
 
 ```json
 {
     "mcpServers": {
         "cmtx": {
             "command": "node",
-            "args": ["path/to/mcp-server/dist/bin/cmtx-mcp.js"],
+            "args": ["path/to/mcp-server/dist/server.mjs"],
             "env": {
                 "CMTX_ALIYUN_REGION": "oss-cn-hangzhou",
                 "CMTX_ALIYUN_BUCKET": "my-bucket",
@@ -46,9 +46,9 @@ See [CFG-001 Configuration Reference](../../CFG-001-configuration-reference.md#�
 
 - [Installation & Setup](./USR-001-installation-setup.md)
 - [Tools Reference](./USR-002-tools-reference.md)
-- [Configuration Guide](./USR-003-configuration.md)
-- [Agent Integration](./USR-004-agent-integration.md)
-- [Error Handling](./USR-005-error-handling.md)
+- [Configuration Guide](../CFG-001-configuration-reference.md)
+- [Agent Integration](./USR-003-agent-integration.md)
+- [Error Handling](./USR-004-error-handling.md)
 - [Index](./INDEX.md)
 
 ## License

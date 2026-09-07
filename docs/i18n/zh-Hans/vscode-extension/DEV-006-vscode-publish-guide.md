@@ -46,12 +46,12 @@ sidebar_group: "VS Code 扩展"
 
 ```bash
 # 预览版
-pnpm -F cmtx-vscode package:pre-release    # 打包预览版
-pnpm -F cmtx-vscode publish:pre-release    # 发布预览版
+pnpm -F cmtx-vscode package:prerelease    # 打包预览版
+vsce publish --pre-release --no-dependencies    # 发布预览版（无对应 pnpm 脚本）
 
 # 正式版
-pnpm -F cmtx-vscode package:stable        # 打包正式版
-pnpm -F cmtx-vscode publish:stable        # 发布正式版
+pnpm -F cmtx-vscode package:prod        # 打包正式版
+vsce publish --no-dependencies    # 发布正式版（无对应 pnpm 脚本）
 
 # 开发版（本地测试）
 pnpm -F cmtx-vscode package:dev           # 打包开发版（带时间戳）
@@ -85,8 +85,8 @@ vsce publish --no-dependencies
 pnpm -F cmtx-vscode build
 
 # 3. 打包并发布预览版
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies    # 发布预览版（无对应 pnpm 脚本）
 ```
 
 ### 3.3. 发布正式版
@@ -98,8 +98,8 @@ pnpm -F cmtx-vscode publish:pre-release
 pnpm -F cmtx-vscode build
 
 # 3. 打包并发布正式版
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies    # 发布正式版（无对应 pnpm 脚本）
 ```
 
 ---
@@ -111,8 +111,8 @@ pnpm -F cmtx-vscode publish:stable
 ```bash
 # 从 0.1.0 到 0.1.1
 # 先修改 package.json version 为 0.1.1
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies    # 发布预览版（无对应 pnpm 脚本）
 
 # 或使用 vsce 自动递增
 vsce publish patch --pre-release
@@ -123,8 +123,8 @@ vsce publish patch --pre-release
 ```bash
 # 从 0.2.0 到 0.2.1
 # 先修改 package.json version 为 0.2.1
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies    # 发布正式版（无对应 pnpm 脚本）
 
 # 或使用 vsce 自动递增
 vsce publish patch
@@ -135,8 +135,8 @@ vsce publish patch
 ```bash
 # 当前预览版 0.1.5，发布正式版 0.2.0
 # 修改 package.json version 为 0.2.0
-pnpm -F cmtx-vscode package:stable
-pnpm -F cmtx-vscode publish:stable
+pnpm -F cmtx-vscode package:prod
+vsce publish --no-dependencies    # 发布正式版（无对应 pnpm 脚本）
 ```
 
 ### 4.4. 从正式版到下一轮预览版
@@ -144,8 +144,8 @@ pnpm -F cmtx-vscode publish:stable
 ```bash
 # 当前正式版 0.2.0，发布下一轮预览版 0.3.0
 # 修改 package.json version 为 0.3.0
-pnpm -F cmtx-vscode package:pre-release
-pnpm -F cmtx-vscode publish:pre-release
+pnpm -F cmtx-vscode package:prerelease
+vsce publish --pre-release --no-dependencies    # 发布预览版（无对应 pnpm 脚本）
 ```
 
 ---
