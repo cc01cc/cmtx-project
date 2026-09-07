@@ -7,15 +7,17 @@ import { builder, command, description, handler } from "../../../src/commands/im
 
 const {
     mockLoadFromFile,
+    mockFindDefaultConfig,
     mockCreateUrlParser,
     mockCreateTransferService,
-    mockCreateCredentials,
+    mockResolveStorageAdapter,
     mockCreateAdapter,
 } = vi.hoisted(() => ({
     mockLoadFromFile: vi.fn(),
+    mockFindDefaultConfig: vi.fn(),
     mockCreateUrlParser: vi.fn(),
     mockCreateTransferService: vi.fn(),
-    mockCreateCredentials: vi.fn(),
+    mockResolveStorageAdapter: vi.fn(),
     mockCreateAdapter: vi.fn(),
 }));
 
@@ -31,13 +33,11 @@ vi.mock("@cmtx/asset/config", () => {
     return {
         ConfigLoader: class {
             loadFromFile = mockLoadFromFile;
+            findDefaultConfig = mockFindDefaultConfig;
+            resolveStorageAdapter = mockResolveStorageAdapter;
         },
     };
 });
-
-vi.mock("@cmtx/storage", () => ({
-    createCredentials: mockCreateCredentials,
-}));
 
 vi.mock("@cmtx/storage/adapters/factory", () => ({
     createAdapter: mockCreateAdapter,
@@ -49,7 +49,8 @@ describe("image copy command", () => {
     beforeEach(async () => {
         testDir = await mkdtemp(join(tmpdir(), "cmtx-cli-copy-"));
         mockLoadFromFile.mockReset();
-        mockCreateCredentials.mockReset();
+        mockFindDefaultConfig.mockReset();
+        mockResolveStorageAdapter.mockReset();
         mockCreateAdapter.mockReset();
         mockCreateUrlParser.mockReset();
         mockCreateTransferService.mockReset();
@@ -72,12 +73,15 @@ describe("image copy command", () => {
                 },
             },
         });
-        mockCreateCredentials.mockReturnValue({
-            provider: "aliyun-oss",
-            accessKeyId: "test-key",
-            accessKeySecret: "test-secret",
-            region: "oss-cn-hangzhou",
-            bucket: "test-bucket",
+        mockFindDefaultConfig.mockResolvedValue(null);
+        mockResolveStorageAdapter.mockResolvedValue({
+            credentials: {
+                provider: "aliyun-oss",
+                accessKeyId: "test-key",
+                accessKeySecret: "test-secret",
+                region: "oss-cn-hangzhou",
+                bucket: "test-bucket",
+            },
         });
         mockCreateAdapter.mockResolvedValue({
             upload: vi.fn().mockResolvedValue(undefined),
@@ -191,7 +195,7 @@ describe("image copy command", () => {
             config: join(testDir, "cmtx.config.yaml"),
         } as never);
 
-        expect(mockCreateCredentials).toHaveBeenCalled();
+        expect(mockResolveStorageAdapter).toHaveBeenCalled();
         expect(mockCreateAdapter).toHaveBeenCalledTimes(2);
         expect(mockCreateTransferService).toHaveBeenCalled();
         expect(logSpy).toHaveBeenCalled();

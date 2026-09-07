@@ -5,13 +5,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import yargs from "yargs";
 import { builder, command, description, handler } from "../../../src/commands/image/move.js";
 
-const { mockLoadFromFile, mockCreateTransferService, mockCreateCredentials, mockCreateAdapter } =
-    vi.hoisted(() => ({
-        mockLoadFromFile: vi.fn(),
-        mockCreateTransferService: vi.fn(),
-        mockCreateCredentials: vi.fn(),
-        mockCreateAdapter: vi.fn(),
-    }));
+const {
+    mockLoadFromFile,
+    mockFindDefaultConfig,
+    mockCreateTransferService,
+    mockResolveStorageAdapter,
+    mockCreateAdapter,
+} = vi.hoisted(() => ({
+    mockLoadFromFile: vi.fn(),
+    mockFindDefaultConfig: vi.fn(),
+    mockCreateTransferService: vi.fn(),
+    mockResolveStorageAdapter: vi.fn(),
+    mockCreateAdapter: vi.fn(),
+}));
 
 vi.mock("@cmtx/asset", () => ({
     createTransferService: mockCreateTransferService,
@@ -21,13 +27,11 @@ vi.mock("@cmtx/asset/config", () => {
     return {
         ConfigLoader: class {
             loadFromFile = mockLoadFromFile;
+            findDefaultConfig = mockFindDefaultConfig;
+            resolveStorageAdapter = mockResolveStorageAdapter;
         },
     };
 });
-
-vi.mock("@cmtx/storage", () => ({
-    createCredentials: mockCreateCredentials,
-}));
 
 vi.mock("@cmtx/storage/adapters/factory", () => ({
     createAdapter: mockCreateAdapter,
@@ -39,7 +43,8 @@ describe("image move command", () => {
     beforeEach(async () => {
         testDir = await mkdtemp(join(tmpdir(), "cmtx-cli-move-"));
         mockLoadFromFile.mockReset();
-        mockCreateCredentials.mockReset();
+        mockFindDefaultConfig.mockReset();
+        mockResolveStorageAdapter.mockReset();
         mockCreateAdapter.mockReset();
         mockCreateTransferService.mockReset();
 
@@ -61,12 +66,15 @@ describe("image move command", () => {
                 },
             },
         });
-        mockCreateCredentials.mockReturnValue({
-            provider: "aliyun-oss",
-            accessKeyId: "test-key",
-            accessKeySecret: "test-secret",
-            region: "oss-cn-hangzhou",
-            bucket: "test-bucket",
+        mockFindDefaultConfig.mockResolvedValue(null);
+        mockResolveStorageAdapter.mockResolvedValue({
+            credentials: {
+                provider: "aliyun-oss",
+                accessKeyId: "test-key",
+                accessKeySecret: "test-secret",
+                region: "oss-cn-hangzhou",
+                bucket: "test-bucket",
+            },
         });
         mockCreateAdapter.mockResolvedValue({
             upload: vi.fn().mockResolvedValue(undefined),

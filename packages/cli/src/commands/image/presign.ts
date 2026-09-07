@@ -30,8 +30,7 @@ import { resolve } from "node:path";
 import type { CmtxConfig } from "@cmtx/asset/config";
 import { ConfigLoader } from "@cmtx/asset/config";
 import { filterImages, type ImageMatch } from "@cmtx/core";
-import type { CloudCredentials, StorageAdapter } from "@cmtx/storage";
-import { createCredentials } from "@cmtx/storage";
+import type { StorageAdapter } from "@cmtx/storage";
 import { createAdapter } from "@cmtx/storage/adapters/factory";
 import type { Argv, CommandModule } from "yargs";
 import type { PresignCommandOptions } from "../../types/cli.js";
@@ -120,23 +119,20 @@ export async function handler(options: PresignCommandOptions): Promise<void> {
             }
         }
 
-        // 获取使用的 storage ID 和配置
-        const uploadRule = cliConfig?.rules?.["upload-images"] ?? {};
-        const storageId = (uploadRule.useStorage as string) || "default";
-        const storages = cliConfig?.storages || {};
-        const selectedStorage = storages[storageId];
-
-        if (!selectedStorage) {
-            throw new Error(`Storage "${storageId}" not found in configuration`);
+        if (!cliConfig) {
+            throw new Error(
+                "未找到配置文件，请提供 cmtx.config.yaml(--config) 或在当前目录及其父目录放置配置文件。",
+            );
         }
 
-        const provider =
-            (selectedStorage.provider as CloudCredentials["provider"]) ||
-            options.provider ||
-            "aliyun-oss";
+        // 获取使用的 storage ID，走统一解析入口（配置文件＋.env 已解析）
+        const uploadRule = cliConfig.rules?.["upload-images"] ?? {};
+        const storageId = (uploadRule.useStorage as string) || "default";
 
         // 创建凭证和适配器
-        const credentials = createCredentials(provider, selectedStorage.config || {});
+        const resolved = await configLoader.resolveStorageAdapter(cliConfig!, storageId);
+        const credentials = resolved.credentials;
+        const provider = resolved.credentials.provider;
         logger.info(`使用云存储: ${provider}`);
         logger.info(`Bucket: ${credentials.bucket}`);
         logger.info(`Region: ${credentials.region}`);

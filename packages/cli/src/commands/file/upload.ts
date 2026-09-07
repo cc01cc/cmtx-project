@@ -65,11 +65,9 @@ async function resolveAdapter(argv: Record<string, unknown>): Promise<StorageAda
     }
     if (cliConfig?.storages) {
         const sid = (cliConfig.rules?.["upload-images"]?.useStorage as string) || "default";
-        const s = cliConfig.storages[sid];
-        if (s) {
-            const provider = (s.provider as CloudCredentials["provider"]) || "aliyun-oss";
-            return createAdapter(createCredentials(provider, s.config || {}));
-        }
+        // 存储解析走统一入口（配置文件＋.env 已解析）
+        const resolved = await configLoader.resolveStorageAdapter(cliConfig, sid);
+        return createAdapter(resolved.credentials);
     }
     const provider = (argv.provider as CloudCredentials["provider"]) || "aliyun-oss";
     return createAdapter(

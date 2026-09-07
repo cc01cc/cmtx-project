@@ -19,16 +19,15 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress single image file", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
 
         const imagePath = join(tmpDir, "test-photo.jpg");
-        const buffer = await sharp({
+        const buffer = await sharp.default({
             create: {
                 width: 400,
                 height: 400,
@@ -47,10 +46,9 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress directory of images", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
@@ -59,7 +57,7 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
         await mkdir(imgDir, { recursive: true });
 
         for (let i = 0; i < 3; i++) {
-            const buffer = await sharp({
+            const buffer = await sharp.default({
                 create: {
                     width: 200,
                     height: 200,
@@ -80,16 +78,15 @@ describe.runIf(process.env.CMTX_E2E !== "false")("CLI E2E — image compress", (
     });
 
     it("compress with --output directory", async () => {
-        let sharp: typeof import("sharp").default | undefined;
+        let sharp: typeof import("sharp") | undefined;
         try {
-            const mod = await import("sharp");
-            sharp = mod.default ?? mod;
+            sharp = await import("sharp");
         } catch {
             return;
         }
 
         const imagePath = join(tmpDir, "output-test.jpg");
-        const buffer = await sharp({
+        const buffer = await sharp.default({
             create: { width: 200, height: 200, channels: 3, background: { r: 200, g: 100, b: 50 } },
         })
             .jpeg({ quality: 100 })

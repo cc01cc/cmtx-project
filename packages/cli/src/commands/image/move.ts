@@ -19,7 +19,6 @@ import { createLogger } from "../../utils/logger.js";
 import { createTransferService } from "@cmtx/asset";
 import type { Logger } from "@cmtx/core";
 import { ConfigLoader } from "@cmtx/asset/config";
-import { createCredentials } from "@cmtx/storage";
 import { createAdapter } from "@cmtx/storage/adapters/factory";
 import fs from "node:fs";
 import type { TransferConfig } from "@cmtx/asset/transfer";
@@ -100,9 +99,16 @@ async function executeMove(argv: MoveCommandOptions, logger: Logger): Promise<vo
     if (argv.config) {
         logger.info(`加载配置文件：${argv.config}`);
         const cmtxConfig = await configLoader.loadFromFile(argv.config);
-        config = convertCmtxConfigToTransferConfig(cmtxConfig, argv);
+        config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, argv);
     } else {
-        config = buildTransferConfigFromEnv(argv);
+        const defaultConfigPath = await configLoader.findDefaultConfig();
+        if (defaultConfigPath) {
+            logger.info(`使用默认配置文件：${defaultConfigPath}`);
+            const cmtxConfig = await configLoader.loadFromFile(defaultConfigPath);
+            config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, argv);
+        } else {
+            config = buildTransferConfigFromEnv(argv);
+        }
     }
 
     const sourceAdapter = await createAdapter(config.source.credentials);
@@ -149,20 +155,16 @@ async function executeMove(argv: MoveCommandOptions, logger: Logger): Promise<vo
     }
 }
 
-function convertCmtxConfigToTransferConfig(
+async function convertCmtxConfigToTransferConfig(
+    configLoader: ConfigLoader,
     cmtxConfig: CmtxConfig,
     argv: MoveCommandOptions,
-): TransferConfig {
+): Promise<TransferConfig> {
     const uploadRule = cmtxConfig.rules?.["upload-images"] ?? {};
     const storageId = (uploadRule.useStorage as string) || "default";
-    const storages = cmtxConfig.storages || {};
-    const selectedStorage = storages[storageId];
-    if (!selectedStorage) {
-        throw new Error(`Storage "${storageId}" not found in configuration`);
-    }
-    const provider =
-        (selectedStorage.provider as CloudCredentials["provider"]) || argv.provider || "aliyun-oss";
-    const credentials = createCredentials(provider, selectedStorage.config || {});
+    // 存储解析走统一入口（配置文件＋.env 已解析），不再手拼 selectedStorage
+    const resolved = await configLoader.resolveStorageAdapter(cmtxConfig, storageId);
+    const credentials = resolved.credentials;
     return {
         source: { domain: process.env.SOURCE_DOMAIN, credentials },
         target: {

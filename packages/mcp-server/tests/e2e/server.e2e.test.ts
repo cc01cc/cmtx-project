@@ -47,7 +47,9 @@ function sendJson(proc: ChildProcess, obj: unknown): void {
 describe("MCP Server integration", () => {
     it("should start and return tools list", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         const line = await readLine();
         const msg = JSON.parse(line);
@@ -62,7 +64,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for unknown tool name", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -85,7 +89,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for missing tool name", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -108,7 +114,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for invalid JSON", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -125,7 +133,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for unknown method", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -152,7 +162,9 @@ describe("MCP Server integration", () => {
         writeFileSync(join(tmpDir, "test.png"), "fake-png-data");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -174,7 +186,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for handler with missing params", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
 
         await readLine();
 
@@ -199,7 +213,9 @@ describe("MCP Server integration", () => {
         writeFileSync(join(tmpDir, "test.md"), "![alt](image.png)");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -229,7 +245,9 @@ describe("MCP Server integration", () => {
             CMTX_ALIYUN_ACCESS_KEY_SECRET: "",
             CMTX_ALIYUN_BUCKET: "",
         });
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -254,7 +272,9 @@ describe("MCP Server integration", () => {
         writeFileSync(filePath, "# Hello World");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -281,7 +301,9 @@ describe("MCP Server integration", () => {
         writeFileSync(filePath, "# Hello World");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -305,7 +327,9 @@ describe("MCP Server integration", () => {
         writeFileSync(join(tmpDir, "test.png"), "fake-png-data");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -335,7 +359,9 @@ describe("MCP Server integration", () => {
             CMTX_ALIYUN_ACCESS_KEY_SECRET: "",
             CMTX_ALIYUN_BUCKET: "",
         });
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -360,7 +386,9 @@ describe("MCP Server integration", () => {
         writeFileSync(filePath, "![](https://example.com/image.png)");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -387,7 +415,9 @@ describe("MCP Server integration", () => {
         writeFileSync(filePath, "![](https://example.com/image.png)");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -412,7 +442,9 @@ describe("MCP Server integration", () => {
         writeFileSync(filePath, "![](https://example.com/image.png)");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -434,7 +466,9 @@ describe("MCP Server integration", () => {
 
     it("should return error for find.referenceDetails with missing params", async () => {
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -459,7 +493,9 @@ describe("MCP Server integration", () => {
         writeFileSync(imagePath, "fake-png-data");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {
@@ -484,7 +520,9 @@ describe("MCP Server integration", () => {
         writeFileSync(join(tmpDir, "test.png"), "fake-png-data");
 
         const { proc, readLine } = startServer();
-        onTestFailed(() => proc.kill());
+        onTestFailed(() => {
+            proc.kill();
+        });
         await readLine();
 
         sendJson(proc, {

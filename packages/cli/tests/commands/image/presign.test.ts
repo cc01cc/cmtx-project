@@ -7,11 +7,11 @@ import {
     handler,
 } from "../../../src/commands/image/presign.js";
 
-const { mockLoadFromFile, mockFindDefaultConfig, mockCreateCredentials, mockCreateAdapter } =
+const { mockLoadFromFile, mockFindDefaultConfig, mockResolveStorageAdapter, mockCreateAdapter } =
     vi.hoisted(() => ({
         mockLoadFromFile: vi.fn(),
         mockFindDefaultConfig: vi.fn(),
-        mockCreateCredentials: vi.fn(),
+        mockResolveStorageAdapter: vi.fn(),
         mockCreateAdapter: vi.fn(),
     }));
 
@@ -39,13 +39,10 @@ vi.mock("@cmtx/asset/config", () => {
         ConfigLoader: class {
             loadFromFile = mockLoadFromFile;
             findDefaultConfig = mockFindDefaultConfig;
+            resolveStorageAdapter = mockResolveStorageAdapter;
         },
     };
 });
-
-vi.mock("@cmtx/storage", () => ({
-    createCredentials: mockCreateCredentials,
-}));
 
 vi.mock("@cmtx/storage/adapters/factory", () => ({
     createAdapter: mockCreateAdapter,
@@ -55,16 +52,18 @@ describe("image presign command", () => {
     beforeEach(() => {
         mockLoadFromFile.mockReset();
         mockFindDefaultConfig.mockReset();
-        mockCreateCredentials.mockReset();
+        mockResolveStorageAdapter.mockReset();
         mockCreateAdapter.mockReset();
         mockLoadFromFile.mockResolvedValue(mockValidConfig);
         mockFindDefaultConfig.mockResolvedValue(null);
-        mockCreateCredentials.mockReturnValue({
-            provider: "aliyun-oss",
-            accessKeyId: "test-key",
-            accessKeySecret: "test-secret",
-            region: "oss-cn-hangzhou",
-            bucket: "test-bucket",
+        mockResolveStorageAdapter.mockResolvedValue({
+            credentials: {
+                provider: "aliyun-oss",
+                accessKeyId: "test-key",
+                accessKeySecret: "test-secret",
+                region: "oss-cn-hangzhou",
+                bucket: "test-bucket",
+            },
         });
         mockCreateAdapter.mockResolvedValue({
             getSignedUrl: vi.fn().mockResolvedValue("https://signed.url/test.png"),

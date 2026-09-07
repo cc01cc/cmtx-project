@@ -44,18 +44,32 @@ describe("createStorageAdapterAsync", () => {
         expect(typeof adapter.upload).toBe("function");
     });
 
-    it("creates tencent-cos adapter", async () => {
+    it("creates tencent-cos adapter from secretId/secretKey (PLAN-279 regression)", async () => {
         const adapter = await createStorageAdapterAsync({
             adapter: "tencent-cos",
             config: {
-                bucket: "test",
+                bucket: "test-1250000000",
                 region: "ap-guangzhou",
-                accessKeyId: "key",
-                accessKeySecret: "secret",
+                secretId: "key",
+                secretKey: "secret",
             },
         });
         expect(adapter).toBeDefined();
         expect(typeof adapter.upload).toBe("function");
+    });
+
+    it("rejects tencent-cos config with legacy accessKeyId keys", async () => {
+        await expect(
+            createStorageAdapterAsync({
+                adapter: "tencent-cos",
+                config: {
+                    bucket: "test-1250000000",
+                    region: "ap-guangzhou",
+                    accessKeyId: "key",
+                    accessKeySecret: "secret",
+                },
+            }),
+        ).rejects.toThrow("缺少腾讯云 COS 凭证");
     });
 
     it("rejects unsupported adapter", async () => {

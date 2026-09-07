@@ -9,7 +9,8 @@ function makeImageMatch(overrides?: Partial<ImageMatch>): ImageMatch {
         src: "./images/photo.png",
         alt: "Photo",
         raw: "![Photo](./images/photo.png)",
-        syntax: "markdown",
+        syntax: "md",
+        refType: "image",
         title: undefined,
         width: undefined,
         height: undefined,
@@ -127,6 +128,8 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: `data:image/gif;base64,${gifBase64}`,
                 alt: "GIF",
                 raw: `![GIF](data:image/gif;base64,${gifBase64})`,
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");
@@ -145,6 +148,8 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: "data:image/png;base64,!!!invalid-base64!!!",
                 alt: "Bad",
                 raw: "![Bad](data:image/png;base64,!!!invalid-base64!!!)",
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");
@@ -160,6 +165,8 @@ describe("matches-to-sources data URI edge cases", () => {
                 src: "/absolute/path/to/image.png",
                 alt: "Absolute",
                 raw: "![Absolute](/absolute/path/to/image.png)",
+                syntax: "md",
+                refType: "image",
             },
         ];
         const sources = matchesToSources(matches, "/tmp");

@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import { createServiceRegistry, type ServiceRegistry } from "@cmtx/rule-engine/internal";
+import { createCredentials } from "@cmtx/storage";
 import { createAdapter } from "@cmtx/storage/adapters/factory";
 import type * as vscode from "vscode";
 import type { CmtxConfig, CmtxStorageConfig } from "@cmtx/asset/config";
@@ -37,29 +38,20 @@ export function createVsCodeContainer(
 /**
  * 辅助函数：创建存储适配器（异步版本）
  * 注意：实际使用时需要在异步上下文中调用
+ *
+ * 凭证构造收敛到 @cmtx/storage 的唯一实现（createCredentials），不再手写字段映射：
+ * 传入的 storageConfig.config 须为 ConfigLoader 已解析（含 .env）的值。
  */
-export function createStorageAdapterAsync(
+export async function createStorageAdapterAsync(
     storageConfig: CmtxStorageConfig,
 ): Promise<import("@cmtx/storage").StorageAdapter> {
-    if (storageConfig.adapter === "aliyun-oss") {
-        const credentials = {
-            provider: "aliyun-oss" as const,
-            bucket: storageConfig.config.bucket || "",
-            region: storageConfig.config.region || "",
-            accessKeyId: storageConfig.config.accessKeyId || "",
-            accessKeySecret: storageConfig.config.accessKeySecret || "",
-        };
-        return createAdapter(credentials);
-    } else if (storageConfig.adapter === "tencent-cos") {
-        const credentials = {
-            provider: "tencent-cos" as const,
-            bucket: storageConfig.config.bucket || "",
-            region: storageConfig.config.region || "",
-            secretId: storageConfig.config.accessKeyId || "",
-            secretKey: storageConfig.config.accessKeySecret || "",
-        };
-        return createAdapter(credentials);
-    } else {
-        return Promise.reject(new Error(`Unsupported storage adapter: ${storageConfig.adapter}`));
+    // provider 回退顺序与 ConfigLoader.resolveStorageAdapter 对齐（provider || adapter）
+    const provider = (storageConfig.provider || storageConfig.adapter) as
+        | "aliyun-oss"
+        | "tencent-cos";
+    if (provider !== "aliyun-oss" && provider !== "tencent-cos") {
+        throw new Error(`Unsupported storage adapter: ${storageConfig.adapter}`);
     }
+    const credentials = createCredentials(provider, storageConfig.config || {});
+    return createAdapter(credentials);
 }

@@ -67,7 +67,7 @@ function validateSensitiveField(
         if (match) {
             const varName = match[1];
             if (resolver(varName) === undefined) {
-                consoleLogger.warn(`环境变量未设置：${varName}，将使用原始值`);
+                consoleLogger.warn(`环境变量未设置：${varName}，将解析为空串`);
             }
         }
     }
@@ -92,12 +92,17 @@ export class ConfigLoader {
         const absolutePath = this.resolvePath(configPath);
         const content = await readFile(absolutePath, "utf-8");
 
-        // 未显式提供 envResolver 且启用自动加载时，从配置文件周边发现 .env 并注入
-        if (this.options.envResolver === undefined && this.options.autoLoadEnv !== false) {
-            this.options.envResolver = loadEnvForConfig(absolutePath);
-        }
+        // 未显式提供 envResolver 且启用自动加载时，从配置文件周边发现 .env 并注入；
+        // 用局部变量承载，不污染实例 options（同一 loader 复用不串 resolver）。
+        const envResolver =
+            this.options.envResolver === undefined && this.options.autoLoadEnv !== false
+                ? loadEnvForConfig(absolutePath)
+                : (this.options.envResolver ?? ((name: string) => process.env[name]));
 
-        return this.loadFromString(content);
+        const rawConfig = yaml.load(content) as Record<string, unknown>;
+        const config = this.parseConfigWithResolver(rawConfig, envResolver);
+        // 在解析后替换环境变量，使用本次解析器或默认 process.env
+        return substituteEnvVarsInObject(config, envResolver);
     }
 
     /**
@@ -142,6 +147,19 @@ export class ConfigLoader {
      * @returns 解析后的配置
      */
     private parseConfig(raw: Record<string, unknown>): CmtxConfig {
+        return this.parseConfigWithResolver(
+            raw,
+            this.options.envResolver || ((name) => process.env[name]),
+        );
+    }
+
+    /**
+     * 用指定环境变量解析器解析配置（供 loadFromFile 传入本次 .env 解析器）
+     */
+    private parseConfigWithResolver(
+        raw: Record<string, unknown>,
+        resolver: (name: string) => string | undefined,
+    ): CmtxConfig {
         // 验证 version
         if (!raw.version || typeof raw.version !== "string") {
             throw new Error("配置缺少 version 字段");
@@ -153,7 +171,7 @@ export class ConfigLoader {
 
         // 解析 storages（可选）
         if (raw.storages) {
-            config.storages = this.parseStorages(raw.storages as Record<string, unknown>);
+            config.storages = this.parseStorages(raw.storages as Record<string, unknown>, resolver);
         }
 
         // 解析 presignedUrls（可选）
@@ -198,7 +216,10 @@ export class ConfigLoader {
     /**
      * 解析存储池配置
      */
-    private parseStorages(raw: Record<string, unknown>): Record<string, CmtxStorageConfig> {
+    private parseStorages(
+        raw: Record<string, unknown>,
+        resolver?: (name: string) => string | undefined,
+    ): Record<string, CmtxStorageConfig> {
         const storages: Record<string, CmtxStorageConfig> = {};
 
         // 敏感字段列表，这些字段必须使用环境变量
@@ -211,8 +232,8 @@ export class ConfigLoader {
             "token",
         ];
 
-        // 获取环境变量解析器
-        const resolver = this.options.envResolver || ((name) => process.env[name]);
+        // 获取环境变量解析器（调用方传入优先，否则回退 process.env）
+        const effectiveResolver = resolver || ((name: string) => process.env[name]);
 
         for (const [storageId, storage] of Object.entries(raw)) {
             if (!storage || typeof storage !== "object") {
@@ -233,7 +254,7 @@ export class ConfigLoader {
 
             // 验证敏感字段是否使用环境变量
             for (const [key, value] of Object.entries(configObj)) {
-                validateSensitiveField(storageId, key, value, resolver, sensitiveFields);
+                validateSensitiveField(storageId, key, value, effectiveResolver, sensitiveFields);
             }
 
             storages[storageId] = {
@@ -399,9 +420,9 @@ export async function loadConfigFromFile(
     configPath: string,
     options?: LoaderOptions,
 ): Promise<CmtxConfig> {
+    // loadFromFile 内部已用本次解析器做过单次替换，不再二遍（避免已解析值被 process.env 再解释）
     const loader = new ConfigLoader(options);
-    const config = await loader.loadFromFile(configPath);
-    return substituteEnvVarsInObject(config);
+    return loader.loadFromFile(configPath);
 }
 
 /**

@@ -31,7 +31,6 @@ import type { TransferConfig } from "@cmtx/asset/transfer";
 import { createUrlParser } from "@cmtx/asset/transfer";
 import fs from "node:fs";
 import type { Logger } from "@cmtx/core";
-import { createCredentials } from "@cmtx/storage";
 import { createAdapter } from "@cmtx/storage/adapters/factory";
 import type { Argv, CommandModule } from "yargs";
 import type { CopyCommandOptions } from "../../types/cli.js";
@@ -177,9 +176,20 @@ export async function handler(options: CopyCommandOptions): Promise<void> {
         if (options.config) {
             logger.info(`加载配置文件：${options.config}`);
             const cmtxConfig = await configLoader.loadFromFile(options.config);
-            config = convertCmtxConfigToTransferConfig(cmtxConfig, options);
+                config = await convertCmtxConfigToTransferConfig(
+                    configLoader,
+                    cmtxConfig,
+                    options,
+                );
         } else {
-            config = buildConfigFromEnv(options);
+            const defaultConfigPath = await configLoader.findDefaultConfig();
+            if (defaultConfigPath) {
+                logger.info(`使用默认配置文件：${defaultConfigPath}`);
+                const cmtxConfig = await configLoader.loadFromFile(defaultConfigPath);
+            config = await convertCmtxConfigToTransferConfig(configLoader, cmtxConfig, options);
+            } else {
+                config = buildConfigFromEnv(options);
+            }
         }
 
         // 应用命令行覆盖
@@ -202,27 +212,20 @@ export async function handler(options: CopyCommandOptions): Promise<void> {
 
 /**
  * 将 CmtxConfig 转换为 TransferConfig
+ *
+ * 存储解析走统一入口 ConfigLoader.resolveStorageAdapter（配置文件＋.env 已解析），
+ * 不再手拼 selectedStorage 建凭证。
  */
-function convertCmtxConfigToTransferConfig(
+async function convertCmtxConfigToTransferConfig(
+    configLoader: ConfigLoader,
     cmtxConfig: CmtxConfig,
     options: CopyCommandOptions,
-): TransferConfig {
+): Promise<TransferConfig> {
     const uploadRule = cmtxConfig.rules?.["upload-images"] ?? {};
     const storageId = (uploadRule.useStorage as string) || "default";
-    const storages = cmtxConfig.storages || {};
-    const selectedStorage = storages[storageId];
 
-    if (!selectedStorage) {
-        throw new Error(`Storage "${storageId}" not found in configuration`);
-    }
-
-    const provider =
-        (selectedStorage.provider as CloudCredentials["provider"]) ||
-        options.provider ||
-        "aliyun-oss";
-
-    // 从 selectedStorage.config 构建凭证
-    const credentials = createCredentials(provider, selectedStorage.config || {});
+    const resolved = await configLoader.resolveStorageAdapter(cmtxConfig, storageId);
+    const credentials = resolved.credentials;
 
     return {
         source: {
